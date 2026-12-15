@@ -57,3 +57,70 @@ c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/06.cpp -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+
+## 심화 교재: 포인터와 소유권 계약
+
+포인터는 주소 또는 null 등의 값을 표현한다. null 검사만으로 대상 수명, 범위, 정렬을 확인할 수 없다. 포인터 산술은 동일 배열과 one-past 범위에서 정의된다. raw pointer는 소유권을 자체적으로 표현하지 않으므로 API 계약이 필요하다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["포인터"]
+    N1["null 검사"]
+    N2["유효 대상"]
+    N3["load"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+int read_or_zero(const int* p){return p?*p:0;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 AArch64 크로스 컴파일러를 설치하고 main 없이 번역한다.
+
+```bash
+sudo apt install g++-aarch64-linux-gnu
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용이며 실제 컴파일 출력이 아님):
+
+```asm
+cbz x0,zero
+ldr w0,[x0]
+ret
+zero:
+mov w0,#0
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+조건 분기와 메모리 접근의 가능한 형태다. 컴파일러는 유효하지 않은 주소를 자동으로 검증하지 않는다.
+
+### 난이도별 실습 및 해설
+
+**초급:** one-past 포인터를 역참조해도 되는가?
+
+해설: 안 된다.
+
+**중급:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+
+해설: 조건 분기와 메모리 접근의 가능한 형태다. 컴파일러는 유효하지 않은 주소를 자동으로 검증하지 않는다. 실제 출력에 근거하여 차이를 기록한다.
+
+**고급:** 배열 API를 포인터와 길이에서 std::span으로 변경하라.
+
+해설: span은 연속 범위와 길이를 표현하지만 소유하지 않으며 C++20 operator[]가 자동 범위 검사를 보장하지 않는다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
