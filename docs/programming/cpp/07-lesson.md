@@ -57,3 +57,66 @@ c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/07.cpp -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+
+## 심화 교재: 스코프와 이름 탐색
+
+블록 스코프, 클래스 스코프, 네임스페이스 스코프는 이름 탐색에 영향을 준다. 이름 가림은 다른 객체의 수명을 종료하지 않는다. unqualified lookup과 qualified lookup을 구분한다. ADL은 함수 인자 타입의 연관 네임스페이스 등을 고려한다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["이름 사용"]
+    N1["이름 탐색"]
+    N2["선언 선택"]
+    N3["코드 생성"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+int f(){int x=1;{int x=2;return x;} }
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 AArch64 크로스 컴파일러를 설치하고 main 없이 번역한다.
+
+```bash
+sudo apt install g++-aarch64-linux-gnu
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용이며 실제 컴파일 출력이 아님):
+
+```asm
+mov w0,#2
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+이름 탐색은 컴파일 시간에 결정되며 스코프 자체가 CPU 명령을 요구하지 않는다. 최적화로 사용되지 않는 객체는 제거될 수 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** 내부 x가 외부 x를 가리면 외부 객체는 파괴되는가?
+
+해설: 아니다.
+
+**중급:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+
+해설: 이름 탐색은 컴파일 시간에 결정되며 스코프 자체가 CPU 명령을 요구하지 않는다. 최적화로 사용되지 않는 객체는 제거될 수 있다. 실제 출력에 근거하여 차이를 기록한다.
+
+**고급:** -Wshadow로 가림을 탐지하고 네임스페이스 한정 이름으로 모호성을 제거하라.
+
+해설: 경고는 이름 가림을 찾는 보조 수단이다. :: 또는 namespace::로 의도한 선언을 선택한다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
