@@ -29,11 +29,17 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: mkdocs build --strict
-      - run: |
-          cc -std=c17 -Wall -Wextra -Werror examples/c/01.c -o /tmp/c01
-          /tmp/c01
-          c++ -std=c++20 -Wall -Wextra -Werror examples/cpp/01.cpp -o /tmp/cpp01
-          test "$(/tmp/cpp01)" = 20
+      - name: Compile and run all examples
+        run: |
+          set -eu
+          for f in examples/c/*.c; do
+            cc -std=c17 -Wall -Wextra -Werror "$f" -o /tmp/karn-example
+            timeout 10s /tmp/karn-example
+          done
+          for f in examples/cpp/*.cpp; do
+            c++ -std=c++20 -pthread -Wall -Wextra -Werror "$f" -o /tmp/karn-example
+            timeout 10s /tmp/karn-example
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

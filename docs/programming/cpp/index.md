@@ -1,36 +1,32 @@
-# C++ Programming
+# C++20 강의
 
-C++20을 기본으로 학습합니다.
-
-## 커리큘럼 (계획)
-
-1. [타입과 초기화](01-fundamentals.md)
-2. const와 constexpr
-3. 함수
-4. 오버로딩
-5. 참조
-6. 포인터
-7. 스코프
-8. 객체 수명
-9. 클래스
-10. 생성자
-11. 소멸자
-12. RAII
-13. 복사
-14. 이동
-15. 스마트 포인터
-16. 상속
-17. 다형성
-18. 템플릿
-19. Concepts
-20. STL 컨테이너
-21. 반복자
-22. 알고리즘
-23. 람다
-24. 예외
-25. Ranges
-26. 스레드
-27. Atomics
-28. 메모리 모델
-29. 최적화
-30. 프로파일링
+- [01. 타입과 초기화](01-fundamentals.md)
+- [02. const와 constexpr](02-lesson.md)
+- [03. 함수](03-lesson.md)
+- [04. 오버로딩](04-lesson.md)
+- [05. 참조](05-lesson.md)
+- [06. 포인터](06-lesson.md)
+- [07. 스코프](07-lesson.md)
+- [08. 객체 수명](08-lesson.md)
+- [09. 클래스](09-lesson.md)
+- [10. 생성자](10-lesson.md)
+- [11. 소멸자](11-lesson.md)
+- [12. RAII](12-lesson.md)
+- [13. 복사](13-lesson.md)
+- [14. 이동](14-lesson.md)
+- [15. 스마트 포인터](15-lesson.md)
+- [16. 상속](16-lesson.md)
+- [17. 다형성](17-lesson.md)
+- [18. 템플릿](18-lesson.md)
+- [19. Concepts](19-lesson.md)
+- [20. STL 컨테이너](20-lesson.md)
+- [21. 반복자](21-lesson.md)
+- [22. 알고리즘](22-lesson.md)
+- [23. 람다](23-lesson.md)
+- [24. 예외](24-lesson.md)
+- [25. Ranges](25-lesson.md)
+- [26. 스레드](26-lesson.md)
+- [27. Atomics](27-lesson.md)
+- [28. 메모리 모델](28-lesson.md)
+- [29. 최적화](29-lesson.md)
+- [30. 프로파일링](30-lesson.md)
