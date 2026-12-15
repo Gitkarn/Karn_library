@@ -57,3 +57,70 @@ ABI와 인라이닝이 호출 비용에 영향을 준다. 언어 표준의 보�
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+
+## 심화 교재: 함수와 전달 방식
+
+값 전달은 매개변수 객체를 초기화한다. 참조 전달은 기존 객체에 결합한다. const 참조는 복사를 피할 수 있지만 작은 값 타입은 값 전달이 유리할 수 있다. ABI는 언어 의미와 별개로 레지스터 및 메모리 전달 규칙을 정한다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["호출자"]
+    N1["매개변수 초기화"]
+    N2["함수 본체"]
+    N3["반환"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+void inc(int& x){++x;}
+int plus_one(int x){return x+1;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 AArch64 크로스 컴파일러를 설치하고 main 없이 번역한다.
+
+```bash
+sudo apt install g++-aarch64-linux-gnu
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용이며 실제 컴파일 출력이 아님):
+
+```asm
+// inc
+ldr w1,[x0]
+add w1,w1,#1
+str w1,[x0]
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+AAPCS64에서 참조는 일반적으로 주소로 전달된다. 인라이닝은 메모리 접근을 제거할 수 있다. signed 덧셈은 표현 가능한 입력을 전제로 한다.
+
+### 난이도별 실습 및 해설
+
+**초급:** 값 전달 함수에서 x를 수정하면 원본은?
+
+해설: 변하지 않는다.
+
+**중급:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+
+해설: AAPCS64에서 참조는 일반적으로 주소로 전달된다. 인라이닝은 메모리 접근을 제거할 수 있다. signed 덧셈은 표현 가능한 입력을 전제로 한다. 실제 출력에 근거하여 차이를 기록한다.
+
+**고급:** 작은 구조체와 큰 구조체를 값/const 참조로 전달해 비교하라.
+
+해설: ABI 분류와 인라이닝 여부를 먼저 확인한다. 참조가 항상 빠르다고 단정하지 않는다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
