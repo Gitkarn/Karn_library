@@ -29,17 +29,23 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: mkdocs build --strict
-      - name: Compile and run all examples
+      - name: Scan working tree with Gitleaks
         run: |
           set -eu
-          for f in examples/c/*.c; do
-            cc -std=c17 -Wall -Wextra -Werror "$f" -o /tmp/karn-example
-            timeout 10s /tmp/karn-example
-          done
-          for f in examples/cpp/*.cpp; do
-            c++ -std=c++20 -pthread -Wall -Wextra -Werror "$f" -o /tmp/karn-example
-            timeout 10s /tmp/karn-example
-          done
+          version=8.24.3
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${version}"
+          cd /tmp
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/gitleaks_${version}_checksums.txt"
+          grep "  $archive$" "gitleaks_${version}_checksums.txt" | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          /tmp/gitleaks dir --redact --no-banner .
+      - name: Compile and run all examples
+        run: python scripts/test_examples.py
+      - name: Address and undefined behavior sanitizer
+        run: python scripts/test_examples.py --sanitize
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
