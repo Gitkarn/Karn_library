@@ -47,3 +47,61 @@ cc -std=c17 -Wall -Wextra examples/c/19.c -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+
+## 심화 교재: 캐시와 메모리 지역성
+
+시간 지역성은 재사용, 공간 지역성은 인접 주소 접근이다. working set, associativity, TLB, prefetcher를 구분한다. 캐시 라인 크기는 대상 시스템에서 확인한다.
+
+```mermaid
+flowchart LR
+    A["Virtual address"] --> B["TLB / translation"]
+    B --> C["Cache hierarchy"]
+    C --> D["Memory"]
+```
+
+위 그림은 개념 모델이며 실제 TLB와 캐시 조회는 병렬로 진행될 수도 있다.
+
+### 독립 컴파일러 실험
+
+```c
+#include <stddef.h>
+unsigned stride_sum(const unsigned *p, unsigned n, unsigned stride) {
+    unsigned s = 0;
+    for (unsigned i = 0; i < n; ++i)
+        s += p[(size_t)i * stride];
+    return s;
+}
+```
+
+호출자는 인덱스 곱셈이 넘치지 않고 모든 접근이 배열 범위 안에 있음을 보장한다.
+
+대표적인 AArch64 스칼라 루프 조각 (실제 컴파일 출력 아님):
+
+```asm
+ldr w2,[x0]
+add w3,w3,w2
+add x0,x0,x4
+```
+
+x4는 바이트 stride를 가정한다. 실제 루프는 벡터화되거나 prefetch의 영향을 받을 수 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** stride가 크면 항상 느린가? 아니다. working set, 접근 수, prefetch 및 캐시 상태에 따라 달라진다.
+
+**중급:** stride 1과 16에서 생성된 주소 계산을 비교한다. 컴파일러가 상수 stride를 알고 있는지 확인하고 load 및 주소 갱신 명령을 분석한다.
+
+**고급:** stride 1, 4, 16, 64의 접근 비용을 비교한다. 동일 접근 횟수 실험과 동일 working set 실험을 별도로 설계한다. 충분한 버퍼를 확보하고 cycles/access 및 cache miss를 기록한다.
+
+### 어셈블리 재현 방법
+
+함수를 lab.c로 저장하고 AArch64 크로스 컴파일러로 번역한다.
+
+```bash
+aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
+aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
+diff -u O0.s O2.s || true
+```
+
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+- [Linux perf stat](https://man7.org/linux/man-pages/man1/perf-stat.1.html)
