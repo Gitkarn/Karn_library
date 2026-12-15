@@ -57,3 +57,68 @@ c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/04.cpp -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+
+## 심화 교재: 오버로딩과 이름 맹글링
+
+오버로드 해석은 후보 수집, viable 후보 검사, 변환 순위 비교를 거친다. 반환 타입만으로 오버로드할 수 없다. 기본 인자나 사용자 정의 변환 때문에 모호성이 발생할 수 있다. 이름 맹글링은 ABI의 구현 방식이다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["후보 수집"]
+    N1["변환 순위"]
+    N2["최적 후보"]
+    N3["심볼"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+int f(int x){return x;}
+double f(double x){return x;}
+int call(){return f(3);}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 AArch64 크로스 컴파일러를 설치하고 main 없이 번역한다.
+
+```bash
+sudo apt install g++-aarch64-linux-gnu
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용이며 실제 컴파일 출력이 아님):
+
+```asm
+mov w0,#3
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+오버로드 선택은 컴파일 시간에 수행된다. 일반 오버로드는 가상 호출과 달리 런타임 디스패치를 요구하지 않는다.
+
+### 난이도별 실습 및 해설
+
+**초급:** f(3.0)은 어느 함수를 선택하는가?
+
+해설: double 버전이다.
+
+**중급:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+
+해설: 오버로드 선택은 컴파일 시간에 수행된다. 일반 오버로드는 가상 호출과 달리 런타임 디스패치를 요구하지 않는다. 실제 출력에 근거하여 차이를 기록한다.
+
+**고급:** nm -C로 두 함수 심볼을 확인하고 모호한 호출을 만들어라.
+
+해설: 서로 다른 매개변수 타입의 심볼을 확인한다. 모호한 호출은 별도 실패 실험으로 컴파일한다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
