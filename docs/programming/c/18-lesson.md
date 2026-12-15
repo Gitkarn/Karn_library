@@ -47,3 +47,65 @@ cc -std=c17 -Wall -Wextra examples/c/18.c -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+
+## 심화 교재: 정의되지 않은 동작과 최적화
+
+UB는 표준이 동작을 요구하지 않는 경우다. signed overflow, 범위 밖 접근, 수명 종료 객체 접근, 데이터 경쟁 등이 대표적이다. unspecified와 implementation-defined는 UB와 다르다. 컴파일러는 정의된 실행을 전제로 변환한다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["언어 규칙"]
+    N1["정의된 실행 가정"]
+    N2["최적화"]
+    N3["기계어"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```c
+int greater(int x){return x+1>x;}
+```
+
+lab.c로 저장하고 AArch64 크로스 컴파일러로 번역한다. main 없이 -S를 사용한다.
+
+```bash
+aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
+aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+mov w0,#1
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+signed overflow가 없는 정의된 실행에서는 항상 참이다. 컴파일러가 비교를 제거할 수 있다. 실제 UB를 실행해 결과를 예측하는 방식은 검증이 아니다.
+
+### 난이도별 실습 및 해설
+
+**초급:** Sanitizer가 통과하면 UB가 없다고 증명되는가?
+
+해설: 아니다. 실행된 경로와 지원되는 검사에 한정된다.
+
+**중급:** 최적화 전후 어셈블리에서 메모리 접근, 분기, 호출을 분류하라.
+
+해설: signed overflow가 없는 정의된 실행에서는 항상 참이다. 컴파일러가 비교를 제거할 수 있다. 실제 UB를 실행해 결과를 예측하는 방식은 검증이 아니다. 실제 출력에 근거하여 차이를 기록한다.
+
+**고급:** unsigned greater 버전을 만들고 UINT_MAX 입력의 의미를 분석하라.
+
+해설: unsigned는 wrap이 정의되어 최댓값에서 비교가 거짓이다. signed 최댓값 입력은 실행하지 않는다.
+
+### 참고 자료
+
+- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
