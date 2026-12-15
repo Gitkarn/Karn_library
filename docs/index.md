@@ -1,6 +1,6 @@
 # Karn Library
 
-**Engineering knowledge · v0.3.3**
+**Engineering knowledge · v0.3.4**
 
 언어 표준에서 컴파일러, CPU 실행과 성능 분석까지.
 
@@ -26,4 +26,4 @@
 
 [Roadmap](roadmap.md)
 
-C17 01~20강 심화 콘텐츠를 제공한다. C++20 심화 콘텐츠는 후속 버전에서 추가한다.
+C17 01~20강 심화 콘텐츠를 제공한다. C++20 01~10강 심화 콘텐츠를 제공하며 11~30강은 후속 버전에서 추가한다.
