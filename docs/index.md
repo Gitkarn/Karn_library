@@ -1,6 +1,6 @@
 # Karn Library
 
-**Engineering knowledge · v0.3.1**
+**Engineering knowledge · v0.3.3**
 
 언어 표준에서 컴파일러, CPU 실행과 성능 분석까지.
 
@@ -25,3 +25,5 @@
 [Engineering workflow](engineering-workflow.md)에서 기술 다이어그램과 로컬 테스트 방법을 확인한다.
 
 [Roadmap](roadmap.md)
+
+C17 01~20강 심화 콘텐츠를 제공한다. C++20 심화 콘텐츠는 후속 버전에서 추가한다.
