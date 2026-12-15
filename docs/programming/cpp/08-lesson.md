@@ -57,3 +57,69 @@ c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/08.cpp -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+
+## 심화 교재: 객체 수명과 저장 공간
+
+저장 공간 확보와 객체 수명 시작은 동일 개념이 아니다. 일반적으로 적절한 저장 공간과 초기화가 필요하며 클래스 객체의 수명은 소멸자 호출 시작 시 종료된다. implicit-lifetime 타입 등에는 별도 규칙이 있다. dangling 참조와 use-after-free를 구분한다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["저장 공간"]
+    N1["초기화"]
+    N2["객체 사용"]
+    N3["수명 종료"]
+    N4["저장 공간 재사용"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+    N3 --> N4
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+struct S{int x;};
+int f(){S s{7};return s.x;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 AArch64 크로스 컴파일러를 설치하고 main 없이 번역한다.
+
+```bash
+sudo apt install g++-aarch64-linux-gnu
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용이며 실제 컴파일 출력이 아님):
+
+```asm
+mov w0,#7
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+as-if 규칙에 따라 객체 저장 공간이 제거될 수 있다. 객체 수명은 최적화와 alias 분석에 영향을 준다.
+
+### 난이도별 실습 및 해설
+
+**초급:** free 이후 포인터 값이 남으면 객체도 살아 있는가?
+
+해설: 아니다.
+
+**중급:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+
+해설: as-if 규칙에 따라 객체 저장 공간이 제거될 수 있다. 객체 수명은 최적화와 alias 분석에 영향을 준다. 실제 출력에 근거하여 차이를 기록한다.
+
+**고급:** 정렬된 저장 공간에서 std::construct_at과 std::destroy_at을 사용하라.
+
+해설: 적절한 크기와 정렬을 확보하고 생성 성공 후에만 파괴한다. 파괴 이후 객체 멤버를 읽지 않는다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
