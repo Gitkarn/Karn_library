@@ -57,3 +57,56 @@ c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/10.cpp -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+
+## 심화 교재: 생성자와 초기화 순서
+
+기반 클래스와 멤버는 초기화 리스트의 표기 순서가 아니라 언어가 정한 순서로 초기화된다. 비정적 멤버는 선언 순서다. explicit은 해당 생성자의 암시적 변환 사용을 제한한다. 생성 중 예외가 발생하면 이미 완성된 서브객체가 파괴된다.
+
+```mermaid
+flowchart LR
+    A["Storage"] --> B["Virtual bases"]
+    B --> C["Direct bases"]
+    C --> D["Members in declaration order"]
+    D --> E["Constructor body"]
+```
+
+가상 기반 클래스 초기화는 most-derived 객체의 생성자가 담당한다.
+
+### 독립 컴파일러 실험
+
+```cpp
+struct S {
+    int x;
+    explicit S(int v) : x(v) {}
+};
+int f(int x) { return S{x}.x; }
+```
+
+대표 AArch64 명령 조각 (실제 컴파일 출력 아님):
+
+```asm
+ret
+```
+
+입력과 반환이 같은 레지스터를 사용하고 임시 객체가 제거되면 ret만 남을 수 있다. 생성자 호출이 항상 런타임 비용을 의미하지 않는다.
+
+### 난이도별 실습 및 해설
+
+**초급:** 멤버 초기화 리스트 순서를 바꾸면 실제 초기화 순서도 바뀌는가? 아니다. 선언 순서다.
+
+**중급:** -O0과 -O2에서 생성자 호출 및 스택 슬롯을 비교한다. 객체의 추상적 존재와 물리 저장 공간을 구분한다.
+
+**고급:** 두 멤버 중 하나가 다른 멤버에 의존하는 클래스를 설계하고 -Wreorder로 확인한다. 의존 대상 멤버를 먼저 선언하고 초기화 리스트도 선언 순서로 작성한다. 초기화되지 않은 멤버를 읽지 않는다.
+
+### 어셈블리 재현 방법
+
+lab.cpp로 저장하고 AArch64 크로스 컴파일러로 번역한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
