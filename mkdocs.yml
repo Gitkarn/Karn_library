@@ -51,6 +51,8 @@ nav:
           - '02. 문자열과 입출력': programming/python/strings-and-io.md
           - '03. 조건문과 불리언': programming/python/conditions-and-booleans.md
           - '04. 반복문': programming/python/loops.md
+          - '05. 리스트와 튜플': programming/python/lists-and-tuples.md
+          - '06. 딕셔너리와 집합': programming/python/dicts-and-sets.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
