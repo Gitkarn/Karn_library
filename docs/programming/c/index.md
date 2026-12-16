@@ -1,5 +1,7 @@
 # C17 강의
 
+C/C++ 심화 시리즈의 C17 편이다. 입문 수준의 C 과정은 후속으로 신설할 예정이다. 01~20강 모두 심화 콘텐츠를 포함한다.
+
 - [01. 자료형과 변수](types-and-variables.md)
 - [02. 연산자와 변환](operators-and-conversions.md)
 - [03. 조건문](conditionals.md)

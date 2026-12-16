@@ -82,26 +82,26 @@ nav:
           - '08. 객체 수명': programming/cpp/object-lifetime.md
           - '09. 클래스': programming/cpp/classes.md
           - '10. 생성자': programming/cpp/constructors.md
-          - '11. 소멸자': programming/cpp/destructors.md
-          - '12. RAII': programming/cpp/raii.md
-          - '13. 복사': programming/cpp/copying.md
-          - '14. 이동': programming/cpp/moving.md
-          - '15. 스마트 포인터': programming/cpp/smart-pointers.md
-          - '16. 상속': programming/cpp/inheritance.md
-          - '17. 다형성': programming/cpp/polymorphism.md
-          - '18. 템플릿': programming/cpp/templates.md
-          - '19. Concepts': programming/cpp/concepts.md
-          - '20. STL 컨테이너': programming/cpp/stl-containers.md
-          - '21. 반복자': programming/cpp/iterators.md
-          - '22. 알고리즘': programming/cpp/algorithms.md
-          - '23. 람다': programming/cpp/lambdas.md
-          - '24. 예외': programming/cpp/exceptions.md
-          - '25. Ranges': programming/cpp/ranges.md
-          - '26. 스레드': programming/cpp/threads.md
-          - '27. Atomics': programming/cpp/atomics.md
-          - '28. 메모리 모델': programming/cpp/memory-model.md
-          - '29. 최적화': programming/cpp/optimization.md
-          - '30. 프로파일링': programming/cpp/profiling.md
+          - '11. 소멸자 (초안)': programming/cpp/destructors.md
+          - '12. RAII (초안)': programming/cpp/raii.md
+          - '13. 복사 (초안)': programming/cpp/copying.md
+          - '14. 이동 (초안)': programming/cpp/moving.md
+          - '15. 스마트 포인터 (초안)': programming/cpp/smart-pointers.md
+          - '16. 상속 (초안)': programming/cpp/inheritance.md
+          - '17. 다형성 (초안)': programming/cpp/polymorphism.md
+          - '18. 템플릿 (초안)': programming/cpp/templates.md
+          - '19. Concepts (초안)': programming/cpp/concepts.md
+          - '20. STL 컨테이너 (초안)': programming/cpp/stl-containers.md
+          - '21. 반복자 (초안)': programming/cpp/iterators.md
+          - '22. 알고리즘 (초안)': programming/cpp/algorithms.md
+          - '23. 람다 (초안)': programming/cpp/lambdas.md
+          - '24. 예외 (초안)': programming/cpp/exceptions.md
+          - '25. Ranges (초안)': programming/cpp/ranges.md
+          - '26. 스레드 (초안)': programming/cpp/threads.md
+          - '27. Atomics (초안)': programming/cpp/atomics.md
+          - '28. 메모리 모델 (초안)': programming/cpp/memory-model.md
+          - '29. 최적화 (초안)': programming/cpp/optimization.md
+          - '30. 프로파일링 (초안)': programming/cpp/profiling.md
   - 집필 가이드: meta/lesson-template.md
   - Engineering workflow: engineering-workflow.md
   - Roadmap: roadmap.md
