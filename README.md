@@ -26,3 +26,7 @@ mkdocs serve
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): 작성 규칙과 공개 전 체크리스트
 - [SECURITY.md](SECURITY.md): 공개 콘텐츠 정책
+
+## 라이선스
+
+문서와 예제 코드는 [MIT License](LICENSE)로 배포한다.
