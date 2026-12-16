@@ -48,6 +48,7 @@ nav:
       - Python:
           - Overview: programming/python/index.md
           - '01. 값과 이름': programming/python/values-and-names.md
+          - '02. 문자열과 입출력': programming/python/strings-and-io.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
