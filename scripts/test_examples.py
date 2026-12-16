@@ -93,9 +93,11 @@ def collect_python():
                 raise RuntimeError(f"{source.relative_to(ROOT)} is a starter; remove {expected.name}")
         elif not expected.exists():
             raise RuntimeError(f"{source.relative_to(ROOT)} has no expected output; add {expected.name}")
-    stale = sorted(p for p in folder.glob("*/*.expected") if not p.with_suffix(".py").exists())
-    if stale:
-        raise RuntimeError(f"expected output without example in python: {[p.relative_to(ROOT).as_posix() for p in stale]}")
+    # Anything outside examples/python/<lesson>/ (deeper, or an .expected without its .py) would never run.
+    orphans = sorted(p for p in folder.rglob("*.expected") if p not in {s.with_suffix(".expected") for s in sources})
+    orphans += sorted(p for p in folder.rglob("*.py") if p not in set(sources))
+    if orphans:
+        raise RuntimeError(f"python files not run (must be examples/python/<lesson>/<name>.py with <name>.expected): {[p.relative_to(ROOT).as_posix() for p in orphans]}")
     return sources
 
 
@@ -112,18 +114,25 @@ def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
     return f"{lang}/{source.name}", result.stdout.strip()
 
 
+def _clip(text, limit=500):
+    return text if len(text) <= limit else text[:limit] + f"... ({len(text) - limit} more characters)"
+
+
 def run_python(source, tmp, sanitize):
     # Same interpreter as `python3 -I` in CI. -X utf8 because -I ignores PYTHONIOENCODING and the locale.
-    result = subprocess.run([sys.executable, "-I", "-X", "utf8", str(source)], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
     name = source.relative_to(ROOT / "examples").as_posix()
+    try:
+        result = subprocess.run([sys.executable, "-I", "-X", "utf8", str(source)], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"{name} timed out after 10 seconds") from None
     if result.returncode:
-        raise AssertionError(f"{name} exited {result.returncode}: {result.stderr.strip()}")
+        raise AssertionError(f"{name} exited {result.returncode}: {_clip(result.stderr.strip())}")
     if result.stderr:
-        raise AssertionError(f"{name} wrote to stderr: {result.stderr!r}")
+        raise AssertionError(f"{name} wrote to stderr: {_clip(result.stderr)!r}")
     if not source.stem.endswith("_starter"):
         expected = source.with_suffix(".expected").read_text(encoding="utf-8")
         if result.stdout != expected:
-            raise AssertionError(f"{name} output {result.stdout!r} != expected {expected!r}")
+            raise AssertionError(f"{name} output {_clip(result.stdout)!r} != expected {_clip(expected)!r}")
     return name, ""
 
 
