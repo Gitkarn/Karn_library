@@ -24,9 +24,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: mkdocs build --strict
       - name: Lint lessons
         run: python scripts/lint_lessons.py
+      - run: mkdocs build --strict
       - name: Scan working tree and full history with Gitleaks
         run: |
           set -eu
