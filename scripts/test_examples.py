@@ -15,7 +15,7 @@ rust runs every examples/rust/<lesson>/*.rs: rustc --edition 2024 -D warnings, t
 Two more kinds of file replace <name>.expected: <name>.compile_fail lists, one per line, substrings that rustc's
 stderr must contain (an error code such as E0382, a core phrase); rustc must fail and no other error code or
 error without a code (also a warning turned into an error by -D warnings) may appear unless a line of the file names it.
-<name>.panic does the same for stderr of a run that must panic (exit status 101).
+<name>.panic does the same for stderr of a run that must panic (exit status 101); neither file may be empty.
 A missing or too old rustc (edition 2024 needs 1.85) is a FAILURE, never a silent skip, so CI cannot go green
 without running these examples; to work without Rust use --track python (or c, cpp). --sanitize does not apply to rust.
 To add a track, write collect_<track> and run_<track> functions and add one entry to TRACKS.
@@ -200,7 +200,7 @@ def run_rust(source, tmp, sanitize):
         raise AssertionError(f"{name} timed out after 10 seconds") from None
     if source.with_suffix(".panic").exists():
         want = required(".panic")
-        if result.returncode != 101 or any(w not in result.stderr for w in want):
+        if not want or result.returncode != 101 or any(w not in result.stderr for w in want):
             raise AssertionError(f"{name} must panic (exit 101) with stderr containing {want}, got exit {result.returncode}: {_clip(result.stderr.strip())}")
         return name, ""
     if result.returncode:
