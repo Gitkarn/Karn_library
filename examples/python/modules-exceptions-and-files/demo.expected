@@ -1,0 +1,19 @@
+4.0 2 3 True
+True False
+True True True
+나눗셈 성공
+끝
+2.0
+0으로 나눌 수 없다
+끝
+None
+['ValueError', 'IndexError', 'KeyError', 'TypeError', 'ZeroDivisionError', 'AttributeError']
+False memo.txt .txt
+True
+'사과\n'
+'우유\n'
+'빵\n'
+''
+새 내용
+FileNotFoundError
+False
