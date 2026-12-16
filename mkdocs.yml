@@ -99,5 +99,6 @@ nav:
           - '28. 메모리 모델': programming/cpp/28-lesson.md
           - '29. 최적화': programming/cpp/29-lesson.md
           - '30. 프로파일링': programming/cpp/30-lesson.md
+  - 집필 가이드: meta/lesson-template.md
   - Engineering workflow: engineering-workflow.md
   - Roadmap: roadmap.md
