@@ -1,20 +1,26 @@
 """새 강의 템플릿(docs/meta/lesson-template.md) 검사. 옵트인: TRACKS에 등록한 트랙에만 적용한다.
 
 검사: 제목, 핵심 한 줄, 절 순서, 이론 절의 흔한 오해 상자, 확인 퀴즈 절 안의 문항 수와 정답 본문,
-본문 크기, 긴 코드 블록의 파일 포함, 포함 경로, 예제 폴더 구성, 강의 간 중복 문장.
+본문 크기, 긴 코드 블록의 파일 포함, 포함 경로(정규화·심볼릭 링크 해석 후 허용 폴더 안인지), 예제 폴더 구성, 강의 간 중복 문장.
 기존 C/C++ 강의는 검사하지 않는다. 진단은 `파일:행: 내용` 형식으로 짧게 출력한다.
 
 Markdown 해석의 한계(템플릿 문서에도 적음): 제목은 줄 머리의 `## `(ATX) 형식만, 코드 펜스는
 `` ` ``` 또는 `~~~`로 여는 줄(속성은 무시)과 같은 문자로 닫는 줄만 인식한다. 펜스 안의 줄은 제목·퀴즈·중복 검사에서 뺀다.
 """
+import os
 import re
 import sys
 from pathlib import Path
 
+try:  # 렌더러(pymdownx.snippets)와 같은 정규식으로 포함 줄을 해석한다.
+    from pymdownx.snippets import SnippetPreprocessor as _Snippets
+except ImportError:
+    sys.exit("pymdown-extensions가 필요합니다: pip install -r requirements.txt")
+RE_INCLUDE_LINE, RE_INCLUDE_FILE = _Snippets.RE_ALL_SNIPPETS, _Snippets.RE_SNIPPET_FILE
+
 ROOT = Path(__file__).resolve().parents[1]
 # 새 템플릿을 쓰는 트랙: 강의 폴더 -> 예제 폴더. 여기에 없으면 검사하지 않는다.
 TRACKS = {"python": (ROOT / "docs/programming/python", ROOT / "examples/python")}
-SHARED = "snippets/lesson/"  # 모든 강의가 포함해도 되는 공통 안내 위치
 MIN_KB, MAX_KB = 5, 10
 MAX_READ_BYTES = 200 * 1024  # 이보다 큰 파일은 읽지 않고 크기 오류만 보고한다
 MAX_INLINE_LINES = 8  # 파일 포함 없이 본문에 직접 쓸 수 있는 코드 블록의 최대 줄 수
@@ -28,7 +34,7 @@ DUP_EXEMPT_PREFIX = ("예상 소요",)
 DUP_MIN_CHARS = 30  # 중복 검사 단위: 물리적 한 줄(목록 표시를 떼고 공백을 정리한 뒤 이 글자 수 이상)
 FIXED = ["이번 강의의 목표", "먼저 예측해 보기", "이론", "예시 따라가기", "직접 해 보기",
          "확인 퀴즈", "한 장 요약", "더 읽기"]
-INCLUDE = re.compile(r'^\s*--8<--\s+"([^"]+)"\s*$')
+MAX_INCLUDED_BYTES = 1024 * 1024
 
 
 def section_key(title):
@@ -59,6 +65,57 @@ def fenced_lines(lines):
 
 def indent(ln):
     return len(ln) - len(ln.lstrip())
+
+
+def include_lines(lines):
+    """(줄 인덱스, 경로 문자열 또는 None) : 렌더러가 포함으로 처리할 줄. None은 블록형(-8<-) 또는 해석할 수 없는 줄."""
+    for i, ln in enumerate(lines):
+        m = RE_INCLUDE_LINE.match(ln)
+        if m and m.group("escape"):
+            continue  # ;--8<-- 는 이스케이프된 일반 글
+        if m and m.group("inline_marker"):
+            yield i, m.group("snippet")[1:-1].strip()
+        elif m or re.match(r"^\s*-+8<-", ln):
+            yield i, None
+
+
+def check_include_path(raw, allowed):
+    """포함 경로 하나를 검사한다. 오류 문자열 또는 None. allowed는 허용 폴더(Path) 목록."""
+    if raw is None:
+        return "블록형(-8<-) 또는 해석할 수 없는 포함 줄은 허용하지 않음(한 줄에 --8<-- \"경로\" 형식만)"
+    if raw.startswith(";"):
+        return None  # 렌더러가 주석으로 무시한다
+    m = RE_INCLUDE_FILE.match(raw)
+    path = m.group(1).strip() if m else ""  # 줄 범위(:3:9)와 구역(:이름) 지정은 떼고 파일만 검사한다
+    if not path:
+        return "포함 경로가 비어 있음"
+    if re.match(r"(?i)https?://", path):
+        return "URL 포함은 허용하지 않음"
+    if os.path.isabs(path) or ".." in Path(path).parts or "\x00" in path:
+        return f"절대 경로와 .. 는 허용하지 않음: {path}"
+    full = os.path.join(ROOT, path)
+    for d in allowed:
+        if os.path.realpath(d) != str(d):  # 허용 폴더 자체가 심볼릭 링크면 경계가 무의미하다
+            continue
+        if os.path.commonpath([os.path.realpath(full), str(d)]) == str(d) and os.path.commonpath([os.path.normpath(full), str(d)]) == str(d):
+            break
+    else:
+        return f"포함 경로는 {' 또는 '.join(str(d.relative_to(ROOT)) + '/' for d in allowed)} 아래의 실제 파일이어야 함: {path}"
+    if not os.path.isfile(full):
+        return f"포함할 파일이 없음: {path}"
+    if os.path.getsize(full) > MAX_INCLUDED_BYTES:
+        return f"포함할 파일이 너무 큼: {path}"
+    try:
+        nested = list(include_lines(Path(full).read_text(encoding="utf-8").splitlines()))
+    except UnicodeDecodeError:
+        return f"포함할 파일이 UTF-8이 아님: {path}"
+    if nested:
+        return f"포함된 파일 안의 중첩 포함은 허용하지 않음: {path}"
+    return None
+
+
+def check_includes(lines, allowed):
+    return [(i + 1, e) for i, raw in include_lines(lines) if (e := check_include_path(raw, allowed))]
 
 
 def check_quiz(lines, start, end, skip):
@@ -128,18 +185,17 @@ def check(name, text, examples_dir):
     for i, ln in enumerate(lines):
         if i not in skip and re.match(r"^\s*\?\?\? question", ln) and not qrange[0] < i < qrange[1]:
             errs.append((i + 1, "퀴즈 문항이 확인 퀴즈 절 밖에 있음"))
+    inc = {i for i, _ in include_lines(lines)}
     for a, _, lang, body in fence_spans(lines):
-        if lang == "mermaid" or any("--8<--" in ln for ln in body):
+        if lang == "mermaid":
             continue
-        if len(body) > MAX_INLINE_LINES:
+        has_inc = [k for k in range(a + 1, a + 1 + len(body)) if k in inc]
+        if has_inc:  # 포함이 있는 블록에는 포함 줄만 둔다(다른 코드가 섞이면 줄 수 제한을 우회한다)
+            if len([ln for ln in body if ln.strip()]) != len(has_inc):
+                errs.append((a + 1, "파일을 포함하는 코드 블록에는 --8<-- 줄만 둘 수 있음"))
+        elif len(body) > MAX_INLINE_LINES:
             errs.append((a + 1, f"{len(body)}줄 코드 블록은 examples/의 파일을 --8<--로 포함해야 함(최대 {MAX_INLINE_LINES}줄)"))
-    allowed = (SHARED, f"examples/{examples_dir.name}/{Path(name).stem}/")
-    for i, ln in enumerate(lines, 1):
-        m = INCLUDE.match(ln)
-        if m and not m.group(1).startswith(allowed):
-            errs.append((i, f"포함 경로는 {' 또는 '.join(allowed)} 아래여야 함"))
-        elif m and not (ROOT / m.group(1)).is_file():
-            errs.append((i, f"포함할 파일이 없음 {m.group(1)}"))
+    errs += check_includes(lines, [ROOT / "snippets/lesson", examples_dir / Path(name).stem])
     ex = examples_dir / Path(name).stem
     for f in REQUIRED_EXAMPLES:
         if not (ex / f).is_file():
@@ -175,6 +231,10 @@ def main():
 
     for track, (lesson_dir, examples_dir) in TRACKS.items():
         files = [f for f in sorted(lesson_dir.glob("*.md")) if f.name != "index.md"]
+        index = lesson_dir / "index.md"
+        if index.is_file():  # 트랙 index도 포함은 공통 안내 폴더에서만
+            for line, msg in check_includes(index.read_text(encoding="utf-8").splitlines(), [ROOT / "snippets/lesson"]):
+                fail(index.relative_to(ROOT), line, msg)
         if not files:
             fail(lesson_dir.relative_to(ROOT), 0, f"등록된 트랙 '{track}'에 강의가 하나도 없음")
         for f in files:
