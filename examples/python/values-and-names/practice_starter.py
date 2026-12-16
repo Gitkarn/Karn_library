@@ -3,7 +3,8 @@ weight_kg = 3.5     # 무게
 base_won = 3000     # 기본 요금
 per_kg_won = 500    # kg 당 추가 요금
 
-fare = None         # TODO 1: 요금 = 기본 요금 + 무게 * kg 당 추가 요금
-print(f"요금: {fare}")
+fare = None         # TODO 1: None은 "아직 값이 없음"을 뜻한다. 요금 = 기본 요금 + 무게 * kg 당 추가 요금
+print(f"요금: {fare}")  # f"..." 안의 {이름}은 그 이름이 가리키는 값으로 바뀐다
 
 # TODO 2: 같은 상자 10건의 합계를 total 이름에 붙이고 출력해 보세요.
+# 도전 1: {fare:,.0f}처럼 쓰면 천 단위 쉼표를 넣고 소수점 아래를 반올림해 보여 준다.
