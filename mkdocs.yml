@@ -56,6 +56,7 @@ nav:
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md
+          - '01. 값, 변수, 타입': programming/rust/variables-and-types.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
