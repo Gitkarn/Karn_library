@@ -20,7 +20,8 @@ RE_INCLUDE_LINE, RE_INCLUDE_FILE = _Snippets.RE_ALL_SNIPPETS, _Snippets.RE_SNIPP
 
 ROOT = Path(__file__).resolve().parents[1]
 # 새 템플릿을 쓰는 트랙: 강의 폴더 -> 예제 폴더. 여기에 없으면 검사하지 않는다.
-TRACKS = {"python": (ROOT / "docs/programming/python", ROOT / "examples/python")}
+TRACKS = {"python": (ROOT / "docs/programming/python", ROOT / "examples/python"),
+          "rust": (ROOT / "docs/programming/rust", ROOT / "examples/rust")}
 SOURCE_EXT = {"python": "py", "rust": "rs"}  # 트랙의 예제 소스 확장자
 MIN_KB, MAX_KB = 5, 10
 MAX_READ_BYTES = 200 * 1024  # 이보다 큰 파일은 읽지 않고 크기 오류만 보고한다
