@@ -3,8 +3,22 @@ repos:
     rev: 107a41827bb6698dbbff756b2300537774a1d84c # v8.24.3
     hooks:
       - id: gitleaks
+        # 사용자 규칙(이메일 탐지)과 허용 목록. 기본 규칙은 설정 안에서 extend로 유지한다.
+        args: [--config, .gitleaks.toml]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: check-added-large-files
+        # --enforce-all 없이는 --all-files(CI)에서 추가된 파일만 보므로 아무것도 검사하지 않고 통과한다.
+        args: [--maxkb=500, --enforce-all]
   - repo: local
     hooks:
+      - id: no-binary-data
+        name: 이진 데이터·노트북 커밋 금지
+        # 실패 시 pre-commit이 일치한 파일명만 이어서 출력한다. 정규식은 대소문자를 구분하지 않는다.
+        entry: '정책: 이진 데이터와 .ipynb는 커밋하지 않는다 (CONTRIBUTING.md 데이터 정책)'
+        language: fail
+        files: '(?i)\.(parquet|feather|arrow|orc|pkl|pickle|joblib|npy|npz|h5|hdf5|pt|pth|onnx|safetensors|xlsx|xls|zip|tar|tgz|gz|bz2|xz|7z|sqlite|sqlite3|db|ipynb)$'
       - id: denylist
         name: 금칙어 검사 (로컬 전용)
         entry: scripts/check_denylist.sh
