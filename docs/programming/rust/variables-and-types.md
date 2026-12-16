@@ -1,7 +1,7 @@
 # 01. 값, 변수, 타입
 
 !!! abstract "이 강의의 핵심 한 줄"
-    `let`으로 만든 변수는 기본적으로 바꿀 수 없고 바꾸려면 `mut`를 붙인다. 모든 값에는 컴파일할 때 정해지는 타입이 있으며, 정수는 타입마다 담을 수 있는 범위가 있어 범위를 넘으면(오버플로) 설정에 따라 패닉하거나 돌아간다.
+    `let`으로 만든 변수는 기본적으로 바꿀 수 없고 바꾸려면 `mut`를 붙인다. 모든 값에는 컴파일할 때 정해지는 타입이 있으며, 정수는 타입마다 담을 수 있는 범위가 있어, 실행 중 계산이 범위를 넘으면(오버플로) 설정에 따라 패닉하거나 돌아간다.
 
 예상 소요 35분 · 선행 지식 00강 · 확인한 버전 Rust 1.100(에디션 2024)
 
@@ -59,26 +59,24 @@ error[E0384]: cannot assign twice to immutable variable `count`
 정수끼리의 나눗셈은 0 쪽으로 버려 `7 / 2`는 `3`, `-7 / 2`는 `-3`이고, `%`의 부호는 왼쪽 값을 따라 `-7 % 3`은 `-1`입니다.
 
 !!! warning "흔한 오해"
-    `5`와 `5.0`은 다른 타입이라 `1 + 2.5`는 `E0277`(`cannot add a float to an integer`)로 컴파일되지 않습니다. 정수 타입끼리도 `i32`와 `i64`는 서로 섞어 더할 수 없습니다. 타입을 맞춰 바꿔야 합니다.
+    `5`와 `5.0`은 다른 타입이라 `1 + 2.5`는 `E0277`(`cannot add a float to an integer`)로 컴파일되지 않습니다. `i32`와 `i64`도 섞어 더할 수 없으니 타입을 맞춰야 합니다.
 
 ## 이론 3. as 변환과 정수 오버플로
 
 `값 as 타입`은 값을 다른 타입으로 바꿉니다. 더 좁은 정수로 바꾸면 아래 비트만 남아 `300_i32 as u8`은 `44`(300 - 256)입니다. 실수를 정수로 바꾸면 소수를 0 쪽으로 버려 `3.99 as i32`는 `3`, `-3.99 as i32`는 `-3`이고, 범위를 넘으면 가장 가까운 끝 값이 됩니다.
 
-**오버플로**는 계산 결과가 타입의 범위를 넘는 일입니다. `cargo run`처럼 기본(디버그) 빌드는 **패닉**으로 프로그램을 즉시 멈추고 종료 코드 101을 냅니다. `--release` 빌드는 검사를 생략하고 범위의 반대편으로 돌아가 `255u8 + 1`이 `0`이 됩니다.
-
-`black_box`는 컴파일러가 값을 미리 알지 못하게 하는 힌트 함수입니다. 이 파일을 `rustc`로 컴파일해 실행하면 패닉합니다(첫 줄 모양은 버전마다 다릅니다).
+**오버플로**는 계산 결과가 타입의 범위를 넘는 일입니다. 값이 실행할 때 정해지면(예: 함수 인자) `cargo run`처럼 기본(디버그) 빌드는 **패닉**으로 프로그램을 즉시 멈추고 종료 코드 101을 냅니다. `--release` 빌드는 검사를 생략하고 범위의 반대편으로 돕니다. 아래 `next_level(255)`는 디버그에서 패닉하고 `--release`에서 `0`을 출력합니다(첫 줄 모양은 버전마다 다름).
 
 ```rust
 --8<-- "examples/rust/variables-and-types/overflow_panic.rs"
 ```
 
 ```text
-thread 'main' panicked at examples/rust/variables-and-types/overflow_panic.rs:5:16:
+thread 'main' panicked at examples/rust/variables-and-types/overflow_panic.rs:2:5:
 attempt to add with overflow
 ```
 
-이 둘은 빌드 설정(`overflow-checks`)의 기본값일 뿐입니다. 상수 계산의 오버플로는 컴파일러가 알아 `this arithmetic operation will overflow` 오류를 냅니다. 그래서 의도를 적는 메서드를 씁니다.
+이 둘은 빌드 설정(`overflow-checks`)의 기본값일 뿐입니다. 반면 `let level: u8 = 255; level + 1`처럼 컴파일러가 값을 아는 상수 계산은 어느 빌드든 `this arithmetic operation will overflow` 오류로 컴파일되지 않습니다. 그래서 의도를 적는 메서드를 씁니다.
 
 | 메서드 | 오버플로할 때 |
 |---|---|
@@ -88,7 +86,7 @@ attempt to add with overflow
 | `overflowing_add` | `(돌아간 값, 넘쳤는지)` 쌍 |
 
 !!! warning "흔한 오해"
-    "디버그는 항상 패닉, 릴리스는 항상 조용히 돌아감"이라고 단정하기 쉽습니다. 상수 계산이면 컴파일 오류이고, 설정으로 바뀌며, 0으로 나누기는 릴리스에서도 패닉입니다. 결과를 믿어야 하면 `checked_*`나 `wrapping_*`로 의도를 적습니다.
+    "디버그는 항상 패닉, 릴리스는 항상 조용히 돎"이라고 단정하기 쉽습니다. 상수 계산이면 컴파일 오류이고 설정으로 바뀌며 0으로 나누기는 릴리스에서도 패닉입니다. 결과를 믿어야 하면 `checked_*`나 `wrapping_*`로 의도를 적습니다.
 
 ## 예시 따라가기
 
@@ -162,9 +160,9 @@ rustc --edition 2024 --out-dir target examples/rust/variables-and-types/demo.rs
     ??? success "정답과 해설"
         **A**. 합 300은 `u8` 범위(255)를 넘습니다. 돌아가면 300 - 256 = 44, `checked_add`는 `None`, `saturating_add`는 255입니다.
 
-??? question "Q4. 컴파일러가 값을 미리 알 수 없는 `255u8 + 1`은 디버그 빌드와 `--release` 빌드에서 각각 어떻게 될까요?"
+??? question "Q4. `next_level(255)`(`level + 1`을 돌려주는 `u8` 함수)는 디버그와 `--release` 빌드에서 각각 어떻게 될까요?"
     ??? success "정답과 해설"
-        디버그 빌드는 `attempt to add with overflow` 패닉을 일으키고, `--release` 빌드는 `0`으로 돌아갑니다. 기본 설정이므로 `wrapping_add` 등으로 의도를 적습니다.
+        디버그는 `attempt to add with overflow` 패닉(종료 코드 101), `--release`는 `0`입니다. 값이 보이는 `255u8 + 1`은 둘 다 컴파일 오류입니다.
 
 ## 한 장 요약
 
@@ -173,12 +171,12 @@ rustc --edition 2024 --out-dir target examples/rust/variables-and-types/demo.rs
     2. 섀도잉(`let`을 다시 씀)은 새 변수를 만들어 타입도 바꿀 수 있고 블록이 끝나면 사라진다.
     3. 정수는 `i32`, 소수는 `f64`가 기본이며 정수와 실수, `i32`와 `i64`는 섞어 더할 수 없다.
     4. `as`는 정수를 좁히면 아래 비트만 남기고 실수를 정수로 바꾸면 0 쪽으로 버린다.
-    5. 오버플로는 디버그 빌드에서 패닉, `--release`에서 돌아감이 기본이고, `checked_*`·`wrapping_*`·`saturating_*`로 의도를 적는다.
+    5. 실행 중 정해진 값의 오버플로는 디버그에서 패닉, `--release`에서 돌아감이 기본이고 상수 계산은 컴파일 오류다. `checked_*`·`wrapping_*`·`saturating_*`로 의도를 적는다.
 
 !!! failure "가장 흔한 실수 3가지"
     - `mut` 없이 변수에 다시 대입한다(`E0384`).
     - `1 + 2.5`처럼 정수와 실수를 섞는다(`E0277`).
-    - 디버그에서만 시험해 릴리스에서 돌아가는 오버플로를 놓친다.
+    - 디버그에서만 시험해 릴리스의 오버플로를 놓친다.
 
 다음 강의: **02. 함수와 제어 흐름**
 

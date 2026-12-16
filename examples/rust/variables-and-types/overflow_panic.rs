@@ -1,7 +1,8 @@
-use std::hint::black_box;
+fn next_level(level: u8) -> u8 {
+    level + 1 // level은 실행할 때 정해지므로 컴파일러가 미리 알 수 없다
+}
 
 fn main() {
-    let level: u8 = black_box(255); // 컴파일러가 값을 미리 알 수 없게 한다
-    let next = level + 1;
+    let next = next_level(255);
     println!("{next}");
 }
