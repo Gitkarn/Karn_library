@@ -20,7 +20,7 @@ python scripts/test_examples.py --sanitize
 mkdocs build --strict
 ```
 
-Ubuntu/WSL GCC 환경을 기준으로 한다. ASan/UBSan은 일부 메모리 오류와 UB를 검출하지만 모든 오류나 데이터 경쟁을 검출하지는 않는다. 테스트는 실행 종료 상태를 확인하며 출력값 정답 검사는 별도 과제다.
+Ubuntu/WSL GCC 환경을 기준으로 한다. ASan/UBSan은 일부 메모리 오류와 UB를 검출하지만 모든 오류나 데이터 경쟁을 검출하지는 않는다. 테스트는 실행 종료 상태와 표준 출력을 확인한다. 결정적인 출력은 `examples/<lang>/expected/NN.txt`와 비교하고, 시간 측정처럼 실행마다 달라지는 예제(`c/20`, `cpp/30`)는 형식과 불변식만 검사한다. 기대 출력은 64비트 Linux GCC에서 생성했다.
 
 ## 공개 보안
 
