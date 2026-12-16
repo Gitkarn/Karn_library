@@ -64,4 +64,4 @@ except UnboundLocalError as e:
 
 words = ["banana", "fig", "cherry", "kiwi"]
 print(sorted(words, key=len))  # 함수 len을 괄호 없이 넘긴다. 키가 같으면 원래 순서
-print(sorted(words, key=lambda w: w[-1]))  # lambda 매개변수: 식 (이름 없는 한 줄 함수)
+print(sorted(words, key=lambda w: w[-1]))  # lambda 매개변수: 식 (이름 없는 함수, 식 하나)
