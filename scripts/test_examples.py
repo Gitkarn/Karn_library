@@ -8,6 +8,8 @@ examples/<lang>/expected/NN.txt. Examples whose output varies between runs
 python runs every examples/python/<lesson>/*.py with `python -I` and compares
 stdout with the sibling <name>.expected. stderr must be empty and the exit
 status 0. A *_starter.py (lesson skeleton) is only run, it has no .expected.
+stdin is the sibling <name>.stdin (UTF-8) if it exists, otherwise empty, so
+input() never waits for a terminal.
 To add a track (for example rust), write collect_<track> and run_<track>
 functions and add one entry to TRACKS.
 """
@@ -95,9 +97,10 @@ def collect_python():
             raise RuntimeError(f"{source.relative_to(ROOT)} has no expected output; add {expected.name}")
     # Anything outside examples/python/<lesson>/ (deeper, or an .expected without its .py) would never run.
     orphans = sorted(p for p in folder.rglob("*.expected") if p not in {s.with_suffix(".expected") for s in sources})
+    orphans += sorted(p for p in folder.rglob("*.stdin") if p not in {s.with_suffix(".stdin") for s in sources})
     orphans += sorted(p for p in folder.rglob("*.py") if p not in set(sources))
     if orphans:
-        raise RuntimeError(f"python files not run (must be examples/python/<lesson>/<name>.py with <name>.expected): {[p.relative_to(ROOT).as_posix() for p in orphans]}")
+        raise RuntimeError(f"python files not run (must be examples/python/<lesson>/<name>.py with <name>.expected; <name>.stdin needs <name>.py): {[p.relative_to(ROOT).as_posix() for p in orphans]}")
     return sources
 
 
@@ -121,8 +124,10 @@ def _clip(text, limit=500):
 def run_python(source, tmp, sanitize):
     # Same interpreter as `python3 -I` in CI. -X utf8 because -I ignores PYTHONIOENCODING and the locale.
     name = source.relative_to(ROOT / "examples").as_posix()
+    stdin_file = source.with_suffix(".stdin")
+    stdin_text = stdin_file.read_text(encoding="utf-8") if stdin_file.exists() else ""
     try:
-        result = subprocess.run([sys.executable, "-I", "-X", "utf8", str(source)], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+        result = subprocess.run([sys.executable, "-I", "-X", "utf8", str(source)], input=stdin_text, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
     except subprocess.TimeoutExpired:
         raise AssertionError(f"{name} timed out after 10 seconds") from None
     if result.returncode:
