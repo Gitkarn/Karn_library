@@ -15,6 +15,8 @@ keywords = ["@"]
 [rules.allowlist]
 description = "git 원격 주소, 예약된 예시 도메인, GitHub noreply 주소, GitHub 웹 커밋의 고정 커미터 주소"
 regexTarget = "match"
+# 빌드 산출물(site/, .gitignore 대상)의 미니파이된 JS에는 `이름@버전` 같은 문자열이 많다. 이메일 규칙만 제외하고 다른 규칙은 계속 검사한다.
+paths = ['''(^|/)site/''']
 regexes = [
   '''^git@github\.com$''',
   '''@example\.(?:com|org|net)$''',
