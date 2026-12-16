@@ -108,8 +108,8 @@ Markdown 해석의 한계: 제목은 줄 머리의 `## `(ATX) 형식만, 코드 
 
 전체 규칙과 근거는 [CONTRIBUTING.md](https://github.com/Gitkarn/Karn_library/blob/main/CONTRIBUTING.md)의 "데이터 정책"과 "커밋 신원"에 있습니다. 강의를 쓸 때 지킬 것만 줄이면 다음과 같습니다.
 
-- 실습 데이터는 강의 폴더(`examples/<트랙>/<슬러그>/`) 안의 소형 텍스트 CSV(100KB 이하, 훅 상한 500KB)와 출처·라이선스·생성 방법을 적은 `README`만 둡니다.
-- 합성 데이터는 시드를 고정한 생성 스크립트로 만들고 `assert`로 검증합니다. 이진 데이터(`.parquet`, `.pkl`, `.npy`, `.xlsx`, `.zip` 등)와 `.ipynb`는 커밋하지 않습니다(pre-commit과 CI가 막습니다). 그림은 커밋하지 않고 빌드 때 만듭니다.
+- 실습 데이터는 강의 폴더(`examples/<트랙>/<슬러그>/`) 안의 소형 텍스트 CSV(100KB 이하, `no-binary-data` 훅이 강제)와 출처·라이선스·생성 방법을 적은 `README`만 둡니다.
+- 합성 데이터는 시드를 고정한 생성 스크립트로 만들고 `assert`로 검증합니다. 이진 데이터(`.parquet`, `.pkl`, `.npy`, `.xlsx`, `.zip` 등)와 `.ipynb`는 커밋하지 않습니다(`no-binary-data` 훅이 pre-commit과 CI에서 확장자와 내용으로 막습니다. 모든 파일에 적용되는 500KB 상한은 별도의 안전망입니다). 그림은 커밋하지 않고 빌드 때 만듭니다.
 - 본문과 예제에 이메일 주소를 쓸 때는 `user@example.com`처럼 예약된 예시 도메인만 씁니다. 행렬 곱은 `a @ b`로 띄어 씁니다.
 - 커밋의 작성자·커미터는 GitHub noreply 주소(`<숫자 ID>+<핸들>@users.noreply.github.com`)로 저장소 로컬 git 설정에 고정합니다.
 
