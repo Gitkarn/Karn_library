@@ -104,6 +104,15 @@ Markdown 해석의 한계: 제목은 줄 머리의 `## `(ATX) 형식만, 코드 
 
 새 트랙을 열 때는 `TRACKS`에 강의 폴더와 예제 폴더를 등록하고, `scripts/test_examples.py`의 트랙 표에 실행 방법을 추가합니다.
 
+## 데이터와 신원 규칙
+
+전체 규칙과 근거는 [CONTRIBUTING.md](https://github.com/Gitkarn/Karn_library/blob/main/CONTRIBUTING.md)의 "데이터 정책"과 "커밋 신원"에 있습니다. 강의를 쓸 때 지킬 것만 줄이면 다음과 같습니다.
+
+- 실습 데이터는 강의 폴더(`examples/<트랙>/<슬러그>/`) 안의 소형 텍스트 CSV(100KB 이하, 훅 상한 500KB)와 출처·라이선스·생성 방법을 적은 `README`만 둡니다.
+- 합성 데이터는 시드를 고정한 생성 스크립트로 만들고 `assert`로 검증합니다. 이진 데이터(`.parquet`, `.pkl`, `.npy`, `.xlsx`, `.zip` 등)와 `.ipynb`는 커밋하지 않습니다(pre-commit과 CI가 막습니다). 그림은 커밋하지 않고 빌드 때 만듭니다.
+- 본문과 예제에 이메일 주소를 쓸 때는 `user@example.com`처럼 예약된 예시 도메인만 씁니다. 행렬 곱은 `a @ b`로 띄어 씁니다.
+- 커밋의 작성자·커미터는 GitHub noreply 주소(`<숫자 ID>+<핸들>@users.noreply.github.com`)로 저장소 로컬 git 설정에 고정합니다.
+
 ## 근거
 
 - Roediger & Karpicke (2006), *Test-Enhanced Learning*, Psychological Science 17(3), 249–255, [doi:10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x). 스스로 떠올리는 시험 연습이 같은 시간의 재읽기보다 지연된 시점의 기억을 높였습니다. 그래서 "먼저 예측해 보기"와 접이식 정답 퀴즈를 둡니다.
