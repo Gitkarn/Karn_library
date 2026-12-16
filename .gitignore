@@ -31,3 +31,10 @@ core.*
 a.out
 *.elf
 *.map
+
+# 데이터·실험 산출물 (공개 데이터는 강의 폴더 안의 소형 텍스트 CSV만, CONTRIBUTING.md 데이터 정책)
+/data/
+.pytest_cache/
+wandb/
+mlruns/
+target/
