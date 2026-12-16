@@ -2,6 +2,8 @@
 
 Use Korean prose and standard English technical terminology. Include learning goals, examples, execution principles, exercises and references. Distinguish language guarantees from implementation details. Use C17 and C++20 unless explicitly noted. Review SECURITY.md before committing. Run `mkdocs build --strict` and compile examples before submitting changes. The first code block of each lesson is included from `examples/` with `--8<--` (pymdownx.snippets); edit the example file, not the lesson.
 
+새 트랙의 강의를 쓸 때는 [강의 템플릿](docs/meta/lesson-template.md)을 따르고 `python3 -I scripts/lint_lessons.py`로 검사한다.
+
 ## 변경 절차
 
 main 브랜치에 직접 푸시하지 않는다. 항상 아래 순서를 따른다.
