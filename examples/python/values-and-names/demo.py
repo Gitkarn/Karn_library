@@ -7,7 +7,7 @@ print("안녕하세요, 파이썬!")  # print(...)는 괄호 안의 값을 화�
 print(type(7), type(7.0), type("7"), type(True))
 
 # 타입이 다르면 허용되는 연산도 다르다
-try:  # try 안에서 오류가 나면 프로그램이 멈추지 않고 except 쪽이 실행된다
+try:  # try 안에서 TypeError가 나면 멈추지 않고 except 쪽이 실행된다
     print("3" + 4)
 except TypeError as e:
     print("오류 종류:", type(e).__name__)  # 오류 값의 타입 이름
