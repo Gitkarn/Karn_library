@@ -19,6 +19,8 @@ repos:
         # 실패하면 정책 한 줄과 파일명만 출력한다. 단독 실행: python3 scripts/check_data_files.py <파일...>
         entry: scripts/check_data_files.py
         language: script
+        # 기본 types(file)는 심볼릭 링크를 훅에 넘기지 않아 링크 검사가 조용히 무력화된다. 모든 종류를 넘긴다.
+        types: []
         require_serial: true # 한 번에 실행해 정책 문구가 한 번만 나온다
       - id: denylist
         name: 금칙어 검사 (로컬 전용)
