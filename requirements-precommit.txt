@@ -1,0 +1,11 @@
+# pre-commit과 그 의존성 고정(해시 없음). requirements.txt에 이미 있는 것은 그 파일을 그대로 쓴다.
+# Python 3.13 venv에서 pip install pre-commit 후 pip freeze로 만들고 3.12 venv에서 설치·pip check로 확인 (직접 의존성: pre-commit)
+-r requirements.txt
+cfgv==3.5.0
+distlib==0.4.5
+filelock==4.6.1
+identify==2.6.20
+nodeenv==1.12.0
+pre_commit==4.7.0
+python-discovery==1.9.14
+virtualenv==21.18.1

@@ -1,0 +1,23 @@
+# 로컬 pre-commit 훅과 CI(gitleaks dir·git)가 같은 설정을 쓴다: --config .gitleaks.toml
+title = "Karn_library gitleaks"
+
+[extend]
+# 기본 비밀정보 규칙을 유지한다. 빠뜨리면 --config가 기본 규칙을 모두 끈다.
+useDefault = true
+
+[[rules]]
+id = "email-address"
+description = "이메일 형태 문자열 (개인 이메일 유출 방지)"
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'''
+keywords = ["@"]
+
+# 허용 목록: 교육용·식별 불가능한 형태만. 정규식은 일치한 문자열 전체에 대해 검사한다.
+[rules.allowlist]
+description = "git 원격 주소, 예약된 예시 도메인, GitHub noreply 주소, GitHub 웹 커밋의 고정 커미터 주소"
+regexTarget = "match"
+regexes = [
+  '''^git@github\.com$''',
+  '''@example\.(?:com|org|net)$''',
+  '''@users\.noreply\.github\.com$''',
+  '''^noreply@github\.com$''',
+]
