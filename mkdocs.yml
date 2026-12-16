@@ -45,6 +45,9 @@ extra_css:
 nav:
   - Home: index.md
   - Programming:
+      - Python:
+          - Overview: programming/python/index.md
+          - '01. 값과 이름': programming/python/values-and-names.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/01-fundamentals.md
