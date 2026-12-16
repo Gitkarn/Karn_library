@@ -1,0 +1,9 @@
+안녕하세요, 파이썬!
+<class 'int'> <class 'float'> <class 'str'> <class 'bool'>
+오류 종류: TypeError
+34 7
+14 20
+True
+10 7
+3.5 2.0 3 -4 1
+False True
