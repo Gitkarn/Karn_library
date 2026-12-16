@@ -53,6 +53,8 @@ nav:
           - '04. 반복문': programming/python/loops.md
           - '05. 리스트와 튜플': programming/python/lists-and-tuples.md
           - '06. 딕셔너리와 집합': programming/python/dicts-and-sets.md
+          - '07. 함수': programming/python/functions.md
+          - '08. 모듈, 예외, 텍스트 파일': programming/python/modules-exceptions-and-files.md
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md
