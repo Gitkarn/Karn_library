@@ -13,7 +13,7 @@ for ch in sentence:
     in_word = ch != " "
 print(f"단어 {words}개, 글자 {len(sentence)}개")
 
-money = 1000  # while: 조건에 쓰인 값을 반복 안에서 바꿔야 끝난다
+money = 1000  # while: 조건이 거짓이 되면 끝난다(여기서는 반복 안에서 money를 키워 거짓으로 만든다)
 days = 0
 while money < 5000:
     money *= 2  # money = money * 2 와 같다
