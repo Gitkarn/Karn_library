@@ -122,3 +122,68 @@ ret
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+
+## 심화 교재: 참조와 값 범주
+
+lvalue reference와 rvalue reference는 결합 규칙이 다르다. 이름 있는 rvalue reference 변수의 표현식은 lvalue다. std::move는 값 범주를 변환하며 자체로 이동을 수행하지 않는다. 임시 객체 수명 연장에는 예외가 있다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["표현식"]
+    N1["값 범주"]
+    N2["참조 결합"]
+    N3["객체 접근"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+unsigned f(unsigned& x){return ++x;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+ldr w1,[x0]
+add w1,w1,#1
+str w1,[x0]
+mov w0,w1
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+참조가 반드시 별도 저장 공간을 요구하는 것은 아니다. aliasing은 최적화에 영향을 줄 수 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** unsigned&& r=1;에서 표현식 r의 값 범주는?
+
+해설: lvalue다.
+
+**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+
+해설: 참조가 반드시 별도 저장 공간을 요구하는 것은 아니다. aliasing은 최적화에 영향을 줄 수 있다. 실제 출력에 근거해 기록한다.
+
+**고급:** T&, const T&, T&& 오버로드에 변수와 std::move 결과를 전달한다.
+
+해설: 비 const lvalue는 T&, const lvalue는 const T&, 비 const rvalue는 T&&가 일반적으로 선택된다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
