@@ -124,3 +124,67 @@ ret
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+
+## 심화 교재: 포인터와 비소유 접근
+
+nullptr는 null pointer literal이다. 포인터가 null이 아니라도 유효 수명과 정렬, 접근 타입을 만족해야 한다. 포인터 산술은 동일 배열과 one-past 범위에 제한된다. 소유권은 raw pointer 타입만으로 결정되지 않는다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["포인터"]
+    N1["null 검사"]
+    N2["유효 객체 접근"]
+    N0 --> N1
+    N1 --> N2
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+int f(const int*p){return p?*p:0;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+cbz x0,zero
+ldr w0,[x0]
+ret
+zero:
+mov w0,#0
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+null 검사는 dangling pointer를 검출하지 않는다. 포인터 추적은 load 의존성을 만들 수 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** delete 후 포인터를 nullptr로 설정하면 모든 alias도 안전해지는가?
+
+해설: 아니다. 다른 포인터는 dangling 상태일 수 있다.
+
+**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+
+해설: null 검사는 dangling pointer를 검출하지 않는다. 포인터 추적은 load 의존성을 만들 수 있다. 실제 출력에 근거해 기록한다.
+
+**고급:** 배열과 연결 리스트 순회를 비교하고 소유권 계약을 작성한다.
+
+해설: 동일 작업량을 유지하고 수명, nullable 여부, 범위와 할당 배치를 명시한다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
