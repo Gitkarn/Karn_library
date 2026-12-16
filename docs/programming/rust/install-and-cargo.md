@@ -42,12 +42,12 @@ fn main() {
 
 ## 이론 2. 터미널과 설치 확인
 
-**터미널**은 글자로 명령을 입력해 컴퓨터를 다루는 창입니다(Windows는 PowerShell, macOS는 터미널 앱). 필요한 명령은 다음뿐이고 macOS·Linux 셸과 PowerShell에서 같은 이름으로 동작합니다.
+**터미널**은 글자로 명령을 입력해 컴퓨터를 다루는 창입니다(PowerShell, macOS 터미널 등). 필요한 명령은 다음뿐이고 macOS·Linux 셸과 PowerShell에서 같은 이름으로 동작합니다.
 
 - `pwd`는 지금 폴더를, `ls`는 그 안의 파일과 폴더를 보여 준다.
 - `mkdir 이름`은 새 폴더를 만들고, `cd 이름`은 그 폴더로 들어간다(`cd ..`는 한 단계 위로).
 
-설치 명령은 운영체제마다 다르고 바뀔 수 있어 옮기지 않았습니다. 공식 안내([Rust 설치 페이지](https://www.rust-lang.org/tools/install), [The Rust Book의 설치 안내](https://doc.rust-lang.org/book/ch01-01-installation.html))를 따르세요. 링커(컴파일 결과를 실행 파일로 묶는 프로그램) 안내도 거기에 있습니다. 설치가 끝나면 **새 터미널 창**을 열어 확인합니다.
+설치 명령은 운영체제마다 다르고 바뀔 수 있어 옮기지 않았습니다. 공식 안내([Rust 설치 페이지](https://www.rust-lang.org/tools/install), [The Rust Book의 설치 안내](https://doc.rust-lang.org/book/ch01-01-installation.html))를 따르세요. 링커(실행 파일로 묶는 프로그램) 안내도 거기에 있습니다. 설치가 끝나면 **새 터미널 창**을 열어 확인합니다.
 
 ```bash
 rustc --version
@@ -87,7 +87,7 @@ Hello, world!
 
 `Compiling`은 `rustc`를 부른다는 뜻, `Finished`는 컴파일 성공이며 `dev`는 빨리 컴파일하고 최적화하지 않는 기본 설정입니다. `Running`은 방금 만든 실행 파일을 실행한다는 뜻이고 맨 아래가 프로그램의 출력입니다. 소스를 고치지 않고 다시 `cargo run`을 하면 `Compiling` 줄이 없습니다.
 
-`cargo build`는 컴파일만 합니다(실행 파일은 `target/debug/`). `cargo build --release`는 최적화해 컴파일해 `target/release/`에 둡니다. 컴파일은 느리고 실행은 보통 빠릅니다. `cargo check`는 오류만 검사하고 실행 파일은 만들지 않습니다.
+`cargo build`는 컴파일만 합니다(실행 파일은 `target/debug/`). `cargo build --release`는 최적화해 컴파일해 `target/release/`에 둡니다. 보통 컴파일은 더 오래 걸리고 실행은 더 빠릅니다. `cargo check`는 오류만 검사하고 실행 파일은 만들지 않습니다.
 
 컴파일 오류는 이렇게 보입니다. 첫 줄이 이유이고 `-->` 뒤가 파일:줄:칸 위치입니다. 마지막 줄은 컴파일이 실패했다는 뜻입니다.
 
