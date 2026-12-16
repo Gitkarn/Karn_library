@@ -20,10 +20,40 @@ jobs:
           git fetch --no-tags origin "$EXPECTED_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Check commit identities (pull requests only)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          # pull_request의 github.sha는 병합 시험 커밋이다. 첫 부모(base)에 없는 둘째 부모(PR 머리) 쪽 커밋만 검사한다.
+          test "$(git rev-parse 'HEAD^2')" = "$PR_HEAD_SHA"
+          # 작성자는 GitHub noreply만, 커미터는 noreply 또는 GitHub이 웹에서 만든 커밋의 고정 주소(Dependabot 등)만 허용한다.
+          # 이메일 값은 출력하지 않는다. 한 줄이 탭 3칸 형식에서 벗어나면(NF!=3) 실패로 취급한다.
+          git log --format='%H%x09%ae%x09%ce' 'HEAD^1..HEAD^2' > /tmp/idents
+          test -s /tmp/idents
+          awk -F'\t' '
+            BEGIN { n = "^[A-Za-z0-9._+\\[\\]-]+@users\\.noreply\\.github\\.com$" }
+            NF != 3 || $2 !~ n || ($3 !~ n && $3 != "noreply@github.com") { print $1 }
+          ' /tmp/idents > /tmp/bad-idents
+          if test -s /tmp/bad-idents; then
+            while read -r h; do echo "비-noreply 신원: $h"; done < /tmp/bad-idents
+            exit 1
+          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Run pre-commit hooks on all files (pull requests only)
+        if: github.event_name == 'pull_request'
+        # 로컬 훅은 --no-verify로 우회되므로 CI에서 같은 훅을 반복한다.
+        # denylist는 저장소 밖 금칙어 파일을 쓰는 로컬 전용 훅이라 제외한다.
+        # gitleaks 훅은 스테이징된 변경만 보고 Go로 소스를 빌드하므로 제외하고, 아래의 체크섬 검증 단계가 같은 설정으로 검사한다.
+        env:
+          SKIP: gitleaks,denylist
+        run: |
+          pip install -r requirements-precommit.txt
+          pre-commit run --all-files --show-diff-on-failure
       - name: Lint lessons
         run: python scripts/lint_lessons.py
       - run: mkdocs build --strict
@@ -41,8 +71,8 @@ jobs:
           grep "  $archive$" "gitleaks_${version}_checksums.txt" | sha256sum -c -
           tar -xzf "$archive" gitleaks
           cd "$GITHUB_WORKSPACE"
-          /tmp/gitleaks dir --redact --no-banner .
-          /tmp/gitleaks git --redact --no-banner --log-opts=--all .
+          /tmp/gitleaks dir --redact --no-banner --config .gitleaks.toml .
+          /tmp/gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts=--all .
       - name: Compile and run all examples
         run: python scripts/test_examples.py
       - name: Address and undefined behavior sanitizer
