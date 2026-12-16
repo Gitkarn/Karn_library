@@ -2,7 +2,7 @@
 """pre-commit 훅 no-binary-data: 이진 데이터와 위치·크기 정책을 어긴 데이터 파일을 막는다.
 
 규칙 (CONTRIBUTING.md "데이터 정책"):
-  1. 심볼릭 링크는 어디서든 거부한다.
+  1. 심볼릭 링크와 역슬래시가 든 경로는 어디서든 거부한다.
   2. 이름의 어느 확장자 조각이든 아카이브·직렬화·DB·노트북 형식이면 실패한다 (대소문자 무시, x.ipynb.txt·x.csv.gz 포함).
   3. 내용에 NUL 바이트가 있거나 UTF-8로 읽히지 않으면 실패한다. 그림·글꼴(png jpg jpeg gif ico webp woff woff2 ttf otf)은
      docs/ 아래의 정적 자산이고 앞머리(magic)가 확장자와 맞을 때만 허용하며, 그 밖의 위치의 미디어는 실패한다.
@@ -42,13 +42,15 @@ ROLE_ALLOW = (
 
 def lesson_folder(path):
     """examples/<트랙>/<슬러그>/… 이고 docs/programming/<트랙>/<슬러그>.md가 있으면 True."""
-    parts = path.replace("\\", "/").split("/")
+    parts = path.split("/")
     return (len(parts) >= 4 and parts[0] == "examples" and "" not in parts and ".." not in parts
             and os.path.isfile(f"docs/programming/{parts[1]}/{parts[2]}.md"))
 
 
 def violations(path):
-    norm = path.replace("\\", "/")
+    if "\\" in path:  # Linux에서는 일반 파일명 문자라 구분자로 해석하면 위치 판정과 실제 경로가 달라진다
+        return "경로에 역슬래시"
+    norm = path
     if os.path.islink(path):
         return "심볼릭 링크"
     pieces = os.path.basename(path).lower().split(".")[1:]  # 첫 조각은 이름이다
@@ -65,7 +67,8 @@ def violations(path):
     if last in MEDIA_MAGIC:
         if not norm.startswith(MEDIA_DIR):
             return "docs/ 밖의 그림·글꼴"
-        return None if data.startswith(MEDIA_MAGIC[last]) else "그림·글꼴 형식 불일치"
+        ok = data.startswith(MEDIA_MAGIC[last]) and (last != "webp" or data[8:12] == b"WEBP")  # RIFF....WEBP
+        return None if ok else "그림·글꼴 형식 불일치"
     try:
         data.decode("utf-8")
     except UnicodeDecodeError:
