@@ -92,6 +92,14 @@ python3 -I scripts/lint_lessons.py
 | 중복 | 다른 강의와 같은 물리적 한 줄(30자 이상) 금지. `더 읽기`·표·제목·코드 블록·`예상 소요` 줄은 제외 |
 | 입력 | UTF-8이 아닌 파일은 파일별 오류로 보고. 진단은 `파일:행: 내용` 한 줄 |
 
+### 렌더 결과 검사 (`scripts/check_quiz_html.py`)
+
+소스의 들여쓰기는 렌더러(Markdown)가 해석하는 방식과 어긋나도 린트와 빌드를 통과할 수 있습니다(예: 정답 마커를 1칸만 들여쓰면 접이식이 일찍 닫히고 정답이 일반 문단으로 노출됩니다). 그래서 CI는 `mkdocs build --strict` 다음에 빌드된 `site/`의 강의 HTML을 표준 라이브러리 `html.parser`로 검사합니다. 로컬에서는 `mkdocs build` 뒤에 `python3 -I scripts/check_quiz_html.py`를 실행합니다.
+
+- 각 질문 `details.question`은 비어 있지 않은 `details.success`를 **정확히 하나** 직접 자식으로 가집니다.
+- `확인 퀴즈` 절의 질문 수(4~6)와 정답 수가 같고, 질문 밖에 떠 있는 정답 접이식이 없습니다.
+- 코드 밖의 일반 글에 정답·상자 마커(`??? `, `!!! `)가 그대로 보이지 않습니다.
+
 Markdown 해석의 한계: 제목은 줄 머리의 `## `(ATX) 형식만, 코드 펜스는 백틱 세 개 이상 또는 물결표(`~`) 세 개 이상으로 여는 줄(뒤의 속성은 무시)과 같은 문자로 닫는 줄만 인식합니다. 목록·인용 안의 특수한 펜스, setext 제목, 직접 쓴 HTML 제목은 MkDocs와 다르게 읽힐 수 있어 쓰지 않습니다. 린터는 `pymdownx.snippets`의 정규식을 가져다 쓰므로 `pip install -r requirements.txt` 후에 실행합니다.
 
 새 트랙을 열 때는 `TRACKS`에 강의 폴더와 예제 폴더를 등록하고, `scripts/test_examples.py`의 트랙 표에 실행 방법을 추가합니다.

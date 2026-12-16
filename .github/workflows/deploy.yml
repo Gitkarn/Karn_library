@@ -27,6 +27,8 @@ jobs:
       - name: Lint lessons
         run: python scripts/lint_lessons.py
       - run: mkdocs build --strict
+      - name: Check rendered quizzes
+        run: python scripts/check_quiz_html.py
       - name: Scan working tree and full history with Gitleaks
         run: |
           set -eu
