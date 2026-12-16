@@ -53,4 +53,17 @@ try:
     raise SystemExit("리스트는 집합 원소가 될 수 없다")
 except TypeError:
     pass                                        # 이론 3: 원소도 해시 가능해야 한다
+assert hash(1) == hash(1.0) == hash(True) and 1 == 1.0 == True   # 이론 1: 같다고 비교되면 해시값도 같다
+assert hash((1, 2)) == hash((1, 2))
+for unhashable in ([], {}, set(), (1, [2])):
+    try:
+        hash(unhashable)
+        raise SystemExit("해시를 계산할 수 없어야 한다")
+    except TypeError:
+        pass
+try:
+    sorted({1, "a"})
+    raise SystemExit("비교할 수 없는 원소는 정렬할 수 없다")
+except TypeError:
+    pass                                                    # 이론 2·3: sorted는 원소끼리 비교할 수 있을 때만
 print("quiz ok")
