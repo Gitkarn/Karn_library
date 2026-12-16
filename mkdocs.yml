@@ -59,6 +59,7 @@ nav:
           - '01. 값, 변수, 타입': programming/rust/variables-and-types.md
           - '02. 함수와 제어 흐름': programming/rust/functions-and-control-flow.md
           - '03. 소유권과 이동': programming/rust/ownership-and-move.md
+          - '04. 참조와 빌림': programming/rust/references-and-borrowing.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
