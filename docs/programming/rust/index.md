@@ -11,7 +11,7 @@
 | [00. 설치와 cargo 첫 실행](install-and-cargo.md) | rustup, cargo new·run·build, 출력 읽기 | 공개 |
 | [01. 값, 변수, 타입](variables-and-types.md) | `let`과 `mut`, 섀도잉, 스칼라 타입, 정수 오버플로 | 공개 |
 | [02. 함수와 제어 흐름](functions-and-control-flow.md) | 식과 문, `if`, `loop`, `while`, `for` | 공개 |
-| 03. 소유권과 이동 | 이동, `Copy`, `clone`, 버려지는 시점 | 예정 |
+| [03. 소유권과 이동](ownership-and-move.md) | 이동, `Copy`, `clone`, 버려지는 시점 | 공개 |
 | 04. 참조와 빌림 | `&`와 `&mut`, 슬라이스, `&str` | 예정 |
 | 05. 구조체와 메서드 | 값을 묶어 이름 붙이기 | 예정 |
 | 06. 열거형과 패턴 매칭 | `enum`, `match`, `Option` | 예정 |
