@@ -110,3 +110,50 @@ diff -u O0.s O2.s || true
 
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+
+## 심화 교재: 클래스와 불변식
+
+클래스는 상태와 연산을 묶는다. private은 컴파일 시간 접근 제어이며 메모리 보호 기능이 아니다. 비정적 멤버 함수에는 암시적 객체 매개변수가 있다. 표준 레이아웃 여부에 따라 객체 배치 관련 보장이 달라진다.
+
+```mermaid
+flowchart LR
+    A["Object state"] --> B["Member function"]
+    B --> C["Invariant check"]
+    C --> A
+```
+
+```cpp
+class C {
+    int x = 0;
+public:
+    int get() const { return x; }
+};
+int f(const C& c) { return c.get(); }
+```
+
+대표 AArch64 명령 조각 (설명용):
+```asm
+ldr w0,[x0]
+ret
+```
+
+일반적인 ABI에서 첫 int 멤버를 직접 load할 수 있다. 인라인 getter는 호출 비용이 제거될 수 있다.
+
+**초급:** const 멤버 함수가 모든 외부 상태 변경을 금지하는가? 아니다. mutable 멤버나 외부 객체 변경은 가능하다.
+
+**중급:** getter의 -O0/-O2 출력을 비교한다. 실제 호출 및 load 여부를 확인한다.
+
+**고급:** 범위가 제한된 카운터 클래스를 설계한다. 생성자와 변경 함수에서 입력 범위를 검사하고 모든 공개 연산 후 불변식이 유지되는지 테스트한다.
+
+### 어셈블리 재현
+
+위 함수를 lab.cpp로 저장하고 AArch64 크로스 컴파일러로 번역한다. 명령 조각은 실제 컴파일 출력이 아니다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
