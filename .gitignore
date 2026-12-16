@@ -5,3 +5,29 @@ __pycache__/
 .env.*
 *.o
 *.exe
+
+# 도구 상태·편집기
+.omc/
+.omx/
+.claude/
+.orca/
+.idea/
+.vscode/
+.DS_Store
+
+# 키·자격증명
+*.pem
+*.key
+*.p12
+.netrc
+credentials*
+
+# 로컬 산출물
+perf.data*
+*.log
+*.pcap
+core
+core.*
+a.out
+*.elf
+*.map
