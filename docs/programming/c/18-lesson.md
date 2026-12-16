@@ -11,16 +11,7 @@ UB에는 표준이 요구하는 동작이 없다. 배열 범위 위반, signed o
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    int a[2]={1,2}; printf("%d\n",a[1]);
-    return 0;
-}
+--8<-- "examples/c/18.c"
 ```
 
 저장소 루트에서 실행:

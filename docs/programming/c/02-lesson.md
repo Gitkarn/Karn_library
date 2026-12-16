@@ -11,16 +11,7 @@
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    unsigned x=0; printf("%u\n",x-1u);
-    return 0;
-}
+--8<-- "examples/c/02.c"
 ```
 
 저장소 루트에서 실행:

@@ -11,26 +11,7 @@ public 상속은 대체 가능성을 표현한다. 구현 재사용만 필요하
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    struct B{int x=3;}; struct D:B{}; D d; std::cout<<d.x;
-    return 0;
-}
+--8<-- "examples/cpp/16.cpp"
 ```
 
 저장소 루트에서 실행:

@@ -11,26 +11,7 @@ unique_ptr은 단독 소유, shared_ptr은 공유 소유, weak_ptr은 비소유 
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    auto p=std::make_shared<int>(7); std::weak_ptr<int> w=p; if(auto q=w.lock()) std::cout<<*q;
-    return 0;
-}
+--8<-- "examples/cpp/15.cpp"
 ```
 
 저장소 루트에서 실행:

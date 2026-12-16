@@ -11,16 +11,7 @@ C 문자열은 널 문자로 끝나는 char 배열이다. strlen은 널을 제�
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    char s[]="CPU"; printf("%zu %zu\n",strlen(s),sizeof s);
-    return 0;
-}
+--8<-- "examples/c/08.c"
 ```
 
 저장소 루트에서 실행:

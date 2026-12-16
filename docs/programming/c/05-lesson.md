@@ -11,16 +11,7 @@ C는 값 전달이다. 포인터도 값으로 전달되지만 가리키는 객�
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    int x=3; int *p=&x; *p=4; printf("%d\n",x);
-    return 0;
-}
+--8<-- "examples/c/05.c"
 ```
 
 저장소 루트에서 실행:

@@ -11,26 +11,7 @@ std::move는 rvalue로 변환하는 캐스트다. 실제 자원 이동은 선택
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    std::vector<int> a{1,2}; auto b=std::move(a); std::cout<<b.size();
-    return 0;
-}
+--8<-- "examples/cpp/14.cpp"
 ```
 
 저장소 루트에서 실행:

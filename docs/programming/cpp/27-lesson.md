@@ -11,26 +11,7 @@ atomic 연산은 해당 객체의 데이터 경쟁을 방지한다. relaxed는 �
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    std::atomic<int> n{0}; {std::jthread t([&]{n.fetch_add(1,std::memory_order_relaxed);});} std::cout<<n.load();
-    return 0;
-}
+--8<-- "examples/cpp/27.cpp"
 ```
 
 저장소 루트에서 실행:

@@ -11,26 +11,7 @@ vector는 연속 저장, list는 노드 기반, map은 정렬된 키 탐색을 �
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    std::vector<int> v{1,2}; v.push_back(3); std::cout<<v.size();
-    return 0;
-}
+--8<-- "examples/cpp/20.cpp"
 ```
 
 저장소 루트에서 실행:

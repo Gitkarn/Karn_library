@@ -11,26 +11,7 @@ happens-before 관계로 가시성과 데이터 경쟁을 설명한다. release/
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    int data=0; std::atomic<bool> ready{false}; std::jthread t([&]{data=42;ready.store(true,std::memory_order_release);}); while(!ready.load(std::memory_order_acquire)) std::this_thread::yield(); std::cout<<data;
-    return 0;
-}
+--8<-- "examples/cpp/28.cpp"
 ```
 
 저장소 루트에서 실행:

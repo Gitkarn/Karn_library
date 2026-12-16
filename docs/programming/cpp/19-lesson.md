@@ -11,26 +11,7 @@ Concepts의 언어 규칙과 구현상의 특성을 구분하고 예제로 검�
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    auto f=[]<std::integral T>(T x){return x+1;}; std::cout<<f(4);
-    return 0;
-}
+--8<-- "examples/cpp/19.cpp"
 ```
 
 저장소 루트에서 실행:

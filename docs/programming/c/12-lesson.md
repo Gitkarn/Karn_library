@@ -11,16 +11,7 @@ malloc은 초기화되지 않은 저장 공간을 제공한다. 실패를 검사
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    int *p=malloc(4*sizeof *p); if(!p) return 1; p[0]=7; printf("%d\n",p[0]); free(p);
-    return 0;
-}
+--8<-- "examples/c/12.c"
 ```
 
 저장소 루트에서 실행:

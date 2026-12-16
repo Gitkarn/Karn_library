@@ -11,16 +11,7 @@ _Alignof와 offsetof로 구현의 정렬 및 멤버 오프셋을 확인한다. �
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    struct S {char a; int b;}; printf("%zu %zu\n",_Alignof(struct S),offsetof(struct S,b));
-    return 0;
-}
+--8<-- "examples/c/16.c"
 ```
 
 저장소 루트에서 실행:

@@ -11,16 +11,7 @@ for, while은 조건을 먼저 검사하고 do while은 최소 한 번 실행한
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    int sum=0; for(int i=0;i<10;i++) sum+=i; printf("%d\n",sum);
-    return 0;
-}
+--8<-- "examples/c/04.c"
 ```
 
 저장소 루트에서 실행:

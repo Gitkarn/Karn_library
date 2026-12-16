@@ -11,16 +11,7 @@ union 멤버는 저장 공간을 공유한다. 다른 멤버 읽기는 표현과
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    enum State {IDLE,RUN}; enum State s=RUN; printf("%d\n",(int)s);
-    return 0;
-}
+--8<-- "examples/c/10.c"
 ```
 
 저장소 루트에서 실행:

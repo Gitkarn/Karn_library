@@ -11,26 +11,7 @@ const는 해당 접근 경로에서 수정을 제한한다. constexpr 변수는 
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    constexpr int n=4; std::array<int,n> a{}; std::cout<<a.size();
-    return 0;
-}
+--8<-- "examples/cpp/02.cpp"
 ```
 
 저장소 루트에서 실행:

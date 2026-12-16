@@ -11,26 +11,7 @@
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    class Counter{int n=0; public: void inc(){++n;} int get()const{return n;}}; Counter c; c.inc(); std::cout<<c.get();
-    return 0;
-}
+--8<-- "examples/cpp/09.cpp"
 ```
 
 저장소 루트에서 실행:

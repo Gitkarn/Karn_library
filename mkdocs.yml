@@ -25,6 +25,9 @@ theme:
 markdown_extensions:
   - admonition
   - pymdownx.highlight
+  - pymdownx.snippets:
+      base_path: !relative $config_dir
+      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

@@ -11,26 +11,7 @@ nullptr는 널 포인터 리터럴이다. 포인터는 재대입 가능하며 �
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    int x=7; int* p=&x; if(p) std::cout<<*p;
-    return 0;
-}
+--8<-- "examples/cpp/06.cpp"
 ```
 
 저장소 루트에서 실행:

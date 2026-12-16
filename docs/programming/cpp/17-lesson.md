@@ -11,26 +11,7 @@ virtual 함수는 동적 타입에 따라 호출된다. override로 재정의 �
 ## 실행 예제
 
 ```cpp
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
-
-int main() {
-    struct B{virtual int f(){return 1;} virtual ~B()=default;}; struct D:B{int f()override{return 2;}}; D d; B& b=d; std::cout<<b.f();
-    return 0;
-}
+--8<-- "examples/cpp/17.cpp"
 ```
 
 저장소 루트에서 실행:

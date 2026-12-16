@@ -11,16 +11,7 @@ if는 0을 거짓으로 판단한다. &&와 ||는 단락 평가하며 switch는 
 ## 실행 예제
 
 ```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
-
-int main(void) {
-    int x=3; if(x>0 && x<5) puts("yes");
-    return 0;
-}
+--8<-- "examples/c/03.c"
 ```
 
 저장소 루트에서 실행:
