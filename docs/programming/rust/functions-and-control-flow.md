@@ -109,7 +109,7 @@ rustc --edition 2024 --out-dir target examples/rust/functions-and-control-flow/d
     --8<-- "examples/rust/functions-and-control-flow/practice_solution.rs"
     ```
 
-    실행 결과입니다. `while`에서 `i += 1`을 빼면 `i`가 늘지 않아 끝나지 않습니다.
+    실행 결과입니다. 이 답안의 `while`에서 `i += 1`을 빼면 `i`가 늘지 않아 끝나지 않습니다.
 
     ```text
     --8<-- "examples/rust/functions-and-control-flow/practice_solution.expected"
@@ -162,7 +162,7 @@ rustc --edition 2024 --out-dir target examples/rust/functions-and-control-flow/d
 !!! failure "가장 흔한 실수 3가지"
     - `return` 없이 반환할 식 끝에 `;`를 붙인다(`E0308`).
     - 조건에 숫자를 쓴다(`E0308`).
-    - `while`에서 조건에 쓰이는 값을 바꾸지 않고 `break`도 없어 끝나지 않는다.
+    - `while`의 조건이 계속 참이고 본문에 `break`·`return` 같은 탈출 경로도 없어 끝나지 않는다.
 
 다음 강의: **03. 소유권과 이동**
 
