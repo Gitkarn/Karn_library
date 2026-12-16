@@ -16,5 +16,5 @@ fn main() {
     let mut score = 42;
     reset_to_zero(&mut score);
     println!("score = {score}");
-    // 도전: 첫 단어 길이(숫자)를 변수에 담은 뒤 sentence.clear()를 부르면 오류가 날까요? 숫자 대신 &str 조각을 담았다면요?
+    // 도전: 첫 단어의 길이(숫자)를 담고 sentence.clear() 뒤에 쓰면 오류일까요? &str 조각을 담아 clear() 뒤에 읽으면요? 앞에서 마지막으로 읽으면요?
 }
