@@ -120,3 +120,65 @@ ret
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+
+## 심화 교재: 스코프와 이름 탐색
+
+블록, 클래스, 네임스페이스 스코프는 이름 탐색에 영향을 준다. 이름 가림과 객체 수명은 별개다. ADL은 인자 타입의 연관 네임스페이스를 고려한다. using directive는 이름 충돌 가능성을 높인다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["이름 사용"]
+    N1["스코프 탐색"]
+    N2["선언 선택"]
+    N3["코드 생성"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+int f(){int x=1;{int x=2;return x;}}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+mov w0,#2
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+이름 탐색은 컴파일 시간에 이루어진다. 최적화 후 지역 객체가 사라질 수 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** 내부 x가 외부 x를 가리면 외부 객체가 파괴되는가?
+
+해설: 아니다. 이름 가시성만 변경된다.
+
+**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+
+해설: 이름 탐색은 컴파일 시간에 이루어진다. 최적화 후 지역 객체가 사라질 수 있다. 실제 출력에 근거해 기록한다.
+
+**고급:** -Wshadow로 가림을 검출하고 네임스페이스 함수의 qualified call과 ADL을 비교한다.
+
+해설: 가림 경고는 컴파일러 옵션에 의존한다. qualified call은 일반적으로 ADL을 수행하지 않는다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
