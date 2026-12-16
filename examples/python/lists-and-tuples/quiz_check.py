@@ -62,4 +62,11 @@ seen = []
 for x in [4, 5]:
     seen.append(x)
 assert seen == [4, 5]                         # 이론 1: for로 리스트의 항목을 차례로 돈다
+a = [1]
+a.append([2, 3])
+assert a == [1, [2, 3]] and [1].append([2, 3]) is None   # 이론 2: 호출 뒤의 a, 호출식의 반환값은 None
+a = [1]
+a.extend([2, 3])
+assert a == [1, 2, 3] and [1].extend([2, 3]) is None
+assert sorted([1, 3, 2], reverse=True) == [3, 2, 1]       # 이론 2: reverse=True는 내림차순
 print("quiz ok")

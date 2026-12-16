@@ -13,9 +13,9 @@ top = max(tally.values())
 print("최다 득표:", [name for name, count in sorted(tally.items()) if count == top], top)
 
 print("둘 다:", sorted(club_a & club_b))
-print("a에만:", sorted(club_a - club_b))
+print("A에만:", sorted(club_a - club_b))
 print("전체:", len(club_a | club_b), "명")
 
 # 도전 1, 2
-print(len(set(votes)), "명이 후보")
+print("표를 받은 후보", len(set(votes)), "명")
 print(tally.get("마"))  # 없는 키는 None
