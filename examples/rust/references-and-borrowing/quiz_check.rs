@@ -5,6 +5,10 @@ fn total(v: &[i32]) -> i32 {
     v.iter().sum()
 }
 
+fn head(s: &str) -> &str {
+    &s[..2]
+}
+
 fn str_len(s: &str) -> usize {
     s.len()
 }
@@ -39,5 +43,10 @@ fn main() {
     let borrowed: &str = &owned; // Q5: &String은 &str 자리에 들어간다
     assert_eq!(borrowed, "abc");
     assert_eq!((str_len("abc"), str_len(&owned)), (3, 3)); // Q5: 리터럴과 String 모두 넘길 수 있다
+    let mut t = String::from("hello");
+    let piece = head(&t);
+    let first_len = piece.len(); // 조각을 마지막으로 읽은 뒤에는 clear()가 컴파일된다
+    t.clear();
+    assert_eq!((first_len, t.len()), (2, 0));
     println!("quiz ok");
 }
