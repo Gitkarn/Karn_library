@@ -50,58 +50,58 @@ nav:
           - '01. 값과 이름': programming/python/values-and-names.md
       - C:
           - Overview: programming/c/index.md
-          - '01. 자료형과 변수': programming/c/01-fundamentals.md
-          - '02. 연산자와 변환': programming/c/02-lesson.md
-          - '03. 조건문': programming/c/03-lesson.md
-          - '04. 반복문': programming/c/04-lesson.md
-          - '05. 함수': programming/c/05-lesson.md
-          - '06. 배열': programming/c/06-lesson.md
-          - '07. 포인터': programming/c/07-lesson.md
-          - '08. 문자열': programming/c/08-lesson.md
-          - '09. 구조체': programming/c/09-lesson.md
-          - '10. 공용체와 열거형': programming/c/10-lesson.md
-          - '11. 저장 기간과 스코프': programming/c/11-lesson.md
-          - '12. 동적 메모리': programming/c/12-lesson.md
-          - '13. 함수 포인터': programming/c/13-lesson.md
-          - '14. 전처리기': programming/c/14-lesson.md
-          - '15. 비트 연산': programming/c/15-lesson.md
-          - '16. 정렬과 패딩': programming/c/16-lesson.md
-          - '17. 컴파일과 링킹': programming/c/17-lesson.md
-          - '18. 정의되지 않은 동작': programming/c/18-lesson.md
-          - '19. 캐시와 지역성': programming/c/19-lesson.md
-          - '20. 성능 측정': programming/c/20-lesson.md
+          - '01. 자료형과 변수': programming/c/types-and-variables.md
+          - '02. 연산자와 변환': programming/c/operators-and-conversions.md
+          - '03. 조건문': programming/c/conditionals.md
+          - '04. 반복문': programming/c/loops.md
+          - '05. 함수': programming/c/functions.md
+          - '06. 배열': programming/c/arrays.md
+          - '07. 포인터': programming/c/pointers.md
+          - '08. 문자열': programming/c/strings.md
+          - '09. 구조체': programming/c/structs.md
+          - '10. 공용체와 열거형': programming/c/unions-and-enums.md
+          - '11. 저장 기간과 스코프': programming/c/storage-duration-and-scope.md
+          - '12. 동적 메모리': programming/c/dynamic-memory.md
+          - '13. 함수 포인터': programming/c/function-pointers.md
+          - '14. 전처리기': programming/c/preprocessor.md
+          - '15. 비트 연산': programming/c/bit-operations.md
+          - '16. 정렬과 패딩': programming/c/alignment-and-padding.md
+          - '17. 컴파일과 링킹': programming/c/compilation-and-linking.md
+          - '18. 정의되지 않은 동작': programming/c/undefined-behavior.md
+          - '19. 캐시와 지역성': programming/c/cache-and-locality.md
+          - '20. 성능 측정': programming/c/performance-measurement.md
       - C++:
           - Overview: programming/cpp/index.md
-          - '01. 타입과 초기화': programming/cpp/01-fundamentals.md
-          - '02. const와 constexpr': programming/cpp/02-lesson.md
-          - '03. 함수': programming/cpp/03-lesson.md
-          - '04. 오버로딩': programming/cpp/04-lesson.md
-          - '05. 참조': programming/cpp/05-lesson.md
-          - '06. 포인터': programming/cpp/06-lesson.md
-          - '07. 스코프': programming/cpp/07-lesson.md
-          - '08. 객체 수명': programming/cpp/08-lesson.md
-          - '09. 클래스': programming/cpp/09-lesson.md
-          - '10. 생성자': programming/cpp/10-lesson.md
-          - '11. 소멸자': programming/cpp/11-lesson.md
-          - '12. RAII': programming/cpp/12-lesson.md
-          - '13. 복사': programming/cpp/13-lesson.md
-          - '14. 이동': programming/cpp/14-lesson.md
-          - '15. 스마트 포인터': programming/cpp/15-lesson.md
-          - '16. 상속': programming/cpp/16-lesson.md
-          - '17. 다형성': programming/cpp/17-lesson.md
-          - '18. 템플릿': programming/cpp/18-lesson.md
-          - '19. Concepts': programming/cpp/19-lesson.md
-          - '20. STL 컨테이너': programming/cpp/20-lesson.md
-          - '21. 반복자': programming/cpp/21-lesson.md
-          - '22. 알고리즘': programming/cpp/22-lesson.md
-          - '23. 람다': programming/cpp/23-lesson.md
-          - '24. 예외': programming/cpp/24-lesson.md
-          - '25. Ranges': programming/cpp/25-lesson.md
-          - '26. 스레드': programming/cpp/26-lesson.md
-          - '27. Atomics': programming/cpp/27-lesson.md
-          - '28. 메모리 모델': programming/cpp/28-lesson.md
-          - '29. 최적화': programming/cpp/29-lesson.md
-          - '30. 프로파일링': programming/cpp/30-lesson.md
+          - '01. 타입과 초기화': programming/cpp/types-and-initialization.md
+          - '02. const와 constexpr': programming/cpp/const-and-constexpr.md
+          - '03. 함수': programming/cpp/functions.md
+          - '04. 오버로딩': programming/cpp/overloading.md
+          - '05. 참조': programming/cpp/references.md
+          - '06. 포인터': programming/cpp/pointers.md
+          - '07. 스코프': programming/cpp/scope.md
+          - '08. 객체 수명': programming/cpp/object-lifetime.md
+          - '09. 클래스': programming/cpp/classes.md
+          - '10. 생성자': programming/cpp/constructors.md
+          - '11. 소멸자': programming/cpp/destructors.md
+          - '12. RAII': programming/cpp/raii.md
+          - '13. 복사': programming/cpp/copying.md
+          - '14. 이동': programming/cpp/moving.md
+          - '15. 스마트 포인터': programming/cpp/smart-pointers.md
+          - '16. 상속': programming/cpp/inheritance.md
+          - '17. 다형성': programming/cpp/polymorphism.md
+          - '18. 템플릿': programming/cpp/templates.md
+          - '19. Concepts': programming/cpp/concepts.md
+          - '20. STL 컨테이너': programming/cpp/stl-containers.md
+          - '21. 반복자': programming/cpp/iterators.md
+          - '22. 알고리즘': programming/cpp/algorithms.md
+          - '23. 람다': programming/cpp/lambdas.md
+          - '24. 예외': programming/cpp/exceptions.md
+          - '25. Ranges': programming/cpp/ranges.md
+          - '26. 스레드': programming/cpp/threads.md
+          - '27. Atomics': programming/cpp/atomics.md
+          - '28. 메모리 모델': programming/cpp/memory-model.md
+          - '29. 최적화': programming/cpp/optimization.md
+          - '30. 프로파일링': programming/cpp/profiling.md
   - 집필 가이드: meta/lesson-template.md
   - Engineering workflow: engineering-workflow.md
   - Roadmap: roadmap.md
