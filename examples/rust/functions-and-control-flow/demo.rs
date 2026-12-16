@@ -49,5 +49,5 @@ fn main() {
         }
         print!("{i} ");
     }
-    println!();
+    println!("끝");
 }
