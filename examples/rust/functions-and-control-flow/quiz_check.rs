@@ -3,6 +3,17 @@ fn double(n: i32) -> i32 {
     n * 2 // Q2: 세미콜론이 없어서 값이 반환된다
 }
 
+fn first_over_two() -> i32 {
+    let mut i = 0;
+    while i < 10 {
+        if i > 2 {
+            return i; // 조건 i < 10은 참인데 본문의 return이 함수를 끝낸다
+        }
+        i += 1;
+    }
+    -1
+}
+
 fn main() {
     assert_eq!(double(4), 8);
     let y = {
@@ -51,5 +62,14 @@ fn main() {
         count += 1;
     }
     assert_eq!(count, 0); // 이론 2: 처음부터 거짓이면 한 번도 안 돈다
+    assert_eq!(first_over_two(), 3); // 이론 3: 조건이 참이어도 return으로 끝난다
+    let c = true;
+    let text = String::from("t");
+    let unit = if c {
+        let _ = 1;
+    };
+    assert_eq!(unit, ()); // 이론 2: else 없는 if의 값은 ()
+    let chosen: &str = if c { &text } else { "literal" };
+    assert_eq!(chosen, "t"); // 이론 2: &String이 &str로 맞춰진다
     println!("quiz ok");
 }
