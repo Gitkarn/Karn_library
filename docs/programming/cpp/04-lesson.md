@@ -122,3 +122,64 @@ ret
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+
+## 심화 교재: 오버로딩과 이름 맹글링
+
+오버로드 해석은 후보 수집, viable 후보 판정, 변환 순위 비교를 거친다. 반환 타입만으로는 일반 함수를 오버로드할 수 없다. 이름 맹글링은 ABI 구현 방식이지 언어 표준이 정한 형식은 아니다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["후보 집합"]
+    N1["변환 가능성"]
+    N2["최적 후보"]
+    N3["호출"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+int f(int x){return x;} double f(double x){return x;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+정수와 부동소수점 인자 및 반환 레지스터가 다를 수 있다. 두 함수 모두 인자를 그대로 반환하므로 ret만 남을 수 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** f(1)과 f(1.0)은 어느 후보인가?
+
+해설: 각각 int와 double의 exact match다.
+
+**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+
+해설: 정수와 부동소수점 인자 및 반환 레지스터가 다를 수 있다. 두 함수 모두 인자를 그대로 반환하므로 ret만 남을 수 있다. 실제 출력에 근거해 기록한다.
+
+**고급:** nm -C로 오버로드 심볼을 확인하고 f(1u)의 모호성을 조사한다.
+
+해설: unsigned에서 int와 double로의 변환은 둘 다 conversion rank이며 이 후보 집합에서는 모호하다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
