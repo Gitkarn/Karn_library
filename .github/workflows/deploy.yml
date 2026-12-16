@@ -26,20 +26,43 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -eu
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
           # pull_request의 github.sha는 병합 시험 커밋이다. 첫 부모(base)에 없는 둘째 부모(PR 머리) 쪽 커밋만 검사한다.
           test "$(git rev-parse 'HEAD^2')" = "$PR_HEAD_SHA"
-          # 작성자는 GitHub noreply만, 커미터는 noreply 또는 GitHub이 웹에서 만든 커밋의 고정 주소(Dependabot 등)만 허용한다.
-          # 이메일 값은 출력하지 않는다. 한 줄이 탭 3칸 형식에서 벗어나면(NF!=3) 실패로 취급한다.
-          git log --format='%H%x09%ae%x09%ce' 'HEAD^1..HEAD^2' > /tmp/idents
-          test -s /tmp/idents
+          git log --format='%H%x09%ae%x09%ce' 'HEAD^1..HEAD^2' > "$tmp/idents"
+          test -s "$tmp/idents"
+          # 1) 작성자는 GitHub noreply만, 커미터는 noreply 또는 GitHub이 웹에서 만든 커밋의 고정 주소(Dependabot 등)만 허용한다.
+          #    한 줄이 탭 3칸 형식에서 벗어나면(NF!=3) 실패로 취급한다.
           awk -F'\t' '
             BEGIN { n = "^[A-Za-z0-9._+\\[\\]-]+@users\\.noreply\\.github\\.com$" }
             NF != 3 || $2 !~ n || ($3 !~ n && $3 != "noreply@github.com") { print $1 }
-          ' /tmp/idents > /tmp/bad-idents
-          if test -s /tmp/bad-idents; then
-            while read -r h; do echo "비-noreply 신원: $h"; done < /tmp/bad-idents
-            exit 1
-          fi
+          ' "$tmp/idents" > "$tmp/bad-author"
+          # 2) 커밋 메시지 전체(Co-authored-by·Signed-off-by 등 모든 트레일러 포함)의 이메일 형식 문자열은 noreply 주소와
+          #    우리 트레일러용 고정 주소만 허용한다. 이름 필드와 그 밖의 메타데이터는 자동 검사하지 않는다(CONTRIBUTING.md).
+          email='[]A-Za-z0-9._%+[-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
+          allowed='^([]A-Za-z0-9._%+[-]+@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com)$'
+          cut -f1 "$tmp/idents" > "$tmp/hashes"
+          : > "$tmp/bad-message"
+          while read -r h; do
+            git show -s --format=%B "$h" > "$tmp/message"
+            if grep -Eio "$email" "$tmp/message" | grep -Eiqv "$allowed"; then
+              echo "$h" >> "$tmp/bad-message"
+            fi
+          done < "$tmp/hashes"
+          # 이메일 값은 출력하지 않는다. 해시 형식인 줄만 출력한다.
+          fail=0
+          for kind in author message; do
+            label='작성자·커미터'
+            test "$kind" = message && label='커밋 메시지'
+            if grep -Eq '^[0-9a-f]{40,64}$' "$tmp/bad-$kind"; then
+              grep -E '^[0-9a-f]{40,64}$' "$tmp/bad-$kind" | sort -u | while read -r h; do echo "비-noreply 신원($label): $h"; done
+              fail=1
+            fi
+          done
+          # 해시 형식이 아닌 출력이 있었다면(예상 밖의 입력) 값 없이 실패시킨다.
+          if test -s "$tmp/bad-author" -o -s "$tmp/bad-message"; then fail=1; fi
+          exit "$fail"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -54,12 +77,9 @@ jobs:
         run: |
           pip install -r requirements-precommit.txt
           pre-commit run --all-files --show-diff-on-failure
-      - name: Lint lessons
-        run: python scripts/lint_lessons.py
-      - run: mkdocs build --strict
-      - name: Check rendered quizzes
-        run: python scripts/check_quiz_html.py
       - name: Scan working tree and full history with Gitleaks
+        # mkdocs build가 만드는 site/(미니파이된 JS의 `이름@버전` 문자열이 이메일 규칙에 걸린다)가 생기기 전에 검사한다.
+        # 그래서 .gitleaks.toml에 경로 예외가 없고, 추적 파일과 이력의 모든 경로에 이메일 규칙이 적용된다.
         run: |
           set -eu
           version=8.24.3
@@ -73,6 +93,11 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           /tmp/gitleaks dir --redact --no-banner --config .gitleaks.toml .
           /tmp/gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts=--all .
+      - name: Lint lessons
+        run: python scripts/lint_lessons.py
+      - run: mkdocs build --strict
+      - name: Check rendered quizzes
+        run: python scripts/check_quiz_html.py
       - name: Compile and run all examples
         run: python scripts/test_examples.py
       - name: Address and undefined behavior sanitizer
