@@ -2,4 +2,27 @@
 
 공개 기술 학습 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
 
-C17 20강, C++20 30강. `pip install -r requirements.txt` 후 `mkdocs serve`로 로컬 확인. 공개 정책은 SECURITY.md 참고.
+C17 20강, C++20 30강.
+
+## 강의 목차
+
+- [C17 강의](docs/programming/c/index.md)
+- [C++20 강의](docs/programming/cpp/index.md)
+- [Roadmap](docs/roadmap.md)
+
+## 로컬 빌드와 검증
+
+Ubuntu/WSL GCC 환경 기준이다. 자세한 내용은 [Engineering workflow](docs/engineering-workflow.md)를 참고한다.
+
+```bash
+pip install -r requirements.txt
+python scripts/test_examples.py
+python scripts/test_examples.py --sanitize
+mkdocs build --strict
+mkdocs serve
+```
+
+## 기여와 공개 정책
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): 작성 규칙과 공개 전 체크리스트
+- [SECURITY.md](SECURITY.md): 공개 콘텐츠 정책
