@@ -123,3 +123,67 @@ as-if 규칙에 따라 객체 저장 공간이 제거될 수 있다. 객체 수�
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+
+## 심화 교재: 객체 수명과 저장 공간
+
+객체 수명은 저장 공간의 존재와 구분된다. 클래스 객체는 초기화가 완료되면 수명이 시작되며 소멸자 호출 시작 시 수명이 끝난다. 생성 및 파괴 중에는 별도 접근 규칙이 적용된다. 임시 객체는 일반적으로 full-expression 끝에서 파괴된다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["저장 공간 확보"]
+    N1["초기화"]
+    N2["객체 사용"]
+    N3["파괴"]
+    N4["공간 반환"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+    N3 --> N4
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+int f(){int x=3;return x;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+mov w0,#3
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+as-if 규칙에 따라 실제 메모리 할당이 제거될 수 있다. 수명 위반은 단순 주소 비교로 검출할 수 없다.
+
+### 난이도별 실습 및 해설
+
+**초급:** 지역 객체의 참조를 반환하면?
+
+해설: 함수 종료 후 dangling reference가 된다.
+
+**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+
+해설: as-if 규칙에 따라 실제 메모리 할당이 제거될 수 있다. 수명 위반은 단순 주소 비교로 검출할 수 없다. 실제 출력에 근거해 기록한다.
+
+**고급:** 생성/소멸 로그를 가진 객체로 임시 객체와 지역 객체의 파괴 순서를 확인한다.
+
+해설: 지역 객체는 일반적으로 생성 역순으로 파괴된다. 임시 객체의 수명 연장은 결합 문맥별로 확인한다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
