@@ -10,3 +10,4 @@
 - [ ] 데이터는 공개 라이선스 자료이거나 합성 데이터다.
 - [ ] `pre-commit install`로 훅을 설치했고 통과했다.
 - [ ] `python scripts/test_examples.py`와 `mkdocs build --strict`를 실행했다.
+- [ ] main이 아닌 브랜치에서 작업했다. CI 통과와 작성자 본인 외의 코드 리뷰를 거친 뒤 머지한다.

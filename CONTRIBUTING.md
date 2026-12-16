@@ -2,9 +2,18 @@
 
 Use Korean prose and standard English technical terminology. Include learning goals, examples, execution principles, exercises and references. Distinguish language guarantees from implementation details. Use C17 and C++20 unless explicitly noted. Review SECURITY.md before committing. Run `mkdocs build --strict` and compile examples before submitting changes.
 
+## 변경 절차
+
+main 브랜치에 직접 푸시하지 않는다. 항상 아래 순서를 따른다.
+
+1. 별도 브랜치에서 작업하고 main을 향한 풀 리퀘스트를 연다.
+2. CI(사이트 빌드, 비밀 스캔, 예제 검증)가 통과해야 한다.
+3. 작성자 본인 외의 사람이 코드 리뷰를 한다.
+4. 리뷰를 통과한 뒤 머지한다.
+
 ## 공개 전 체크리스트
 
-공개 저장소이며 푸시하면 GitHub Pages로 자동 배포된다. 커밋과 풀 리퀘스트 전에 확인한다.
+공개 저장소이며 main에 머지되면 GitHub Pages로 자동 배포된다. 커밋과 풀 리퀘스트 전에 확인한다.
 
 - [ ] 비공개 문서, 코드, 로그, 스크린샷, 호스트명, IP와 제3자의 프로젝트·고객·개인 이름이 없다.
 - [ ] 예제는 독립적으로 작성했고 공개 자료로만 검증했다.
