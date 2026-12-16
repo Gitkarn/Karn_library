@@ -22,6 +22,8 @@ mkdocs build --strict
 mkdocs serve
 ```
 
+Rust 예제를 검증하려면 `rustc` 1.85 이상(에디션 2024)이 필요하다. 없으면 `test_examples.py`가 실패하며, Rust 없이 나머지만 확인할 때는 `--track python`처럼 트랙을 지정한다(`--track`은 반복할 수 있다).
+
 ## 기여와 공개 정책
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): 작성 규칙과 공개 전 체크리스트

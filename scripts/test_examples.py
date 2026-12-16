@@ -10,8 +10,15 @@ stdout with the sibling <name>.expected. stderr must be empty and the exit
 status 0. A *_starter.py (lesson skeleton) is only run, it has no .expected.
 stdin is the sibling <name>.stdin (UTF-8) if it exists, otherwise empty, so
 input() never waits for a terminal.
-To add a track (for example rust), write collect_<track> and run_<track>
-functions and add one entry to TRACKS.
+rust runs every examples/rust/<lesson>/*.rs: rustc --edition 2024 -D warnings, then the same checks as python
+(exit 0, empty stderr, stdout == <name>.expected, stdin from <name>.stdin, 10 second limit, 60 second build limit).
+Two more kinds of file replace <name>.expected: <name>.compile_fail lists, one per line, substrings that rustc's
+stderr must contain (an error code such as E0382, a core phrase); rustc must fail and no other error code or
+error without a code (also a warning turned into an error by -D warnings) may appear unless a line of the file names it.
+<name>.panic does the same for stderr of a run that must panic (exit status 101).
+A missing or too old rustc (edition 2024 needs 1.85) is a FAILURE, never a silent skip, so CI cannot go green
+without running these examples; to work without Rust use --track python (or c, cpp). --sanitize does not apply to rust.
+To add a track, write collect_<track> and run_<track> functions and add one entry to TRACKS.
 """
 import argparse
 import os
@@ -80,28 +87,46 @@ def check_output(lang, source, stdout):
         raise RuntimeError(f"{key} has no expected output; add {expected} or an invariant check")
 
 
-def collect_python():
-    folder = ROOT / "examples" / "python"
-    stray = sorted(p.name for p in folder.glob("*.py"))
+# Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
+MARKERS = {"python": (".expected",), "rust": (".expected", ".compile_fail", ".panic")}
+ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".stdin")
+
+
+def collect_lessons(track, ext):
+    folder = ROOT / "examples" / track
+    stray = sorted(p.name for p in folder.glob(f"*.{ext}"))
     if stray:
-        raise RuntimeError(f"python examples must be in examples/python/<lesson>/, found: {stray}")
-    sources = sorted(folder.glob("*/*.py"))
+        raise RuntimeError(f"{track} examples must be in examples/{track}/<lesson>/, found: {stray}")
+    sources = sorted(folder.glob(f"*/*.{ext}"))
     if not sources:
         raise RuntimeError(f"No examples found in {folder}")
     for source in sources:
-        expected = source.with_suffix(".expected")
+        rel = source.relative_to(ROOT)
+        found = [m for m in MARKERS[track] if source.with_suffix(m).exists()]
         if source.stem.endswith("_starter"):
-            if expected.exists():
-                raise RuntimeError(f"{source.relative_to(ROOT)} is a starter; remove {expected.name}")
-        elif not expected.exists():
-            raise RuntimeError(f"{source.relative_to(ROOT)} has no expected output; add {expected.name}")
-    # Anything outside examples/python/<lesson>/ (deeper, or an .expected without its .py) would never run.
-    orphans = sorted(p for p in folder.rglob("*.expected") if p not in {s.with_suffix(".expected") for s in sources})
-    orphans += sorted(p for p in folder.rglob("*.stdin") if p not in {s.with_suffix(".stdin") for s in sources})
-    orphans += sorted(p for p in folder.rglob("*.py") if p not in set(sources))
+            if found:
+                raise RuntimeError(f"{rel} is a starter; remove {[source.with_suffix(m).name for m in found]}")
+        elif len(found) != 1:
+            names = " or ".join(source.with_suffix(m).name for m in MARKERS[track])
+            raise RuntimeError(f"{rel} needs exactly one of {names}, found {len(found)}")
+    # Anything outside examples/<track>/<lesson>/ (deeper, or a marker file without its source) would never run.
+    orphans = sorted(p for m in ALL_MARKERS for p in folder.rglob(f"*{m}") if p.with_suffix(f".{ext}") not in set(sources))
+    orphans += sorted(p for p in folder.rglob(f"*.{ext}") if p not in set(sources))
+    orphans += sorted(p for m in ALL_MARKERS for p in folder.rglob(f"*{m}") if m not in MARKERS[track] + (".stdin",))
     if orphans:
-        raise RuntimeError(f"python files not run (must be examples/python/<lesson>/<name>.py with <name>.expected; <name>.stdin needs <name>.py): {[p.relative_to(ROOT).as_posix() for p in orphans]}")
+        raise RuntimeError(f"{track} files not run (must be examples/{track}/<lesson>/<name>.{ext} with one of {MARKERS[track]}; <name>.stdin needs <name>.{ext}): {sorted({p.relative_to(ROOT).as_posix() for p in orphans})}")
     return sources
+
+
+def collect_rust():
+    try:
+        out = subprocess.run(["rustc", "--version"], check=True, capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError) as e:
+        raise RuntimeError(f"rustc not found or not working ({type(e).__name__}); install Rust >= 1.85 with rustup, or run --track python") from None
+    m = re.match(r"rustc (\d+)\.(\d+)", out)
+    if not m or (int(m.group(1)), int(m.group(2))) < (1, 85):
+        raise RuntimeError(f"edition 2024 needs rustc >= 1.85, found {out.strip()!r}")
+    return collect_lessons("rust", "rs")
 
 
 def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
@@ -141,13 +166,61 @@ def run_python(source, tmp, sanitize):
     return name, ""
 
 
+def run_rust(source, tmp, sanitize):
+    name = source.relative_to(ROOT / "examples").as_posix()
+    exe = Path(tmp) / "example"
+    exe.unlink(missing_ok=True)
+    build = [str(arg) for arg in ("rustc", "--edition", "2024", "-D", "warnings", "--crate-name", "example", "-o", exe, source)]
+    try:
+        built = subprocess.run(build, timeout=60, capture_output=True, encoding="utf-8", cwd=ROOT)
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"{name} did not build within 60 seconds") from None
+
+    def required(suffix):
+        return [ln for ln in source.with_suffix(suffix).read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+    if source.with_suffix(".compile_fail").exists():
+        want = required(".compile_fail")
+        codes = set(re.findall(r"error\[(E\d{4})\]", built.stderr))
+        # An error without a code must be named by a line of the file (for example a deny-by-default lint).
+        uncoded = [ln for ln in built.stderr.splitlines() if re.match(r"error(?!\[)", ln) and "aborting due to" not in ln and not any(w in ln for w in want)]
+        # Fail for the stated reasons only: every error code printed is one the file names, no other error appears.
+        if not want or built.returncode == 0 or uncoded or any(w not in built.stderr for w in want) or not codes <= set(re.findall(r"E\d{4}", "\n".join(want))):
+            raise AssertionError(f"{name} must fail to compile with exactly {want}, got exit {built.returncode}: {_clip(built.stderr.strip())}")
+        return name, ""
+    if built.returncode:
+        raise AssertionError(f"{name} did not compile: {_clip(built.stderr.strip())}")
+    if built.stderr:
+        raise AssertionError(f"{name} compiled with output on stderr: {_clip(built.stderr)!r}")
+    stdin_file = source.with_suffix(".stdin")
+    stdin_text = stdin_file.read_text(encoding="utf-8") if stdin_file.exists() else ""
+    try:
+        result = subprocess.run([str(exe)], input=stdin_text, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"{name} timed out after 10 seconds") from None
+    if source.with_suffix(".panic").exists():
+        want = required(".panic")
+        if result.returncode != 101 or any(w not in result.stderr for w in want):
+            raise AssertionError(f"{name} must panic (exit 101) with stderr containing {want}, got exit {result.returncode}: {_clip(result.stderr.strip())}")
+        return name, ""
+    if result.returncode:
+        raise AssertionError(f"{name} exited {result.returncode}: {_clip(result.stderr.strip())}")
+    if result.stderr:
+        raise AssertionError(f"{name} wrote to stderr: {_clip(result.stderr)!r}")
+    if not source.stem.endswith("_starter"):
+        expected = source.with_suffix(".expected").read_text(encoding="utf-8")
+        if result.stdout != expected:
+            raise AssertionError(f"{name} output {_clip(result.stdout)!r} != expected {_clip(expected)!r}")
+    return name, ""
+
+
 # track name -> (collect() -> sources, run(source, tmp, sanitize) -> (name, stdout to show)).
 TRACKS = {
     lang: (lambda lang=lang, ext=ext: collect(lang, ext),
            lambda source, tmp, sanitize, lang=lang, ext=ext, cc=compiler, std=standard: run_compiled(lang, ext, cc, std, source, tmp, sanitize))
     for lang, ext, compiler, standard in LANGS
 }
-TRACKS["python"] = (collect_python, run_python)
+TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
 
 
 def main():
