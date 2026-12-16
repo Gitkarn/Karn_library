@@ -98,6 +98,14 @@ jobs:
       - run: mkdocs build --strict
       - name: Check rendered quizzes
         run: python scripts/check_quiz_html.py
+      - name: Install pinned Rust toolchain
+        # 새 액션 없이 러너 이미지에 있는 rustup만 쓴다. 에디션 2024는 rustc 1.85 이상이 필요하고, 이미지의 기본 버전은
+        # 바뀌므로 예제를 시험한 버전으로 고정한다(올릴 때는 이 숫자와 examples/rust의 기대 출력을 함께 확인한다).
+        run: |
+          set -eu
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          rustup default 1.100.1
+          rustc --version --verbose
       - name: Compile and run all examples
         run: python scripts/test_examples.py
       - name: Address and undefined behavior sanitizer
