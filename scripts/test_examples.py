@@ -8,8 +8,8 @@ examples/<lang>/expected/NN.txt. Examples whose output varies between runs
 python runs every examples/python/<lesson>/*.py with `python -I` and compares
 stdout with the sibling <name>.expected. stderr must be empty and the exit
 status 0. A *_starter.py (lesson skeleton) is only run, it has no .expected.
-To add a track (for example rust), add a collect_<track> and a run_<track>
-function and one TRACKS entry.
+To add a track (for example rust), write collect_<track> and run_<track>
+functions and add one entry to TRACKS.
 """
 import argparse
 import os
@@ -112,10 +112,12 @@ def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
     return f"{lang}/{source.name}", result.stdout.strip()
 
 
-def run_python(source):
+def run_python(source, tmp, sanitize):
     # Same interpreter as `python3 -I` in CI. -X utf8 because -I ignores PYTHONIOENCODING and the locale.
-    result = subprocess.run([sys.executable, "-I", "-X", "utf8", str(source)], check=True, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+    result = subprocess.run([sys.executable, "-I", "-X", "utf8", str(source)], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
     name = source.relative_to(ROOT / "examples").as_posix()
+    if result.returncode:
+        raise AssertionError(f"{name} exited {result.returncode}: {result.stderr.strip()}")
     if result.stderr:
         raise AssertionError(f"{name} wrote to stderr: {result.stderr!r}")
     if not source.stem.endswith("_starter"):
@@ -125,26 +127,27 @@ def run_python(source):
     return name, ""
 
 
+# track name -> (collect() -> sources, run(source, tmp, sanitize) -> (name, stdout to show)).
+TRACKS = {
+    lang: (lambda lang=lang, ext=ext: collect(lang, ext),
+           lambda source, tmp, sanitize, lang=lang, ext=ext, cc=compiler, std=standard: run_compiled(lang, ext, cc, std, source, tmp, sanitize))
+    for lang, ext, compiler, standard in LANGS
+}
+TRACKS["python"] = (collect_python, run_python)
+
+
 def main():
-    names = [lang for lang, *_ in LANGS] + ["python"]
     parser = argparse.ArgumentParser()
     parser.add_argument("--sanitize", action="store_true")
-    parser.add_argument("--track", choices=names, action="append", help="run only these tracks (default: all)")
+    parser.add_argument("--track", choices=list(TRACKS), action="append", help="run only these tracks (default: all)")
     args = parser.parse_args()
-    selected = args.track or names
-    groups = []  # (track, sources, run(source, tmp) -> (name, shown stdout))
-    for lang, ext, compiler, standard in LANGS:
-        if lang in selected:
-            groups.append((lang, collect(lang, ext),
-                           lambda s, tmp, lang=lang, ext=ext, cc=compiler, std=standard: run_compiled(lang, ext, cc, std, s, tmp, args.sanitize)))
-    if "python" in selected:
-        groups.append(("python", collect_python(), lambda s, tmp: run_python(s)))
+    groups = [(track, TRACKS[track][0](), TRACKS[track][1]) for track in TRACKS if track in (args.track or TRACKS)]
     total = sum(len(g[1]) for g in groups)
     count = 0
     with tempfile.TemporaryDirectory() as tmp:
         for track, sources, run in groups:
             for source in sources:
-                name, shown = run(source, tmp)
+                name, shown = run(source, tmp, args.sanitize)
                 print(f"PASS {name}: {shown}" if shown else f"PASS {name}", flush=True)
                 count += 1
             print(f"PASS {track} {len(sources)}/{len(sources)}", flush=True)
