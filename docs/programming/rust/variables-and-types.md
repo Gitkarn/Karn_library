@@ -67,18 +67,18 @@ error[E0384]: cannot assign twice to immutable variable `count`
 
 **오버플로**는 계산 결과가 타입의 범위를 넘는 일입니다. `cargo run`처럼 기본(디버그) 빌드는 **패닉**으로 프로그램을 즉시 멈추고 종료 코드 101을 냅니다. `--release` 빌드는 검사를 생략하고 범위의 반대편으로 돌아가 `255u8 + 1`이 `0`이 됩니다.
 
-`black_box`는 컴파일러가 값을 미리 알지 못하게 하는 함수입니다. 디버그로 실행하면 이 코드는 패닉합니다(첫 줄 모양은 버전마다 다릅니다).
+`black_box`는 컴파일러가 값을 미리 알지 못하게 하는 힌트 함수입니다. 이 파일을 `rustc`로 컴파일해 실행하면 패닉합니다(첫 줄 모양은 버전마다 다릅니다).
 
 ```rust
 --8<-- "examples/rust/variables-and-types/overflow_panic.rs"
 ```
 
 ```text
-thread 'main' panicked at src/main.rs:5:16:
+thread 'main' panicked at examples/rust/variables-and-types/overflow_panic.rs:5:16:
 attempt to add with overflow
 ```
 
-이 둘은 빌드 설정(`overflow-checks`)의 기본값일 뿐입니다. 상수 계산의 오버플로는 컴파일러가 미리 알아 `this arithmetic operation will overflow` 오류를 냅니다. 그래서 의도를 적는 메서드를 씁니다.
+이 둘은 빌드 설정(`overflow-checks`)의 기본값일 뿐입니다. 상수 계산의 오버플로는 컴파일러가 알아 `this arithmetic operation will overflow` 오류를 냅니다. 그래서 의도를 적는 메서드를 씁니다.
 
 | 메서드 | 오버플로할 때 |
 |---|---|
@@ -124,7 +124,7 @@ rustc --edition 2024 --out-dir target examples/rust/variables-and-types/demo.rs
 1. 화씨는 `섭씨 * 9.0 / 5.0 + 32.0`입니다. 정수 `9`는 안 되고 `9.0`을 써야 합니다.
 2. `level.checked_add(10)`의 결과를 `{:?}`로 출력합니다. 250 + 10은 범위를 넘으므로 `None`이 나옵니다.
 3. `fahrenheit as i32`로 섀도잉해 정수로 출력합니다.
-4. 도전: `level`이 `245`라면 2번의 결과를 예측합니다.
+4. 도전: `level`이 `245`라면 2번의 결과는?
 
 ??? success "예시 답안"
     ```rust
@@ -141,7 +141,7 @@ rustc --edition 2024 --out-dir target examples/rust/variables-and-types/demo.rs
 
 --8<-- "snippets/lesson/quiz-intro.md"
 
-??? question "Q1. 0강 복습: `cargo build`로 만든 실행 파일은 어느 폴더에 생길까요?"
+??? question "Q1. 00강 복습: `cargo build`로 만든 실행 파일은 어느 폴더에 생길까요?"
     ??? success "정답과 해설"
         `target/debug/`입니다. `--release`를 붙이면 `target/release/`에 생깁니다.
 
@@ -171,7 +171,7 @@ rustc --edition 2024 --out-dir target examples/rust/variables-and-types/demo.rs
 !!! success "기억할 것 5가지"
     1. 변수는 기본적으로 바꿀 수 없고, `let mut`로 선언한 변수만 값을 바꾼다.
     2. 섀도잉(`let`을 다시 씀)은 새 변수를 만들어 타입도 바꿀 수 있고 블록이 끝나면 사라진다.
-    3. 정수는 `i32`, 소수는 `f64`가 기본이며 정수와 실수, 서로 다른 정수 타입은 섞을 수 없다.
+    3. 정수는 `i32`, 소수는 `f64`가 기본이며 정수와 실수, `i32`와 `i64`는 섞어 더할 수 없다.
     4. `as`는 정수를 좁히면 아래 비트만 남기고 실수를 정수로 바꾸면 0 쪽으로 버린다.
     5. 오버플로는 디버그 빌드에서 패닉, `--release`에서 돌아감이 기본이고, `checked_*`·`wrapping_*`·`saturating_*`로 의도를 적는다.
 
