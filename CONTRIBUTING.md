@@ -2,6 +2,8 @@
 
 Use Korean prose and standard English technical terminology. Include learning goals, examples, execution principles, exercises and references. Distinguish language guarantees from implementation details. Use C17 and C++20 unless explicitly noted. Review SECURITY.md before committing. Run `mkdocs build --strict` and compile examples before submitting changes. The first code block of each lesson is included from `examples/` with `--8<--` (pymdownx.snippets); edit the example file, not the lesson.
 
+C/C++ 강의 파일 이름은 번호 없는 서술형 슬러그(`docs/programming/c/pointers.md`)이고 번호는 nav 라벨과 제목에만 쓴다. C/C++ 예제는 강의 번호를 따라 `examples/<lang>/NN.*`로 두며 이름을 바꾸지 않는다. 슬러그를 바꾸면 이전 주소는 열리지 않으므로(리다이렉트 없음) 꼭 필요할 때만 바꾼다.
+
 새 트랙의 강의를 쓸 때는 [강의 템플릿](docs/meta/lesson-template.md)을 따르고 `python3 -I scripts/lint_lessons.py`로 검사한다.
 
 ## 변경 절차
