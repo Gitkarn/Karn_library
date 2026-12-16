@@ -1,7 +1,7 @@
 #!/bin/sh
 # 로컬 전용: 스테이징된 diff의 추가된 줄과 파일 경로에서 금칙어를 검사한다. CI에서 사용하지 않는다.
 # 금칙어 파일은 저장소 밖($KARN_DENYLIST, 없으면 ~/.config/karn/denylist.txt)에 둔다.
-# 일치한 용어와 목록 경로는 출력하지 않는다. 본문 일치는 파일:줄번호만, 경로 자체가 일치하면 경로도 숨기고 건수만 출력한다.
+# 일치한 용어와 목록 경로는 출력하지 않는다. 본문 일치는 파일:줄번호만(인용이 필요한 경로는 고정 문구), 경로 자체가 일치하면 모든 경로를 숨기고 건수만 출력한다.
 # 종료 코드: 0 통과(목록 없음 포함), 1 일치, 2 검사 자체의 오류.
 set -eu
 
@@ -38,10 +38,14 @@ git -c core.quotepath=off diff --cached --name-only -z --diff-filter=ACMR > "$tm
 tr '\0' '\n' < "$tmp/names0" > "$tmp/names" || fail "스테이징된 파일 목록을 처리할 수 없습니다"
 
 # 추가된 줄을 같은 줄 번호로 정렬된 세 파일(내용·경로·줄번호)로 나눈다.
+# 경로는 패치 헤더(따옴표·이스케이프 표기가 달라질 수 있음)가 아니라 위의 --name-only -z 목록에서
+# 가져온다. diff와 --name-only는 같은 순서로 파일을 나열하므로 'diff --git' 헤더의 순번으로 대응시키고,
+# 개수가 다르면(예: 줄바꿈이 든 파일명) 잘못 대응시키지 않도록 중단한다.
 : > "$tmp/content"; : > "$tmp/path"; : > "$tmp/lineno"
-awk -v c="$tmp/content" -v p="$tmp/path" -v l="$tmp/lineno" '
-    /^diff --git / { hdr = 1; next }
-    hdr && /^\+\+\+ / { f = $0; sub(/^\+\+\+ (b\/)?/, "", f); sub(/\t$/, "", f); next }
+LC_ALL=C awk -v c="$tmp/content" -v p="$tmp/path" -v l="$tmp/lineno" -v nf="$tmp/names" '
+    BEGIN { while ((getline x < nf) > 0) nm[++k] = x }
+    /^diff --git / { hdr = 1; fi++; f = nm[fi]; next }
+    hdr && /^\+\+\+ / { next }
     /^@@ / {
         hdr = 0
         s = $3; sub(/^\+/, "", s); sub(/,.*/, "", s); n = s + 0
@@ -53,10 +57,10 @@ awk -v c="$tmp/content" -v p="$tmp/path" -v l="$tmp/lineno" '
         print n > l
         n++
     }
-' "$tmp/diff" || fail "diff를 분석할 수 없습니다"
+    END { if (fi != k) exit 3 }
+' "$tmp/diff" || fail "diff와 파일 목록이 일치하지 않아 검사할 수 없습니다"
 
 scan "$tmp/content" "$tmp/hit_content"
-scan "$tmp/path" "$tmp/hit_path"
 scan "$tmp/names" "$tmp/hit_names"
 
 if [ ! -s "$tmp/hit_content" ] && [ ! -s "$tmp/hit_names" ]; then
@@ -64,21 +68,23 @@ if [ ! -s "$tmp/hit_content" ] && [ ! -s "$tmp/hit_names" ]; then
 fi
 
 echo "check_denylist: 금칙어와 일치하는 항목이 있습니다 (용어는 출력하지 않음):" >&2
-# 본문 일치: 경로 자체가 일치한 파일은 경로를 숨기고 건수만 센다.
-awk -v hc="$tmp/hit_content" -v hp="$tmp/hit_path" -v pf="$tmp/path" -v lf="$tmp/lineno" -v hn="$tmp/hit_names" '
+# 경로 자체가 하나라도 일치하면 이 진단 전체에서 모든 경로를 생략하고 건수만 출력한다.
+# 그렇지 않으면 안전한 문자로만 된 경로는 파일:줄번호로, 인용이 필요한 경로(따옴표·역슬래시·비ASCII·제어문자 등)는 고정 문구로 출력한다.
+LC_ALL=C awk -v hc="$tmp/hit_content" -v pf="$tmp/path" -v lf="$tmp/lineno" -v hn="$tmp/hit_names" '
     BEGIN {
-        while ((getline x < hc) > 0) { split(x, a, ":"); hit[a[1]] = 1 }
-        while ((getline x < hp) > 0) { split(x, a, ":"); bad[a[1]] = 1 }
+        while ((getline x < hc) > 0) { split(x, a, ":"); hit[a[1]] = 1; lines++ }
         while ((getline x < hn) > 0) names++
+        if (names) {
+            print "  <경로 숨김>: 경로가 금칙어와 일치하는 파일 " names "개, 본문 일치 줄 " lines + 0 "개"
+            exit
+        }
         i = 0
         while ((getline p < pf) > 0) {
             i++; getline n < lf
             if (!(i in hit)) continue
-            if (i in bad) hidden++
-            else print "  " p ":" n
+            if (p ~ /^[A-Za-z0-9._\/ ()+@,=~-]+$/) print "  " p ":" n
+            else print "  <인용이 필요한 경로>:" n
         }
-        if (names) print "  <경로 숨김>: 경로가 금칙어와 일치하는 파일 " names "개"
-        if (hidden) print "  <경로 숨김>: 해당 경로 파일의 본문 일치 줄 " hidden "개"
     }
 ' >&2 || fail "결과를 출력할 수 없습니다"
 exit 1
