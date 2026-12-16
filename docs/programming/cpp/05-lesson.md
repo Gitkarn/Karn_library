@@ -62,6 +62,8 @@ c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/05.cpp -o /tmp/karn-example
 
 lvalue, xvalue, prvalue는 표현식의 값 범주다. T&는 일반적으로 lvalue에 결합하고 T&&는 rvalue에 결합한다. 이름 있는 rvalue reference 변수의 표현식은 lvalue다. std::move는 이동 자체가 아니라 xvalue로 변환한다. 임시 객체 수명 연장은 결합 문맥에 의존한다.
 
+lvalue reference와 rvalue reference는 결합 규칙이 다르다. 이름 있는 rvalue reference 변수의 표현식은 lvalue다. std::move는 값 범주를 변환하며 자체로 이동을 수행하지 않는다. 임시 객체 수명 연장에는 예외가 있다.
+
 ### 동작 모델
 
 ```mermaid
@@ -75,7 +77,20 @@ flowchart LR
     N2 --> N3
 ```
 
+```mermaid
+flowchart LR
+    N0["표현식"]
+    N1["값 범주"]
+    N2["참조 결합"]
+    N3["객체 접근"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
 ### 독립 컴파일러 실험
+
+#### 실험 1
 
 ```cpp
 int read(const int& x){return x;}
@@ -99,48 +114,7 @@ ldr w0,[x0]
 ret
 ```
 
-### CPU 실행 및 성능 분석
-
-참조는 언어 수준에서 별도 객체가 아니며 ABI에서는 주소로 구현될 수 있다. 참조 결합은 대상의 유효한 수명을 보장하지 않는다.
-
-### 난이도별 실습 및 해설
-
-**초급:** int&& r=3;에서 표현식 r의 값 범주는?
-
-해설: lvalue다.
-
-**중급:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
-
-해설: 참조는 언어 수준에서 별도 객체가 아니며 ABI에서는 주소로 구현될 수 있다. 참조 결합은 대상의 유효한 수명을 보장하지 않는다. 실제 출력에 근거하여 차이를 기록한다.
-
-**고급:** const 참조에 직접 결합한 임시 객체와 함수에서 반환한 지역 객체 참조를 비교하라.
-
-해설: 직접 결합은 해당 조건에서 수명을 연장하지만 지역 객체 참조 반환은 dangling이다. 잘못된 참조를 역참조하지 않는다.
-
-### 참고 자료
-
-- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
-
-## 심화 교재: 참조와 값 범주
-
-lvalue reference와 rvalue reference는 결합 규칙이 다르다. 이름 있는 rvalue reference 변수의 표현식은 lvalue다. std::move는 값 범주를 변환하며 자체로 이동을 수행하지 않는다. 임시 객체 수명 연장에는 예외가 있다.
-
-### 동작 모델
-
-```mermaid
-flowchart LR
-    N0["표현식"]
-    N1["값 범주"]
-    N2["참조 결합"]
-    N3["객체 접근"]
-    N0 --> N1
-    N1 --> N2
-    N2 --> N3
-```
-
-### 독립 컴파일러 실험
+#### 실험 2
 
 ```cpp
 unsigned f(unsigned& x){return ++x;}
@@ -166,19 +140,33 @@ ret
 
 ### CPU 실행 및 성능 분석
 
+참조는 언어 수준에서 별도 객체가 아니며 ABI에서는 주소로 구현될 수 있다. 참조 결합은 대상의 유효한 수명을 보장하지 않는다.
+
 참조가 반드시 별도 저장 공간을 요구하는 것은 아니다. aliasing은 최적화에 영향을 줄 수 있다.
 
 ### 난이도별 실습 및 해설
 
-**초급:** unsigned&& r=1;에서 표현식 r의 값 범주는?
+**초급 1:** int&& r=3;에서 표현식 r의 값 범주는?
 
 해설: lvalue다.
 
-**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+**초급 2:** unsigned&& r=1;에서 표현식 r의 값 범주는?
+
+해설: lvalue다.
+
+**중급 1:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+
+해설: 참조는 언어 수준에서 별도 객체가 아니며 ABI에서는 주소로 구현될 수 있다. 참조 결합은 대상의 유효한 수명을 보장하지 않는다. 실제 출력에 근거하여 차이를 기록한다.
+
+**중급 2:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
 
 해설: 참조가 반드시 별도 저장 공간을 요구하는 것은 아니다. aliasing은 최적화에 영향을 줄 수 있다. 실제 출력에 근거해 기록한다.
 
-**고급:** T&, const T&, T&& 오버로드에 변수와 std::move 결과를 전달한다.
+**고급 1:** const 참조에 직접 결합한 임시 객체와 함수에서 반환한 지역 객체 참조를 비교하라.
+
+해설: 직접 결합은 해당 조건에서 수명을 연장하지만 지역 객체 참조 반환은 dangling이다. 잘못된 참조를 역참조하지 않는다.
+
+**고급 2:** T&, const T&, T&& 오버로드에 변수와 std::move 결과를 전달한다.
 
 해설: 비 const lvalue는 T&, const lvalue는 const T&, 비 const rvalue는 T&&가 일반적으로 선택된다.
 

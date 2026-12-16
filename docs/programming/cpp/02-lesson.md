@@ -62,6 +62,8 @@ c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/02.cpp -o /tmp/karn-example
 
 const는 해당 접근 경로에서 수정할 수 없음을 뜻하며 반드시 컴파일 시간 상수는 아니다. constexpr 함수는 조건을 만족하면 상수 평가가 가능하지만 모든 호출이 상수 평가되는 것은 아니다. consteval은 즉시 함수 호출에 상수 평가를 요구한다. constinit은 정적 또는 스레드 저장 기간 변수의 정적 초기화를 요구한다.
 
+const는 해당 접근 경로를 통한 수정을 제한한다. constexpr 변수는 상수 초기화가 필요하다. constexpr 함수는 런타임에도 호출될 수 있으며 consteval은 즉시 함수 호출에 상수 평가를 요구한다.
+
 ### 동작 모델
 
 ```mermaid
@@ -73,7 +75,18 @@ flowchart LR
     N1 --> N2
 ```
 
+```mermaid
+flowchart LR
+    N0["입력"]
+    N1["상수 표현식 판정"]
+    N2["상수 평가 또는 런타임"]
+    N0 --> N1
+    N1 --> N2
+```
+
 ### 독립 컴파일러 실험
+
+#### 실험 1
 
 ```cpp
 constexpr unsigned sq(unsigned x){return x*x;}
@@ -100,46 +113,7 @@ mul w0,w0,w0
 ret
 ```
 
-### CPU 실행 및 성능 분석
-
-상수 평가와 최적화는 구분한다. constexpr 변수 초기화는 언어 요구이며 일반 함수도 최적화로 상수 접힘이 가능하다.
-
-### 난이도별 실습 및 해설
-
-**초급:** const int x=runtime_input;은 항상 상수 표현식인가?
-
-해설: 아니다.
-
-**중급:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
-
-해설: 상수 평가와 최적화는 구분한다. constexpr 변수 초기화는 언어 요구이며 일반 함수도 최적화로 상수 접힘이 가능하다. 실제 출력에 근거하여 차이를 기록한다.
-
-**고급:** constexpr, consteval, 일반 함수의 호출 가능성을 비교하라.
-
-해설: 런타임 입력에 대한 consteval 호출은 일반적으로 ill-formed이며 constexpr 함수는 런타임 호출이 가능하다.
-
-### 참고 자료
-
-- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
-
-## 심화 교재: const와 constexpr
-
-const는 해당 접근 경로를 통한 수정을 제한한다. constexpr 변수는 상수 초기화가 필요하다. constexpr 함수는 런타임에도 호출될 수 있으며 consteval은 즉시 함수 호출에 상수 평가를 요구한다.
-
-### 동작 모델
-
-```mermaid
-flowchart LR
-    N0["입력"]
-    N1["상수 표현식 판정"]
-    N2["상수 평가 또는 런타임"]
-    N0 --> N1
-    N1 --> N2
-```
-
-### 독립 컴파일러 실험
+#### 실험 2
 
 ```cpp
 constexpr unsigned sq(unsigned x){return x*x;} unsigned f(){return sq(4);}
@@ -162,19 +136,33 @@ ret
 
 ### CPU 실행 및 성능 분석
 
+상수 평가와 최적화는 구분한다. constexpr 변수 초기화는 언어 요구이며 일반 함수도 최적화로 상수 접힘이 가능하다.
+
 상수 평가와 최적화의 상수 전파는 서로 다른 개념이다. 런타임 인자에는 mul이 남을 수 있다.
 
 ### 난이도별 실습 및 해설
 
-**초급:** constexpr 함수는 항상 컴파일 시 실행되는가?
+**초급 1:** const int x=runtime_input;은 항상 상수 표현식인가?
+
+해설: 아니다.
+
+**초급 2:** constexpr 함수는 항상 컴파일 시 실행되는가?
 
 해설: 아니다. 상수 표현식이 필요한 문맥인지에 따라 다르다.
 
-**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+**중급 1:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+
+해설: 상수 평가와 최적화는 구분한다. constexpr 변수 초기화는 언어 요구이며 일반 함수도 최적화로 상수 접힘이 가능하다. 실제 출력에 근거하여 차이를 기록한다.
+
+**중급 2:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
 
 해설: 상수 평가와 최적화의 상수 전파는 서로 다른 개념이다. 런타임 인자에는 mul이 남을 수 있다. 실제 출력에 근거해 기록한다.
 
-**고급:** constexpr, consteval, 일반 함수에 런타임 인자를 전달하는 경우를 비교한다.
+**고급 1:** constexpr, consteval, 일반 함수의 호출 가능성을 비교하라.
+
+해설: 런타임 입력에 대한 consteval 호출은 일반적으로 ill-formed이며 constexpr 함수는 런타임 호출이 가능하다.
+
+**고급 2:** constexpr, consteval, 일반 함수에 런타임 인자를 전달하는 경우를 비교한다.
 
 해설: consteval의 일반적인 즉시 호출에는 상수 표현식이 필요하다. 컴파일 실패 예제는 별도로 보관한다.
 
