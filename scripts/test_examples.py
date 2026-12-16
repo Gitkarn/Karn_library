@@ -221,6 +221,7 @@ TRACKS = {
     for lang, ext, compiler, standard in LANGS
 }
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
+TRACKS["rust"] = (collect_rust, run_rust)
 
 
 def main():

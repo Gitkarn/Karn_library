@@ -53,6 +53,9 @@ nav:
           - '04. 반복문': programming/python/loops.md
           - '05. 리스트와 튜플': programming/python/lists-and-tuples.md
           - '06. 딕셔너리와 집합': programming/python/dicts-and-sets.md
+      - Rust:
+          - Overview: programming/rust/index.md
+          - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
