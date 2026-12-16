@@ -1,18 +1,27 @@
 """Compile and execute every curriculum example and check its output.
 
-The example count is derived from examples/<lang>/NN.<ext>. Deterministic
-examples are compared with examples/<lang>/expected/NN.txt. Examples whose
-output varies between runs (timing) are checked against invariants instead.
+Tracks (see TRACKS): c and cpp are compiled from examples/<lang>/NN.<ext>, the
+count is derived from the files. Deterministic examples are compared with
+examples/<lang>/expected/NN.txt. Examples whose output varies between runs
+(timing) are checked against invariants instead.
+
+python runs every examples/python/<lesson>/*.py with `python -I` and compares
+stdout with the sibling <name>.expected. stderr must be empty and the exit
+status 0. A *_starter.py (lesson skeleton) is only run, it has no .expected.
+To add a track (for example rust), add a collect_<track> and a run_<track>
+function and one TRACKS entry.
 """
 import argparse
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# (lang, extension, compiler, standard) of the tracks compiled from examples/<lang>/NN.<ext>.
 LANGS = [
     ("c", "c", "cc", "c17"),
     ("cpp", "cpp", "c++", "c++20"),
@@ -69,27 +78,76 @@ def check_output(lang, source, stdout):
         raise RuntimeError(f"{key} has no expected output; add {expected} or an invariant check")
 
 
+def collect_python():
+    folder = ROOT / "examples" / "python"
+    stray = sorted(p.name for p in folder.glob("*.py"))
+    if stray:
+        raise RuntimeError(f"python examples must be in examples/python/<lesson>/, found: {stray}")
+    sources = sorted(folder.glob("*/*.py"))
+    if not sources:
+        raise RuntimeError(f"No examples found in {folder}")
+    for source in sources:
+        expected = source.with_suffix(".expected")
+        if source.stem.endswith("_starter"):
+            if expected.exists():
+                raise RuntimeError(f"{source.relative_to(ROOT)} is a starter; remove {expected.name}")
+        elif not expected.exists():
+            raise RuntimeError(f"{source.relative_to(ROOT)} has no expected output; add {expected.name}")
+    stale = sorted(p for p in folder.glob("*/*.expected") if not p.with_suffix(".py").exists())
+    if stale:
+        raise RuntimeError(f"expected output without example in python: {[p.relative_to(ROOT).as_posix() for p in stale]}")
+    return sources
+
+
+def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
+    exe = Path(tmp) / "example"
+    flags = ["-Wall", "-Wextra", "-Werror", "-O2"]
+    if sanitize:
+        flags += ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", "-no-pie"]
+    if lang == "cpp":
+        flags += ["-pthread"]
+    subprocess.run([compiler, f"-std={standard}", *flags, str(source), "-o", str(exe)], check=True, timeout=60)
+    result = subprocess.run([str(exe)], check=True, timeout=10, capture_output=True, text=True, env={**os.environ, "ASAN_OPTIONS":"detect_leaks=1:halt_on_error=1", "UBSAN_OPTIONS":"halt_on_error=1"})
+    check_output(lang, source, result.stdout)
+    return f"{lang}/{source.name}", result.stdout.strip()
+
+
+def run_python(source):
+    # Same interpreter as `python3 -I` in CI. -X utf8 because -I ignores PYTHONIOENCODING and the locale.
+    result = subprocess.run([sys.executable, "-I", "-X", "utf8", str(source)], check=True, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+    name = source.relative_to(ROOT / "examples").as_posix()
+    if result.stderr:
+        raise AssertionError(f"{name} wrote to stderr: {result.stderr!r}")
+    if not source.stem.endswith("_starter"):
+        expected = source.with_suffix(".expected").read_text(encoding="utf-8")
+        if result.stdout != expected:
+            raise AssertionError(f"{name} output {result.stdout!r} != expected {expected!r}")
+    return name, ""
+
+
 def main():
+    names = [lang for lang, *_ in LANGS] + ["python"]
     parser = argparse.ArgumentParser()
     parser.add_argument("--sanitize", action="store_true")
+    parser.add_argument("--track", choices=names, action="append", help="run only these tracks (default: all)")
     args = parser.parse_args()
-    groups = [(lang, ext, compiler, standard, collect(lang, ext)) for lang, ext, compiler, standard in LANGS]
-    total = sum(len(g[4]) for g in groups)
+    selected = args.track or names
+    groups = []  # (track, sources, run(source, tmp) -> (name, shown stdout))
+    for lang, ext, compiler, standard in LANGS:
+        if lang in selected:
+            groups.append((lang, collect(lang, ext),
+                           lambda s, tmp, lang=lang, ext=ext, cc=compiler, std=standard: run_compiled(lang, ext, cc, std, s, tmp, args.sanitize)))
+    if "python" in selected:
+        groups.append(("python", collect_python(), lambda s, tmp: run_python(s)))
+    total = sum(len(g[1]) for g in groups)
     count = 0
     with tempfile.TemporaryDirectory() as tmp:
-        for lang, ext, compiler, standard, sources in groups:
+        for track, sources, run in groups:
             for source in sources:
-                exe = Path(tmp) / "example"
-                flags = ["-Wall", "-Wextra", "-Werror", "-O2"]
-                if args.sanitize:
-                    flags += ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", "-no-pie"]
-                if lang == "cpp":
-                    flags += ["-pthread"]
-                subprocess.run([compiler, f"-std={standard}", *flags, str(source), "-o", str(exe)], check=True, timeout=60)
-                result = subprocess.run([str(exe)], check=True, timeout=10, capture_output=True, text=True, env={**os.environ, "ASAN_OPTIONS":"detect_leaks=1:halt_on_error=1", "UBSAN_OPTIONS":"halt_on_error=1"})
-                check_output(lang, source, result.stdout)
-                print(f"PASS {lang}/{source.name}: {result.stdout.strip()}", flush=True)
+                name, shown = run(source, tmp)
+                print(f"PASS {name}: {shown}" if shown else f"PASS {name}", flush=True)
                 count += 1
+            print(f"PASS {track} {len(sources)}/{len(sources)}", flush=True)
     print(f"PASS {count}/{total} examples", flush=True)
 
 if __name__ == "__main__":
