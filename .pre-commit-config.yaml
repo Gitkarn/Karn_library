@@ -14,11 +14,12 @@ repos:
   - repo: local
     hooks:
       - id: no-binary-data
-        name: 이진 데이터·노트북 커밋 금지
-        # 실패 시 pre-commit이 일치한 파일명만 이어서 출력한다. 정규식은 대소문자를 구분하지 않는다.
-        entry: '정책: 이진 데이터와 .ipynb는 커밋하지 않는다 (CONTRIBUTING.md 데이터 정책)'
-        language: fail
-        files: '(?i)\.(parquet|feather|arrow|orc|pkl|pickle|joblib|npy|npz|h5|hdf5|pt|pth|onnx|safetensors|xlsx|xls|zip|tar|tgz|gz|bz2|xz|7z|sqlite|sqlite3|db|ipynb)$'
+        name: 이진 데이터·데이터 파일 정책 검사
+        # 확장자 목록과 내용(NUL·UTF-8)으로 이진 파일을, 위치·크기(강의 폴더 안 100KB 이하)로 데이터 파일을 검사한다.
+        # 실패하면 정책 한 줄과 파일명만 출력한다. 단독 실행: python3 scripts/check_data_files.py <파일...>
+        entry: scripts/check_data_files.py
+        language: script
+        require_serial: true # 한 번에 실행해 정책 문구가 한 번만 나온다
       - id: denylist
         name: 금칙어 검사 (로컬 전용)
         entry: scripts/check_denylist.sh
