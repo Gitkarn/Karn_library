@@ -13,11 +13,12 @@ keywords = ["@"]
 
 # 허용 목록: 교육용·식별 불가능한 형태만. 정규식은 일치한 문자열 전체에 대해 검사한다.
 [rules.allowlist]
-description = "git 원격 주소, 예약된 예시 도메인, GitHub noreply 주소, GitHub 웹 커밋의 고정 커미터 주소"
+description = "git 원격 주소, 예약된 예시 도메인, GitHub noreply 주소, GitHub 웹 커밋의 고정 커미터 주소, Claude 공동 작성자 트레일러 주소"
 regexTarget = "match"
 regexes = [
   '''^git@github\.com$''',
   '''@example\.(?:com|org|net)$''',
   '''@users\.noreply\.github\.com$''',
   '''^noreply@github\.com$''',
+  '''^noreply@anthropic\.com$''',
 ]
