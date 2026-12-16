@@ -123,3 +123,63 @@ ret
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+
+## 심화 교재: const와 constexpr
+
+const는 해당 접근 경로를 통한 수정을 제한한다. constexpr 변수는 상수 초기화가 필요하다. constexpr 함수는 런타임에도 호출될 수 있으며 consteval은 즉시 함수 호출에 상수 평가를 요구한다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["입력"]
+    N1["상수 표현식 판정"]
+    N2["상수 평가 또는 런타임"]
+    N0 --> N1
+    N1 --> N2
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+constexpr unsigned sq(unsigned x){return x*x;} unsigned f(){return sq(4);}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+mov w0,#16
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+상수 평가와 최적화의 상수 전파는 서로 다른 개념이다. 런타임 인자에는 mul이 남을 수 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** constexpr 함수는 항상 컴파일 시 실행되는가?
+
+해설: 아니다. 상수 표현식이 필요한 문맥인지에 따라 다르다.
+
+**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+
+해설: 상수 평가와 최적화의 상수 전파는 서로 다른 개념이다. 런타임 인자에는 mul이 남을 수 있다. 실제 출력에 근거해 기록한다.
+
+**고급:** constexpr, consteval, 일반 함수에 런타임 인자를 전달하는 경우를 비교한다.
+
+해설: consteval의 일반적인 즉시 호출에는 상수 표현식이 필요하다. 컴파일 실패 예제는 별도로 보관한다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
