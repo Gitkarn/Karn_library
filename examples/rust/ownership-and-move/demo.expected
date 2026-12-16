@@ -1,0 +1,9 @@
+n=5, m=5
+s2=hello, s3=hello
+take 안: a
+a 버려짐
+take 호출 뒤
+블록 안: c
+c 버려짐
+main 끝: b
+b 버려짐
