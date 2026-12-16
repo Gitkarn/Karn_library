@@ -65,7 +65,7 @@ error[E0384]: cannot assign twice to immutable variable `count`
 
 `값 as 타입`은 값을 다른 타입으로 바꿉니다. 더 좁은 정수로 바꾸면 아래 비트만 남아 `300_i32 as u8`은 `44`(300 - 256)입니다. 실수를 정수로 바꾸면 소수를 0 쪽으로 버려 `3.99 as i32`는 `3`, `-3.99 as i32`는 `-3`이고, 범위를 넘으면 가장 가까운 끝 값이 됩니다.
 
-**오버플로**는 계산 결과가 타입의 범위를 넘는 일입니다. 값이 실행할 때 정해지는 덧셈(예: 함수 인자)은 `cargo run`처럼 기본(디버그) 빌드에서 **패닉**으로 프로그램을 멈추고 종료 코드 101을 냅니다. `--release` 빌드는 이 덧셈의 검사를 생략하고 범위의 반대편으로 돕니다. 아래 `next_level(255)`는 디버그에서 패닉, `--release`에서 `0`입니다(첫 줄 모양은 버전마다 다름).
+**오버플로**는 계산 결과가 타입의 범위를 넘는 일입니다. 실행 중 덧셈 결과가 범위를 넘으면(예: 함수 인자로 받은 `u8` 최댓값에 1을 더함) `cargo run`처럼 기본(디버그) 빌드에서 **패닉**으로 프로그램을 멈추고 종료 코드 101을 냅니다. `--release` 빌드는 이 덧셈의 검사를 생략하고 범위의 반대편으로 돕니다. 아래 `next_level(255)`는 디버그에서 패닉, `--release`에서 `0`입니다(첫 줄 모양은 버전마다 다름).
 
 ```rust
 --8<-- "examples/rust/variables-and-types/overflow_panic.rs"
@@ -76,7 +76,7 @@ thread 'main' panicked at examples/rust/variables-and-types/overflow_panic.rs:2:
 attempt to add with overflow
 ```
 
-이는 `overflow-checks` 설정의 기본값입니다. 반면 `let level: u8 = 255; level + 1`처럼 컴파일러가 아는 상수 계산은 어느 빌드든 `this arithmetic operation will overflow` 오류로 컴파일되지 않습니다. 그래서 아래 메서드로 의도를 적습니다.
+반면 `let level: u8 = 255; level + 1`처럼 컴파일러가 아는 상수 계산은 어느 빌드든 `this arithmetic operation will overflow` 오류로 컴파일되지 않습니다. 그래서 아래 메서드로 의도를 적습니다.
 
 | 메서드 | 오버플로할 때 |
 |---|---|
@@ -86,7 +86,7 @@ attempt to add with overflow
 | `overflowing_add` | `(돌아간 값, 넘쳤는지)` 쌍 |
 
 !!! warning "흔한 오해"
-    "디버그는 항상 패닉, 릴리스는 항상 조용히 돎"이라고 단정하기 쉽습니다. 상수 계산이면 컴파일 오류이고, 덧셈은 설정으로 바뀌며, 0으로 나누기와 `i8::MIN / -1`은 릴리스에서도 패닉입니다. 결과를 믿어야 하면 `checked_*`·`wrapping_*`로 의도를 적습니다.
+    "디버그는 항상 패닉, 릴리스는 항상 조용히 돎"이라고 단정하기 쉽습니다. 컴파일러가 아는 상수 계산은 컴파일 오류이고, 덧셈은 `overflow-checks` 설정으로 바뀌며, 실행 중 0으로 나누거나 `i8::MIN`을 `-1`로 나누면 릴리스에서도 패닉입니다.
 
 ## 예시 따라가기
 
