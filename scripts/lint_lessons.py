@@ -35,6 +35,12 @@ DUP_MIN_CHARS = 30  # 중복 검사 단위: 물리적 한 줄(목록 표시를 �
 FIXED = ["이번 강의의 목표", "먼저 예측해 보기", "이론", "예시 따라가기", "직접 해 보기",
          "확인 퀴즈", "한 장 요약", "더 읽기"]
 MAX_INCLUDED_BYTES = 1024 * 1024
+QUOTE_MAX = 80  # 진단에 인용하는 제목·경로의 최대 글자 수
+
+
+def q(text):
+    """진단에 넣을 제목·경로 인용을 QUOTE_MAX자로 자른다."""
+    return text if len(text) <= QUOTE_MAX else text[:QUOTE_MAX] + "…"
 
 
 def section_key(title):
@@ -92,7 +98,7 @@ def check_include_path(raw, allowed):
     if re.match(r"(?i)https?://", path):
         return "URL 포함은 허용하지 않음"
     if os.path.isabs(path) or ".." in Path(path).parts or "\x00" in path:
-        return f"절대 경로와 .. 는 허용하지 않음: {path}"
+        return f"절대 경로와 .. 는 허용하지 않음: {q(path)}"
     full = os.path.join(ROOT, path)
     for d in allowed:
         if os.path.realpath(d) != str(d):  # 허용 폴더 자체가 심볼릭 링크면 경계가 무의미하다
@@ -100,17 +106,17 @@ def check_include_path(raw, allowed):
         if os.path.commonpath([os.path.realpath(full), str(d)]) == str(d) and os.path.commonpath([os.path.normpath(full), str(d)]) == str(d):
             break
     else:
-        return f"포함 경로는 {' 또는 '.join(str(d.relative_to(ROOT)) + '/' for d in allowed)} 아래의 실제 파일이어야 함: {path}"
+        return f"포함 경로는 {' 또는 '.join(str(d.relative_to(ROOT)) + '/' for d in allowed)} 아래의 실제 파일이어야 함: {q(path)}"
     if not os.path.isfile(full):
-        return f"포함할 파일이 없음: {path}"
+        return f"포함할 파일이 없음: {q(path)}"
     if os.path.getsize(full) > MAX_INCLUDED_BYTES:
-        return f"포함할 파일이 너무 큼: {path}"
+        return f"포함할 파일이 너무 큼: {q(path)}"
     try:
         nested = list(include_lines(Path(full).read_text(encoding="utf-8").splitlines()))
     except UnicodeDecodeError:
-        return f"포함할 파일이 UTF-8이 아님: {path}"
+        return f"포함할 파일이 UTF-8이 아님: {q(path)}"
     if nested:
-        return f"포함된 파일 안의 중첩 포함은 허용하지 않음: {path}"
+        return f"포함된 파일 안의 중첩 포함은 허용하지 않음: {q(path)}"
     return None
 
 
@@ -168,7 +174,7 @@ def check(name, text, examples_dir):
         # 첫 불일치만 보고한다.
         k = next((k for k in range(min(len(keys), len(want))) if keys[k] != want[k]), min(len(keys), len(want)))
         if k < len(keys):
-            errs.append((heads[k][0] + 1, f"절 순서: {k + 1}번째 절은 '{want[k] if k < len(want) else '(없음)'}'이어야 하는데 '{heads[k][1]}'"))
+            errs.append((heads[k][0] + 1, f"절 순서: {k + 1}번째 절은 '{want[k] if k < len(want) else '(없음)'}'이어야 하는데 '{q(heads[k][1])}'"))
         else:
             errs.append((0, f"절이 모자람: '{want[k]}' 없음"))
     elif not THEORY_RANGE[0] <= theory <= THEORY_RANGE[1]:
@@ -229,30 +235,37 @@ def main():
         print(f"FAIL {rel}:{line}: {msg}" if line else f"FAIL {rel}: {msg}")
         bad += 1
 
+    def read_limited(f, fail):
+        """크기 상한을 넘거나 UTF-8이 아니면 파일별 오류를 내고 None."""
+        if f.stat().st_size > MAX_READ_BYTES:
+            fail(f.relative_to(ROOT), 0, f"크기 {f.stat().st_size // 1024}KB (읽기 상한 {MAX_READ_BYTES // 1024}KB), 읽지 않음")
+            return None
+        try:
+            return f.read_text(encoding="utf-8")
+        except UnicodeDecodeError as e:
+            fail(f.relative_to(ROOT), 0, f"UTF-8이 아님 (바이트 {e.start})")
+            return None
+
     for track, (lesson_dir, examples_dir) in TRACKS.items():
         files = [f for f in sorted(lesson_dir.glob("*.md")) if f.name != "index.md"]
         index = lesson_dir / "index.md"
         if index.is_file():  # 트랙 index도 포함은 공통 안내 폴더에서만
-            for line, msg in check_includes(index.read_text(encoding="utf-8").splitlines(), [ROOT / "snippets/lesson"]):
+            text = read_limited(index, fail)
+            for line, msg in check_includes((text or "").splitlines(), [ROOT / "snippets/lesson"]):
                 fail(index.relative_to(ROOT), line, msg)
         if not files:
             fail(lesson_dir.relative_to(ROOT), 0, f"등록된 트랙 '{track}'에 강의가 하나도 없음")
         for f in files:
             count += 1
             rel = f.relative_to(ROOT)
-            if f.stat().st_size > MAX_READ_BYTES:
-                fail(rel, 0, f"크기 {f.stat().st_size // 1024}KB (허용 {MIN_KB}~{MAX_KB}KB), 읽지 않음")
-                continue
-            try:
-                text = f.read_text(encoding="utf-8")
-            except UnicodeDecodeError as e:
-                fail(rel, 0, f"UTF-8이 아님 (바이트 {e.start})")
+            text = read_limited(f, fail)
+            if text is None:
                 continue
             for line, msg in check(f.name, text, examples_dir):
                 fail(rel, line, msg)
             for line, s in sentences(text):
                 if s in seen and seen[s][0] != rel:
-                    fail(rel, line, f"{seen[s][0].name}:{seen[s][1]}와 같은 문장 '{s[:20]}…'")
+                    fail(rel, line, f"{seen[s][0].name}:{seen[s][1]}와 같은 문장 '{q(s[:20])}…'")
                 seen.setdefault(s, (rel, line))
     print(f"{'FAIL' if bad else 'PASS'} {count} lessons, {bad} problems")
     sys.exit(1 if bad else 0)
