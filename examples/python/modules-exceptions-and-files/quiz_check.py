@@ -2,6 +2,7 @@
 import math
 import random
 import tempfile
+import warnings
 from pathlib import Path
 
 
@@ -68,6 +69,27 @@ def else_skipped():
 
 
 assert else_skipped() == ["finally"]
+
+
+ns = {}
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore")  # 3.14는 finally 안의 return에 SyntaxWarning을 낸다
+    exec("def finally_overrides():\n    try:\n        raise ValueError\n    finally:\n        return 42", ns)
+
+
+def finally_raises():
+    try:
+        return 1
+    finally:
+        1 / 0
+
+
+assert ns["finally_overrides"]() == 42                        # finally 안의 return이 try의 예외를 덮어쓴다
+try:
+    finally_raises()
+    raise SystemExit("finally의 새 예외가 호출자에게 전달돼야 한다")
+except ZeroDivisionError:
+    pass
 
 
 def finally_with_return():
