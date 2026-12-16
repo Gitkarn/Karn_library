@@ -124,3 +124,67 @@ AAPCS64에서 참조는 일반적으로 주소로 전달된다. 인라이닝은 
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+
+## 심화 교재: 함수와 인자 전달
+
+값 전달은 매개변수 객체를 초기화한다. 참조 전달은 기존 객체에 결합한다. 큰 객체의 값 전달 비용은 복사 생략, 이동, ABI에 따라 달라진다. const 참조도 aliasing 가능성이 있다.
+
+### 동작 모델
+
+```mermaid
+flowchart LR
+    N0["호출자"]
+    N1["인자 초기화 또는 결합"]
+    N2["함수 실행"]
+    N3["반환"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+```
+
+### 독립 컴파일러 실험
+
+```cpp
+void inc(unsigned& x){++x;}
+```
+
+lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
+
+```asm
+ldr w1,[x0]
+add w1,w1,#1
+str w1,[x0]
+ret
+```
+
+### CPU 실행 및 성능 분석
+
+AAPCS64에서 참조는 일반적으로 주소로 전달된다. 인라이닝으로 메모리 접근이 제거될 수도 있다.
+
+### 난이도별 실습 및 해설
+
+**초급:** 값 전달로 바꾸면 원본이 수정되는가?
+
+해설: 아니다. 매개변수만 수정된다.
+
+**중급:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
+
+해설: AAPCS64에서 참조는 일반적으로 주소로 전달된다. 인라이닝으로 메모리 접근이 제거될 수도 있다. 실제 출력에 근거해 기록한다.
+
+**고급:** 작은 trivial 구조체와 큰 구조체의 값/참조 전달을 별도 번역 단위에서 비교한다.
+
+해설: 인자 레지스터, 간접 전달, 복사 코드 및 인라이닝 여부를 확인한다. 참조가 항상 빠르지는 않다.
+
+### 참고 자료
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
