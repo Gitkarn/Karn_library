@@ -110,3 +110,48 @@ diff -u O0.s O2.s || true
 
 - [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+
+## 심화 교재: 생성자와 초기화 순서
+
+가상 기반 클래스, 직접 기반 클래스, 비정적 멤버, 생성자 본체 순으로 초기화된다(해당 요소가 존재하는 경우). 멤버는 초기화 리스트 순서가 아니라 선언 순서를 따른다. explicit은 일부 암시적 변환을 제한한다. C++17 이후 특정 prvalue 문맥은 복사/이동 없이 직접 초기화된다.
+
+```mermaid
+flowchart LR
+    A["Storage"] --> B["Base classes"]
+    B --> C["Members in declaration order"]
+    C --> D["Constructor body"]
+```
+
+```cpp
+struct S {
+    int x;
+    explicit S(int v) : x(v) {}
+};
+int f(int x) { return S{x}.x; }
+```
+
+대표 AArch64 명령 조각 (설명용):
+```asm
+ret
+```
+
+인자와 반환값이 w0에 위치하는 ABI에서 객체 저장 공간과 생성자 호출이 제거될 수 있다. 관찰 가능한 부작용은 보존되어야 한다.
+
+**초급:** 초기화 리스트 순서를 바꾸면 멤버 초기화 순서도 바뀌는가? 아니다. 선언 순서다.
+
+**중급:** -Wreorder를 사용해 초기화 순서 문제를 검출한다. 멤버 의존성을 선언 순서에 맞춘다.
+
+**고급:** explicit 생성자에 대해 S s{1}과 S s=1을 비교한다. 직접 리스트 초기화는 가능하지만 이 예제의 복사 초기화는 불가능하다. 컴파일 실패 예제는 정상 실행 테스트와 분리한다.
+
+### 어셈블리 재현
+
+위 함수를 lab.cpp로 저장하고 AArch64 크로스 컴파일러로 번역한다. 명령 조각은 실제 컴파일 출력이 아니다.
+
+```bash
+aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
+aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
+diff -u O0.s O2.s || true
+```
+
+- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
