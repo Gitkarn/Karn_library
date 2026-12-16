@@ -1,0 +1,8 @@
+True True True True False
+bool 2 True
+나이를 입력하세요: 입장료: 3,000원
+True 7 3 기본값
+False
+오류 종류: ZeroDivisionError
+False False False False True True True
+오류 종류: IndentationError
