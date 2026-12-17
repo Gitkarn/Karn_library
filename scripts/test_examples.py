@@ -18,7 +18,7 @@ Two more kinds of file replace <name>.expected: <name>.compile_fail lists, one p
 stderr must contain (an error code such as E0382, a core phrase); rustc must fail and no other error code or
 error without a code (also a warning turned into an error by -D warnings) may appear unless a line of the file names it.
 <name>.panic does the same for stderr of a run that must panic (exit status 101), <name>.main_err for a run that
-ends with exit status 1 (a main that returns Err, Linux and macOS); none of these files may be empty.
+ends with exit status 1 (a main that returns Err; checked on Linux); none of these files may be empty.
 <name>.test is a companion of <name>.expected (never of another marker): after the normal run the example is built again
 with `rustc --test` (what `cargo test` does) and run. Every line of the file must be a substring of stdout, stderr must
 be empty, and exactly one line must start with `test result: ok.` (exit status 0) or `test result: FAILED.` (exit status
