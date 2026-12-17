@@ -9,19 +9,23 @@ theme:
     - navigation.top
     - navigation.sections
     - navigation.footer
+    - navigation.path
+    - toc.follow
     - search.highlight
     - content.code.annotate
     - search.suggest
     - content.code.copy
   palette:
-    - scheme: default
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       toggle:
         icon: material/weather-night
-        name: Dark mode
-    - scheme: slate
+        name: 다크 모드로 전환
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       toggle:
         icon: material/weather-sunny
-        name: Light mode
+        name: 라이트 모드로 전환
 markdown_extensions:
   - admonition
   - pymdownx.highlight
