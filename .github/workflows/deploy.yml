@@ -95,7 +95,8 @@ jobs:
           pre-commit run --all-files --show-diff-on-failure
       - name: Scan working tree and full history with Gitleaks
         # mkdocs build가 만드는 site/(미니파이된 JS의 `이름@버전` 문자열이 이메일 규칙에 걸린다)가 생기기 전에 검사한다.
-        # 그래서 .gitleaks.toml에 경로 예외가 없고, 추적 파일과 이력의 모든 경로에 이메일 규칙이 적용된다.
+        # 이메일 규칙의 경로 예외는 .gitleaks.toml의 한 곳뿐이다: Dependabot 트레일러의 GitHub 공개 지원 주소(정확 일치값)를
+        # deploy.yml·CONTRIBUTING.md·PR 템플릿 세 경로에서만 허용한다. 그 밖의 경로와 값에는 추적 파일과 이력 모두 이메일 규칙이 적용된다.
         run: |
           set -eu
           version=8.24.3
