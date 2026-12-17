@@ -1,7 +1,7 @@
 # 해석적 미분을 중심차분으로 검사한다: 허용 오차 단언, 전방과 중심의 오차, 너무 작은 h, 기울기 벡터
 import numpy as np
 
-def p(x):  # 3x^2 - 5x + 2: 거듭제곱 대신 곱셈만 써서 float64 사칙연산 결과가 플랫폼마다 같게 한다
+def p(x):  # 3x^2 - 5x + 2: 거듭제곱(pow) 대신 곱셈만 써서 라이브러리 구현 차이를 피한다
     return 3 * x * x - 5 * x + 2
 
 def dp(x):  # 규칙으로 구한 도함수: (3x^2)' = 6x, (5x)' = 5, 상수의 도함수는 0
@@ -25,7 +25,7 @@ for h in (0.1, 0.01):  # f가 매끄럽고 h가 충분히 클 때: 전방 오차
     print(h, round(abs(forward(cube, 1.0, h) - 3), 4), round(abs(central(cube, 1.0, h) - 3), 4))
 for h in (1e-4, 1e-8, 1e-12):  # float64에서 h가 너무 작으면 f(x + h)와 f(x - h)의 뺄셈이 반올림 오차에 묻힌다
     print(f"{h:.0e}", f"{abs(central(cube, 1.0, h) - 3):.0e}")
-print(cube(-0.1) < cube(0.0) < cube(0.1), central(cube, 0.0, 1e-5) < 1e-9)  # 도함수가 0인 0은 극값이 아니다
+print(cube(-0.1) < cube(0.0) < cube(0.1), abs(central(cube, 0.0, 1e-5)) < 1e-9)  # x³에서는 도함수가 0인 0이 극값이 아니다
 print(central(abs, 0.0, 1e-5), forward(abs, 0.0, 1e-5))  # |x|는 0에서 미분 가능하지 않은데 중심차분은 0.0이다
 
 def g(x, y):  # f(x, y) = x^2 + 3xy: 편미분 2x + 3y, 3x
