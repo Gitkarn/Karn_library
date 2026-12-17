@@ -1,0 +1,5 @@
+running 3 tests
+test shop::tests::tax_is_ten_percent ... ok
+test shop::tests::total_adds_tax ... ok
+test shop::tests::coupon_takes_five ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

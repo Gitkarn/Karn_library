@@ -1,0 +1,4 @@
+running 2 tests
+test temperature::tests::freezing_point ... ok
+test temperature::tests::boiling_point ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
