@@ -17,7 +17,12 @@ rust runs every examples/rust/<lesson>/*.rs: rustc --edition 2024 -D warnings, t
 Two more kinds of file replace <name>.expected: <name>.compile_fail lists, one per line, substrings that rustc's
 stderr must contain (an error code such as E0382, a core phrase); rustc must fail and no other error code or
 error without a code (also a warning turned into an error by -D warnings) may appear unless a line of the file names it.
-<name>.panic does the same for stderr of a run that must panic (exit status 101); neither file may be empty.
+<name>.panic does the same for stderr of a run that must panic (exit status 101), <name>.main_err for a run that
+ends with exit status 1 (a main that returns Err, Linux and macOS); none of these files may be empty.
+<name>.test is a companion of <name>.expected (never of another marker): after the normal run the example is built again
+with `rustc --test` (what `cargo test` does) and run. Every line of the file must be a substring of stdout, stderr must
+be empty, and exactly one line must start with `test result: ok.` (exit status 0) or `test result: FAILED.` (exit status
+101). Test lines come out in varying order and the summary carries a time, so list single lines, never the whole output.
 A missing or too old rustc (edition 2024 needs 1.85) is a FAILURE, never a silent skip, so CI cannot go green
 without running these examples; to work without Rust use --track python (or c, cpp). --sanitize does not apply to rust.
 To add a track, write collect_<track> and run_<track> functions and add one entry to TRACKS.
@@ -90,8 +95,9 @@ def check_output(lang, source, stdout):
 
 
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
-MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic")}
-ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".stdin")
+MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic", ".main_err")}
+COMPANIONS = {"rust": (".test",)}  # allowed only next to .expected
+ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err", ".test", ".stdin")
 
 
 def collect_lessons(track, ext):
@@ -105,18 +111,21 @@ def collect_lessons(track, ext):
     for source in sources:
         rel = source.relative_to(ROOT)
         found = [m for m in MARKERS[track] if source.with_suffix(m).exists()]
+        extra = [m for m in COMPANIONS.get(track, ()) if source.with_suffix(m).exists()]
         if source.stem.endswith("_starter"):
-            if found:
-                raise RuntimeError(f"{rel} is a starter; remove {[source.with_suffix(m).name for m in found]}")
+            if found or extra:
+                raise RuntimeError(f"{rel} is a starter; remove {[source.with_suffix(m).name for m in found + extra]}")
         elif len(found) != 1:
             names = " or ".join(source.with_suffix(m).name for m in MARKERS[track])
             raise RuntimeError(f"{rel} needs exactly one of {names}, found {len(found)}")
+        elif extra and found != [".expected"]:
+            raise RuntimeError(f"{rel} may have {extra} only next to {source.with_suffix('.expected').name}, found {found}")
     # Anything outside examples/<track>/<lesson>/ (deeper, or a marker file without its source) would never run.
     orphans = sorted(p for m in ALL_MARKERS for p in folder.rglob(f"*{m}") if p.with_suffix(f".{ext}") not in set(sources))
     orphans += sorted(p for p in folder.rglob(f"*.{ext}") if p not in set(sources))
-    orphans += sorted(p for m in ALL_MARKERS for p in folder.rglob(f"*{m}") if m not in MARKERS[track] + (".stdin",))
+    orphans += sorted(p for m in ALL_MARKERS for p in folder.rglob(f"*{m}") if m not in MARKERS[track] + COMPANIONS.get(track, ()) + (".stdin",))
     if orphans:
-        raise RuntimeError(f"{track} files not run (must be examples/{track}/<lesson>/<name>.{ext} with one of {MARKERS[track]}; <name>.stdin needs <name>.{ext}): {sorted({p.relative_to(ROOT).as_posix() for p in orphans})}")
+        raise RuntimeError(f"{track} files not run (must be examples/{track}/<lesson>/<name>.{ext} with one of {MARKERS[track]}; <name>.stdin and {COMPANIONS.get(track, ())} need <name>.{ext}): {sorted({p.relative_to(ROOT).as_posix() for p in orphans})}")
     return sources
 
 
@@ -210,11 +219,12 @@ def run_rust(source, tmp, sanitize):
         result = subprocess.run([str(exe)], input=stdin_text, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
     except subprocess.TimeoutExpired:
         raise AssertionError(f"{name} timed out after 10 seconds") from None
-    if source.with_suffix(".panic").exists():
-        want = required(".panic")
-        if not want or result.returncode != 101 or any(w not in result.stderr for w in want):
-            raise AssertionError(f"{name} must panic (exit 101) with stderr containing {want}, got exit {result.returncode}: {_clip(result.stderr.strip())}")
-        return name, ""
+    for suffix, status in ((".panic", 101), (".main_err", 1)):
+        if source.with_suffix(suffix).exists():
+            want = required(suffix)
+            if not want or result.returncode != status or any(w not in result.stderr for w in want):
+                raise AssertionError(f"{name} must exit {status} with stderr containing {want}, got exit {result.returncode}: {_clip(result.stderr.strip())}")
+            return name, ""
     if result.returncode:
         raise AssertionError(f"{name} exited {result.returncode}: {_clip(result.stderr.strip())}")
     if result.stderr:
@@ -223,7 +233,30 @@ def run_rust(source, tmp, sanitize):
         expected = source.with_suffix(".expected").read_text(encoding="utf-8")
         if result.stdout != expected:
             raise AssertionError(f"{name} output {_clip(result.stdout)!r} != expected {_clip(expected)!r}")
+        if source.with_suffix(".test").exists():
+            run_rust_tests(source, name, tmp)
     return name, ""
+
+
+def run_rust_tests(source, name, tmp):
+    """Build the example as a test harness (`rustc --test`, like `cargo test`) and check the .test lines."""
+    want = [ln for ln in source.with_suffix(".test").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    verdicts = [ln for ln in want if ln.startswith(("test result: ok.", "test result: FAILED."))]
+    if len(verdicts) != 1:
+        raise AssertionError(f"{name}: the .test file needs exactly one 'test result: ok.' or 'test result: FAILED.' line, found {verdicts}")
+    exe = Path(tmp) / "example_test"
+    exe.unlink(missing_ok=True)
+    build = [str(arg) for arg in ("rustc", "--edition", "2024", "-D", "warnings", "--test", "--crate-name", "example", "-o", exe, source)]
+    try:
+        built = subprocess.run(build, timeout=60, capture_output=True, encoding="utf-8", cwd=ROOT)
+        result = subprocess.run([str(exe)], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT) if not built.returncode else None
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"{name} test build or run timed out") from None
+    if result is None or built.stderr:
+        raise AssertionError(f"{name} did not build with --test: {_clip(built.stderr.strip())}")
+    status = 0 if verdicts[0].startswith("test result: ok.") else 101
+    if result.returncode != status or result.stderr or any(w not in result.stdout for w in want):
+        raise AssertionError(f"{name} tests must exit {status} with empty stderr and stdout containing {want}, got exit {result.returncode}: {_clip(result.stdout.strip())} {_clip(result.stderr.strip())}")
 
 
 # track name -> (collect() -> sources, run(source, tmp, sanitize) -> (name, stdout to show)).
