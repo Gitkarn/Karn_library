@@ -28,7 +28,7 @@ print(s.loc["a":"c"].tolist(), s.iloc[0:2].tolist())
 
 **pandas**는 표 데이터를 다루는 외부 라이브러리입니다. **`Series`**는 값마다 **인덱스**(레이블)가 붙은 1차원 데이터, **`DataFrame`**은 행 인덱스와 열 이름이 있는 2차원 표이고 열 하나가 `Series`입니다(이 강의의 표는 행 레이블·열 이름이 고유하다고 가정합니다. 겹치면 `DataFrame`이 나올 수 있습니다). NumPy 배열은 전체가 한 dtype이지만 DataFrame은 열 안만 같으면 되고, 숫자 열은 `to_numpy()`로 NumPy 배열이 됩니다. 목록으로 만들며 인덱스를 주지 않으면 `0, 1, 2…`가 붙지만 위치가 아니라 **레이블**이며 `"mon"` 같은 문자열도 쓸 수 있습니다.
 
-`pd.DataFrame({"열 이름": 값 목록, …})`으로 만들고 목록 길이가 다르면 `ValueError`입니다. `head(n)`은 앞 `n`행(기본 5, 모자라면 있는 만큼), `shape`는 `(행 수, 열 수)`, `dtypes`는 열별 dtype, `info()`는 작은 표에서 열마다 비어 있지 않은 값의 수와 dtype을 출력하고, 아주 큰 표는 일부를 생략하며(`show_counts=True`로 값의 수를 강제) 어느 경우든 `None`을 돌려줍니다. 값이 모두 문자열인 열의 dtype은 고정한 pandas 3에서 `str`, 옛 버전에서는 `object`로 보이고 숫자가 섞여도 `object`입니다.
+`pd.DataFrame({"열 이름": 값 목록, …})`으로 만들고 목록 길이가 다르면 `ValueError`입니다. `head(n)`은 앞 `n`행(기본 5, 모자라면 있는 만큼), `shape`는 `(행 수, 열 수)`, `dtypes`는 열별 dtype, `info()`는 작은 표에서 열마다 비어 있지 않은 값의 수와 dtype 등을 한눈에 보여 주고(아주 큰 표는 출력이 요약으로 줄어들 수 있습니다) `None`을 돌려줍니다. 값이 모두 문자열인 열의 dtype은 고정한 pandas 3에서 `str`, 옛 버전에서는 `object`로 보이고 숫자가 섞여도 `object`입니다.
 
 !!! warning "흔한 오해"
     두 `Series`를 더하면 같은 위치끼리 더한다고 생각하기 쉽지만 **레이블이 같은 것끼리** 짝지어 계산하고, 한쪽에만 있는 레이블의 결과는 `NaN`입니다. 인덱스가 같으면 순서대로 더한 것과 같습니다.
@@ -99,7 +99,7 @@ python3 examples/data-science/pandas-series-and-dataframe/demo.py
 
 ??? question "Q1. NumPy 2강 복습: `a = np.array([1, 2, 3, 4])`에서 `a[(a > 1) & (a < 4)]`는?"
     ??? success "정답과 해설"
-        `[2 3]`. 비교마다 괄호를 친 `&`가 요소별로 "1보다 크고 4보다 작음"을 만들고. pandas도 같습니다.
+        `[2 3]`. 비교마다 괄호를 친 `&`가 요소별로 "1보다 크고 4보다 작음"을 만듭니다. pandas도 같습니다.
 
 ??? question "Q2. 기본 인덱스의 5행 `df`에서 `len(df.loc[1:3])`과 `len(df.iloc[1:3])`은?"
     A) 2, 2  B) 3, 2  C) 3, 3  D) 2, 3
