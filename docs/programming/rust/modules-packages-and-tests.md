@@ -29,14 +29,14 @@ fn main() { println!("{}", shop::tax(200)); }
 
 **모듈**(`mod 이름 { ... }`)은 함수·구조체·열거형·다른 모듈을 한 이름 아래 묶고 `shop::total`처럼 `::`로 이은 경로로 부릅니다. 루트 파일(`src/main.rs` 등)의 맨 바깥도 모듈이고 `crate`로 가리킵니다.
 
-모듈 안의 함수·구조체·모듈은 `pub`이 없으면 **비공개**이고, 선언된 모듈과 그 자손 모듈에서만 보입니다. 루트에 선언한 비공개 `mod shop`은 루트와 그 자손에서 보입니다. 경로는 쓰는 위치에서 풀리므로 루트에서는 `shop::total()`, 루트의 자손 모듈에서는 `crate::shop::total()`(또는 `super::shop::total()`)로 씁니다. 자손에서 `shop::total()`만 쓰면 `E0433`입니다. 예측 문제의 `tax`는 `shop`의 비공개 함수라서 부모인 루트의 `main`에서는 `E0603`입니다(`private_function.rs`). 같은 모듈의 `total`과 자손인 `coupon`·`tests`는 `tax`를 쓸 수 있습니다(`demo.rs`). `shop` 안에 비공개로 선언한 `mod inner`는 `shop` 밖에서 보이지 않아 그 안의 `pub fn`도 `E0603`입니다(`private_module.rs`).
+모듈 안의 함수·구조체·모듈은 `pub`이 없으면 **비공개**이고, 선언된 모듈과 그 자손 모듈에서만 보입니다. 루트에 선언한 비공개 `mod shop`은 루트와 그 자손에서 보입니다. 경로는 쓰는 위치에서 풀리므로 루트에서는 `shop::total()`, 루트의 자손 모듈에서는 깊이와 관계없이 `crate::shop::total()`로 씁니다. 자손에서 이름을 가져오지 않고 `shop::total()`만 쓰면 `E0433`이고, `use crate::shop;`로 가져오면 쓸 수 있습니다. 예측 문제의 `tax`는 `shop`의 비공개 함수라서 부모인 루트의 `main`에서는 `E0603`입니다(`private_function.rs`). 같은 모듈의 `total`과 자손인 `coupon`·`tests`는 `tax`를 쓸 수 있습니다(`demo.rs`). `shop` 안에 비공개로 선언한 `mod inner`는 `shop` 밖에서 보이지 않아 그 안의 `pub fn`도 `E0603`입니다(`private_module.rs`).
 
 !!! warning "흔한 오해"
     `pub mod`면 안의 함수도 공개된다고 생각하기 쉽습니다. 함수에 `pub`이 없으면 `pub mod` 안에서도 선언 모듈 밖에서는 `E0603`입니다.
 
 ## 이론 2. use, 경로, 패키지와 크레이트
 
-`use 경로;`는 이름을 가져와 짧게 부르게 할 뿐 비공개 항목을 보이게 하지는 않습니다(`E0603`, `use_private.rs`). 경로는 `crate::`(크레이트 루트), `self::`(현재 모듈), `super::`(부모 모듈)로 시작할 수 있습니다. 안쪽 모듈에서 다른 모듈을 쓰려면 `use crate::shop::total;`처럼 명시합니다. `use shop::total;`은 `shop`이 그 모듈 안에 없으면 `E0432`입니다(`use std::...`는 그대로 씁니다). `src/main.rs`가 커지면 `mod shop;`으로 선언하고 내용을 `src/shop.rs`(또는 `src/shop/mod.rs`)에 둘 수 있고 규칙은 같습니다.
+`use 경로;`는 이름을 가져와 짧게 부르게 할 뿐 비공개 항목을 보이게 하지는 않습니다(`E0603`, `use_private.rs`). 경로는 `crate::`(크레이트 루트), `self::`(현재 모듈), `super::`(한 단계 위 부모 모듈)로 시작할 수 있습니다. 안쪽 모듈에서 다른 모듈을 쓰려면 `use crate::shop::total;`처럼 명시합니다. `use shop::total;`은 `shop`이 그 모듈 안에 없으면 `E0432`입니다(`use std::...`는 그대로 씁니다). `src/main.rs`가 커지면 `mod shop;`으로 선언하고 내용을 `src/shop.rs`(또는 `src/shop/mod.rs`)에 둘 수 있고 규칙은 같습니다.
 
 **크레이트**는 컴파일러가 한 번에 컴파일하는 단위로, 루트 파일에서 시작하는 모듈 나무입니다. 실행 파일이 되는 **바이너리 크레이트**(`main`이 있음)와 다른 코드가 가져다 쓰는 **라이브러리 크레이트**가 있습니다(`rustc`로 컴파일한 파일 하나가 크레이트 하나). **패키지**는 `Cargo.toml`이 묶은 크레이트들로, 라이브러리는 최대 하나, 바이너리는 여러 개이고 크레이트가 하나는 있어야 합니다. 기본 루트 파일은 `src/main.rs`(바이너리)와 `src/lib.rs`(라이브러리)입니다.
 
@@ -106,7 +106,7 @@ rustc --edition 2024 --test --out-dir target --crate-name demo_test examples/rus
 
 ??? question "Q1. 08강 복습: `Option<char>`를 돌려주는 `first_digit`가 `text.chars().next()?`로 첫 글자를 꺼낼 때 `first_digit("")`는?"
     ??? success "정답과 해설"
-        `None`입니다. `next()`가 `None`이라 `?`가 `None`을 돌려주며 함수를 끝냅니다. 패닉하지 않습니다.
+        `None`입니다. `next()`가 `None`이라 `?`가 `None`을 돌려주며 함수를 끝냅니다.
 
 ??? question "Q2. `mod a { fn f() {} pub fn g() {} mod b { pub fn h() {} } }`일 때 `mod a` 밖에 있는 `main`에서 컴파일되는 호출은?"
     A) `a::f()`  B) `a::g()`  C) `a::b::h()`  D) 셋 모두
@@ -116,7 +116,7 @@ rustc --edition 2024 --test --out-dir target --crate-name demo_test examples/rus
 
 ??? question "Q3. 기본 배치로 `Cargo.toml` 하나와 `src/main.rs`, `src/lib.rs`가 있는 폴더에는 패키지와 크레이트가 각각 몇 개일까요?"
     ??? success "정답과 해설"
-        패키지 1개, 크레이트 2개(바이너리 `main.rs`, 라이브러리 `lib.rs`)입니다.
+        패키지 1개, 크레이트 2개(바이너리와 라이브러리)입니다.
 
 ??? question "Q4. 요약이 `test result: FAILED. 2 passed; 1 failed; ...`일 때 맞는 설명은?"
     A) 실패 뒤의 테스트는 실행되지 않았다  B) 셋 다 실행되었고 하나가 실패해서 종료 코드가 0이 아니다  C) 실패가 프로그램을 중단시켰다
@@ -129,7 +129,7 @@ rustc --edition 2024 --test --out-dir target --crate-name demo_test examples/rus
 !!! success "기억할 것 5가지"
     1. 함수·모듈은 `pub`이 없으면 선언된 모듈과 그 자손에서만 보이고, 비공개라 접근할 수 없으면 `E0603`이다.
     2. `pub mod`여도 안의 함수는 각자 `pub`이 있어야 선언 모듈 밖에서 쓴다. `use`는 공개 범위를 바꾸지 않는다.
-    3. 경로는 `crate::`, `self::`, `super::`로 시작할 수 있다. 안쪽 모듈에서 다른 모듈은 `crate::`나 `super::`로 쓴다.
+    3. 경로는 `crate::`, `self::`, `super::`로 시작할 수 있다. 안쪽 모듈에서 다른 모듈은 `crate::`로 쓴다.
     4. 크레이트는 컴파일 단위, 패키지는 `Cargo.toml`이 묶은 크레이트들이다.
     5. `#[test]`는 테스트 빌드에서만 실행된다. 줄 순서는 달라질 수 있고 실패한 테스트만 `FAILED`다.
 
