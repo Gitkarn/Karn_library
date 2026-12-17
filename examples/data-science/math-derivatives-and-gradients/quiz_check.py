@@ -1,5 +1,5 @@
 # 확인 퀴즈와 본문 문장을 실행으로 검증한다. 여기에 적은 assert만 검증되며, 본문 정답과의 일치는 작성자가 맞춘다.
-# 수치 미분은 + - * / 만 쓰는 함수로 검사해 float64에서 결과가 정해지게 하고, 부동소수 값은 허용 오차로만 비교한다.
+# 수치 미분 대상은 사칙연산(과 abs, 자연수 거듭제곱)만 쓰는 함수로 두어 float64 결과가 정해지게 하고, 부동소수 값은 허용 오차로만 비교한다.
 import numpy as np
 
 def fwd(f, x, h):
@@ -76,7 +76,7 @@ assert round(rate(g, (1.0, 2.0), (1.0, 0.0)), 6) == 8.0 and round(rate(g, (1.0, 
 def saddle(x, y):
     return x * x - y * y
 assert cen(lambda t: saddle(t, 0.0), 0.0, 1e-5) == 0 and cen(lambda t: saddle(0.0, t), 0.0, 1e-5) == 0  # 기울기 벡터가 0이다
-assert all(rate(saddle, (0.0, 0.0), u) == 0 for u in dirs[::100])  # 어느 방향으로도 순간 변화율이 0이라 가장 빠른 방향이 정해지지 않는다
+assert all(rate(saddle, (0.0, 0.0), u) == 0 for u in dirs[::100])  # 이 예에서는 어느 방향으로도 순간 변화율이 0이라 가장 빠른 방향이 정해지지 않는다
 assert saddle(0.1, 0.0) > saddle(0.0, 0.0) > saddle(0.0, 0.1)  # 그래도 극값이 아니다(안장점)
 def bowl(x, y):
     return x * x + y * y
@@ -91,12 +91,13 @@ for h in (0.1, 0.01, 0.001):
 assert round(abs(fwd(cube, 1.0, 0.1) - 3), 4) == 0.31 and round(abs(cen(cube, 1.0, 0.1) - 3), 4) == 0.01
 e = lambda f, h: abs(f(cube, 1.0, h) - 3)
 assert abs(e(fwd, 0.1) / e(fwd, 0.05) - 2) < 0.1 and abs(e(cen, 0.1) / e(cen, 0.05) - 4) < 0.1  # h를 절반으로: 전방 약 2배, 중심 약 4배 감소
-assert all(e(cen, h) < e(fwd, h) for h in (0.1, 0.01, 1e-3, 1e-4, 1e-5, 1e-6))  # 이 예에서 h가 충분히 클 때 중심차분이 더 정확
+assert all(e(cen, h) < e(fwd, h) for h in (0.1, 0.01, 1e-3, 1e-4, 1e-5, 1e-6))  # 이 예에서 h=1e-6까지는 중심차분이 더 정확(1e-8 이하에서는 반올림 오차 때문에 일반 명제가 아니다)
 hs = [10.0 ** -k for k in range(1, 15)]
 errs = [e(cen, h) for h in hs]
 best_h = hs[int(np.argmin(errs))]
-assert 1e-7 <= best_h <= 1e-4  # 이 예에서 가장 정확한 h는 중간 어딘가
+assert 1e-7 <= best_h <= 1e-4  # 이 예에서 확인한 10의 거듭제곱 h 중 가장 정확한 것은 중간 어딘가
 assert e(cen, 1e-12) > 1000 * e(cen, 1e-4) and e(cen, 1e-12) > e(cen, 1e-5)  # Q5: 너무 작으면 오히려 커진다
+assert e(cen, 2.0 ** -40) == 0.0 and e(cen, 2.0 ** -20) == 0.0  # 1 ± h가 정확히 표현되는 h에서는 이 예의 오차가 0이다(작을수록 나빠진다고 보장할 수 없다)
 assert 1e-5 < e(cen, 1e-12) < 1e-3 and 1e-9 < e(cen, 1e-4) < 1e-7  # 본문의 약 1e-4, 약 1e-8
 assert 0.01 < e(cen, 1e-12) / (np.finfo(float).eps * 1.0 / 1e-12) < 10  # 대략 eps × |f| / h 크기
 print("quiz ok")

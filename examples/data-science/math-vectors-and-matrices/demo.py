@@ -12,7 +12,7 @@ print(np.linalg.norm(a + b) < np.linalg.norm(a) + np.linalg.norm(b))  # 삼각�
 
 u, v = np.array([1, 0]), np.array([1, 1])  # 둘 다 영벡터가 아니라서 각도가 정의된다
 cos = u @ v / (np.linalg.norm(u) * np.linalg.norm(v))
-print(round(float(cos), 3), round(float(np.degrees(np.arccos(cos))), 1))  # 0.707 45.0
+print(round(float(cos), 3), round(float(np.degrees(np.arccos(np.clip(cos, -1, 1)))), 1))  # 0.707 45.0, 반올림으로 1을 넘는 값은 clip
 
 A = np.array([[1, 2], [3, 4]])
 x = np.array([5, 6])
@@ -23,7 +23,7 @@ def matmul_hand(P, Q):  # (i, j) 원소 = P의 i행과 Q의 j열의 곱의 합
     return [[sum(P[i][k] * Q[k][j] for k in range(len(Q))) for j in range(len(Q[0]))] for i in range(len(P))]
 
 B = np.array([[0, 1], [1, 0]])  # 오른쪽에 곱하면 두 열을 맞바꾼다
-print(A @ B, B @ A)  # 같은 모양의 정방행렬이어도 AB와 BA는 다르다
+print(A @ B, B @ A)  # 같은 모양의 정방행렬인 이 예에서는 AB와 BA가 다르다
 print(matmul_hand(A.tolist(), B.tolist()) == (A @ B).tolist())  # 손계산과 NumPy가 같다(정수라 정확)
 print(A * B)  # *는 행렬 곱이 아니라 요소별 곱
 print(np.array([[0, -1], [1, 0]]) @ np.array([1, 0]))  # 이 행렬은 (1, 0)을 (0, 1)로 보낸다: 반시계 90도 회전

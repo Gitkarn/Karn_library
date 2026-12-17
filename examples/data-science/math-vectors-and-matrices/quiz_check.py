@@ -29,7 +29,7 @@ rng = np.random.default_rng(0)
 for x, y in rng.integers(-9, 10, size=(200, 2, 4)):
     for o in (None, 1):
         assert np.linalg.norm(x + y, ord=o) <= np.linalg.norm(x, ord=o) + np.linalg.norm(y, ord=o) + 1e-9  # 삼각부등식(허용 오차)
-assert np.linalg.norm(np.array([1, 1]) + np.array([1, 0]), ord=1) == 3 == 2 + 1  # L1은 부호가 같으면 방향이 달라도 등호
+assert np.linalg.norm(np.array([1, 1]) + np.array([1, 0]), ord=1) == 3 == 2 + 1  # L1은 모든 성분에서 aᵢbᵢ ≥ 0이면 방향이 달라도 등호
 assert not np.isclose(np.linalg.norm(np.array([1, 1]) + np.array([1, 0])), np.sqrt(2) + 1)  # 같은 쌍이 L2에서는 등호가 아니다
 
 # 이론 2: 내적과 각도
@@ -53,10 +53,14 @@ u, s = np.array([1, 0]), np.array([1, 1])
 assert np.isclose(cos(u, s), np.sqrt(0.5)) and np.isclose(np.degrees(np.arccos(cos(u, s))), 45)
 assert np.isclose(cos(v, 2 * v), 1) and np.isclose(cos(v, -v), -1) and np.isclose(cos(v, w), 0)
 assert np.isclose(np.degrees(np.arccos(cos(v, w))), 90)  # 영벡터가 아닌 두 벡터의 내적이 0이면 90도
-assert 10 * u @ s == 10 and u @ s == 1 and np.isclose(cos(10 * u, s), cos(u, s))  # 내적은 크기에도 비례, 코사인은 아니다
+assert 10 * u @ s == 10 and u @ s == 1 and np.isclose(cos(10 * u, s), cos(u, s))  # 이 예에서 내적은 크기에 비례해 커지지만 코사인은 그대로다
 for x, y in rng.integers(-5, 6, size=(300, 2, 3)):
     if np.linalg.norm(x) and np.linalg.norm(y):
         assert -1 - 1e-12 <= cos(x, y) <= 1 + 1e-12
+one = np.array([1, 1, 1])
+over = cos(one, 2 * one)
+assert over > 1 and over - 1 < 1e-12 and np.clip(over, -1, 1) == 1.0  # 반올림으로 1을 조금 넘는 값이 나올 수 있어 arccos 앞에서 clip
+assert np.degrees(np.arccos(np.clip(over, -1, 1))) == 0.0
 z = np.zeros(2, dtype=int)
 assert z @ v == 0 and z @ w == 0 and z @ z == 0 and np.linalg.norm(z) == 0  # 영벡터와의 내적은 0, 노름도 0
 p, q = np.array([1, 2, 2]), np.array([2, 0, -1])
@@ -76,7 +80,7 @@ assert np.allclose(Af @ (xf + yf), Af @ xf + Af @ yf) and np.allclose(Af @ (0.3 
 R = np.array([[0, -1], [1, 0]])
 assert (R @ np.array([1, 0])).tolist() == [0, 1] and (R @ np.array([2, 3])).tolist() == [-3, 2]  # Q5
 assert (R @ np.array([2, 3])).tolist() == (2 * R[:, 0] + 3 * R[:, 1]).tolist()
-assert np.isclose(np.linalg.norm(R @ np.array([2, 3])), np.linalg.norm(np.array([2, 3])))  # 이 변환은 크기를 바꾸지 않는다
+assert np.isclose(np.linalg.norm(R @ np.array([2, 3])), np.linalg.norm(np.array([2, 3])))  # 이 예에서 90도 회전은 크기를 바꾸지 않는다
 
 def matmul_hand(P, Q):
     return [[sum(P[i][k] * Q[k][j] for k in range(len(Q))) for j in range(len(Q[0]))] for i in range(len(P))]
@@ -116,7 +120,9 @@ mats = [np.array(t).reshape(2, 2) for t in itertools.product((0, 1), repeat=4)] 
 same = sum(np.array_equal(X @ Y, Y @ X) for X in mats for Y in mats)
 assert 0 < same < len(mats) ** 2  # 가환인 쌍도 아닌 쌍도 있다
 C = np.array([[2, 0], [1, 1]])
-assert np.array_equal((A @ B) @ C, A @ (B @ C))  # 결합법칙
+assert np.array_equal((A @ B) @ C, A @ (B @ C))  # 결합법칙(정수는 정확)
+f1, f2, f3 = np.array([[0.1]]), np.array([[0.2]]), np.array([[0.3]])
+assert ((f1 @ f2) @ f3).item() != (f1 @ (f2 @ f3)).item() and np.allclose((f1 @ f2) @ f3, f1 @ (f2 @ f3))  # 실수는 반올림 차이
 assert np.array_equal(A @ (B @ x), (A @ B) @ x) and not np.array_equal(A @ (B @ x), B @ (A @ x))  # 합성은 순서가 중요
 
 # 퀴즈 2: 영벡터와의 각도는 정의되지 않는다
