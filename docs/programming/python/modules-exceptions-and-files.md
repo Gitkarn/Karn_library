@@ -111,9 +111,9 @@ python3 examples/python/modules-exceptions-and-files/demo.py
     ??? success "정답과 해설"
         **A**. `b`를 생략하면 기본값 1이 쓰여 `2 + 1`입니다.
 
-??? question "Q2. `try`가 `return` 없이 예외도 없이 끝나면 `else`와 `finally`는 실행될까요? 예외를 `except`가 처리하면요?"
+??? question "Q2. `try`가 예외 없이 끝까지 실행되면 `else`와 `finally`는 실행될까요? 예외를 `except`가 처리하면요?"
     ??? success "정답과 해설"
-        예외가 없으면 둘 다 실행되고(`else`가 먼저), 예외를 처리했다면 `else`는 건너뛰고 `finally`만 실행됩니다.
+        `try`가 예외 없이 끝까지 실행되면 둘 다 실행되고(`else`가 먼저), 예외를 처리했다면 `else`는 건너뛰고 `finally`만 실행됩니다.
 
 ??? question "Q3. `memo.txt`에 `가`가 한 줄 들어 있을 때 `open(path, 'w', encoding='utf-8')`로 `나`를 쓰면 파일 내용은?"
     A) `가`와 `나` 두 줄  B) `나`만  C) `가`만  D) 오류
