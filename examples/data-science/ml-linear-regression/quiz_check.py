@@ -110,6 +110,14 @@ assert np.linalg.eigvalsh(2 * A.T @ A / len(y)).max() > 1e3  # 표준화 전은 
 mz = LinearRegression().fit(((area[train] - m_) / s_)[:, None], y)
 assert np.allclose(mz.predict(((area[test] - m_) / s_)[:, None]), model.predict(area[test, None]), rtol=0, atol=1e-9)
 
+# 열(특성) 스케일을 바꾸면 정확한 최소제곱의 예측은 같고 계수는 크기 인자에 반비례해 달라진다: x = [0,1,2], y = [1,3,5]에서 (w, b)는 (2, 1)이고 2x이면 (1, 1)
+xs, ys3 = np.array([0.0, 1.0, 2.0]), np.array([1.0, 3.0, 5.0])
+for k, wb in ((1, [2.0, 1.0]), (2, [1.0, 1.0])):
+    th = np.linalg.lstsq(design(k * xs), ys3, rcond=None)[0]
+    sk = LinearRegression().fit((k * xs)[:, None], ys3)
+    assert np.allclose(th, wb, rtol=0, atol=1e-9) and np.allclose([*sk.coef_, sk.intercept_], wb, rtol=0, atol=1e-9)
+    assert np.allclose(design(k * xs) @ th, ys3, rtol=0, atol=1e-9)
+
 # 이론 3: score는 R², 평가하는 세트 자신의 평균 기준
 pt = model.predict(area[test, None])
 assert abs(model.score(area[test, None], price[test]) - r2(price[test], pt)) < 1e-12
