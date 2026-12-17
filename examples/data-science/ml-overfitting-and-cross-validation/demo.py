@@ -34,7 +34,7 @@ for tr, te in KFold(5).split(v):  # 섞지 않으면 테스트 폴드는 [0, 1],
     hand.append(float(np.mean((v[te] - v[tr].mean()) ** 2)))
     print("테스트 인덱스", te.tolist(), "훈련 평균", float(v[tr].mean()), "폴드 MSE", hand[-1])
 cvs = cross_val_score(DummyRegressor(), v.reshape(-1, 1), v, cv=KFold(5), scoring="neg_mean_squared_error")
-print("폴드 MSE의 평균", float(np.mean(hand)), "| cross_val_score와 같음", bool(np.allclose(-cvs, hand, rtol=0, atol=1e-12)))
+print("폴드 MSE의 평균", float(np.mean(hand)), "| neg_mean_squared_error의 반환", cvs.tolist(), "평균", float(cvs.mean()), "| 부호를 바꾸면 손계산과 같음", bool(np.allclose(-cvs, hand, rtol=0, atol=1e-12)))
 
 lab = np.r_[np.zeros(90, dtype=int), np.ones(10, dtype=int)]  # 양성이 10%이고 끝에 몰려 있다
 idx = np.arange(100).reshape(-1, 1)
@@ -76,3 +76,10 @@ def ridge5(scale):  # 규제가 있는 Ridge(alpha=1.0)로 차수 5
 rd_ok = cross_val_score(ridge5(True), Xtr, ytr, cv=kf)
 rd_leak = cross_val_score(ridge5(False), StandardScaler().fit_transform(Xtr), ytr, cv=kf)
 print("두 방식의 폴드 점수가 같음: LinearRegression", bool(np.allclose(lin_ok, lin_leak, rtol=0, atol=1e-9)), "| Ridge", bool(np.allclose(rd_ok, rd_leak, rtol=0, atol=1e-9)))
+
+x4, y4 = np.arange(4.0).reshape(-1, 1), np.array([0.0, 1.0, 4.0, 9.0])  # 훈련 2점에 차수 2(열 3개)이면 해가 유일하지 않다
+pred = {}
+for name, sc in (("훈련 통계", StandardScaler().fit(x4[:2])), ("전체 통계", StandardScaler().fit(x4))):
+    f = PolynomialFeatures(2, include_bias=False)
+    pred[name] = LinearRegression().fit(f.fit_transform(sc.transform(x4[:2])), y4[:2]).predict(f.fit_transform(sc.transform(x4[2:]))).round(3).tolist()
+print("표본 수 < 열 수일 때 뒤 두 점의 예측: 훈련 통계", pred["훈련 통계"], "전체 통계", pred["전체 통계"])
