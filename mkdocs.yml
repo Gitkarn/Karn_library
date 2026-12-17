@@ -62,6 +62,9 @@ nav:
           - '02. 함수와 제어 흐름': programming/rust/functions-and-control-flow.md
           - '03. 소유권과 이동': programming/rust/ownership-and-move.md
           - '04. 참조와 빌림': programming/rust/references-and-borrowing.md
+          - '05. 구조체와 메서드': programming/rust/structs-and-methods.md
+          - '06. 열거형과 match': programming/rust/enums-and-match.md
+          - '07. 컬렉션과 문자열': programming/rust/collections-and-strings.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
