@@ -47,7 +47,7 @@ for name, test in (("복사본이 훈련에 있는 분리", np.arange(4)), ("복
     shared = len({tuple(r) for r in X[train].tolist()} & {tuple(r) for r in X[test].tolist()})
     print(name, "| 훈련과 겹치는 행", shared, "| 외우는 모델의 테스트 정확도", lookup_accuracy(train, test))
 
-def selection_accuracy(seed, leaky):  # 잡음 특성 200개와 무작위 레이블 20개: 상관이 가장 큰 특성 하나로 뒤 10개를 맞힌다
+def selection_accuracy(seed, leaky):  # 잡음 특성 200개와 무작위 레이블 20개: 중심화한 교차곱 합(표본 공분산에 비례)의 절댓값이 가장 큰 특성 하나로 뒤 10개를 맞힌다. 열별 표준편차를 나누지 않아 Pearson 상관 순위와 다를 수 있다
     rng = np.random.default_rng(seed)
     Xr, yr = rng.standard_normal((20, 200)), rng.integers(0, 2, 20)
     idx = np.arange(20) if leaky else np.arange(10)  # 누수: 테스트 행까지 보고 특성을 고른다
