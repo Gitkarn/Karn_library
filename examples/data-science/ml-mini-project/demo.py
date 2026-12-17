@@ -16,7 +16,7 @@ def customers(seed, n=300):  # 합성 표: 이탈(1)은 아래 식으로 정한 
     y = (r.random(n) < 1 / (1 + np.exp(-z))).astype(int)
     return np.c_[tenure, fee, calls, monthly, autopay].astype(float), y
 
-X, y = customers(1)  # 1) 문제 정의: 특성 5개로 이탈(1) 여부를 예측, 기준 지표는 정확도(기준선과 비교)와 재현율
+X, y = customers(1)  # 1) 문제 정의: 특성 5개로 이탈(1) 여부를 예측, 선택 지표는 정확도(기준선과 비교), 재현율은 함께 보고
 print("행", X.shape[0], "| 이탈 비율", round(float(y.mean()), 2))
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)  # 2) 무엇보다 먼저 분할
 print("훈련", len(ytr), "테스트", len(yte), "| 테스트 1행은", round(1 / len(yte), 3))
@@ -29,10 +29,10 @@ cv = {k: cross_val_score(m, Xtr, ytr, cv=5) for k, m in models.items()}  # 훈�
 for k, s in cv.items():
     print(k, "| 교차검증 정확도 평균", round(float(s.mean()), 3), "표준편차", round(float(s.std()), 3))
 
-best = max((k for k in cv if k != "기준선"), key=lambda k: cv[k].mean())  # 5) 선택은 교차검증 평균으로
+best = max((k for k in cv if k != "기준선"), key=lambda k: cv[k].mean())  # 5) 선택은 교차검증 평균(정확도)으로
 print("선택:", best, "| 기준선보다 높음:", bool(cv[best].mean() > cv["기준선"].mean()))
 final = models[best].fit(Xtr, ytr)  # 훈련 세트 전체로 다시 맞춘다
-print("훈련 정확도", round(float(final.score(Xtr, ytr)), 3), "(과적합 점검: 교차검증 평균과 비교)")
-pred = final.predict(Xte)  # 테스트는 여기서 한 번만 쓴다
+print("훈련 정확도", round(float(final.score(Xtr, ytr)), 3), "(교차검증 평균과 비교)")
+pred = final.predict(Xte)  # 선택 뒤 테스트는 최종 평가에만 쓰고 결과로 다시 고르지 않는다
 print("테스트 정확도", round(float((pred == yte).mean()), 3), "재현율", round(float(pred[yte == 1].mean()), 3))
 print("참고: 기준선의 테스트 정확도", round(float(models["기준선"].fit(Xtr, ytr).score(Xte, yte)), 3))  # 6) 비교 기준, 선택에는 쓰지 않는다
