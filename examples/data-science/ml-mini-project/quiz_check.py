@@ -55,6 +55,10 @@ assert (np.r_[np.zeros(90), np.ones(10)] == 0).mean() == 0.9  # 이탈 10%이면
 pred = logit().fit(Xtr, ytr).predict(Xte)
 assert round(float((pred == yte).mean()), 3) == 0.747 and round(float(pred[yte == 1].mean()), 3) == 0.48
 assert int((pred == yte).sum()) - int((yte == 0).sum()) == 6 and round(1 / 75, 3) == 0.013
+# 과적합 점검 문장: 훈련 정확도 0.8과 교차검증 평균의 차이는 0.004(복잡도를 바꾼 비교가 아니므로 과적합 여부는 단언하지 않는다). Q4: 같은 분할에서 포레스트의 테스트 정확도는 0.773
+cvm = float(cross_val_score(logit(), Xtr, ytr, cv=5).mean())
+assert round(float(logit().fit(Xtr, ytr).score(Xtr, ytr)) - cvm, 3) == 0.004
+assert round(float(forest().fit(Xtr, ytr).score(Xte, yte)), 3) == 0.773
 
 # 테스트가 작을 때의 변동: 같은 표·같은 모델에서 분할 시드 30개의 테스트 정확도는 넓게 퍼졌다
 accs = [float(logit().fit(a, c).score(b, d)) for a, b, c, d in (split(X, y, rs) for rs in range(30))]
