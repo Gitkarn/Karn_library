@@ -54,12 +54,12 @@ try:
 except np.linalg.LinAlgError:
     pass  # 이 환경에서는 오류가 나지만 오류 대신 값이 나오는 환경도 있을 수 있다
 
-# 열이 독립(랭크 2)이어도 조건수가 크면 방법 사이의 일치가 깨진다: x = 1 + 1e-7·arange(8), y = 3x + 1에서 정규방정식은 약 [2.987, 1.013], lstsq는 [3, 1]
+# 열이 독립(랭크 2)이어도 조건수가 크면 방법 사이의 일치가 깨진다: x = 1 + 1e-7·arange(8), y = 3x + 1에서 정규방정식은 [3, 1]에서 1e-4 이상 벗어나고(내 환경은 약 1e-2, 정확한 값은 플랫폼마다 달라 하한만 단언) lstsq는 1e-6 안
 xc = 1 + 1e-7 * np.arange(8)
 Ac, yc_ = design(xc), 3 * xc + 1
 assert np.linalg.matrix_rank(Ac) == 2
 assert np.allclose(np.linalg.lstsq(Ac, yc_, rcond=None)[0], [3, 1], rtol=0, atol=1e-6)
-assert np.allclose(np.linalg.solve(Ac.T @ Ac, Ac.T @ yc_), [2.987, 1.013], rtol=0, atol=5e-3)
+assert np.abs(np.linalg.solve(Ac.T @ Ac, Ac.T @ yc_) - [3, 1]).max() > 1e-4  # 오차 규모는 대략 1e-16·cond(A)² ≈ 1e-2
 # np.allclose의 기본 rtol 때문에 atol만 쓰면 절대 기준이 아니다
 assert np.allclose([1.000001], [1.0], atol=1e-9) and not np.allclose([1.000001], [1.0], rtol=0, atol=1e-9)
 
@@ -118,7 +118,8 @@ assert abs((y - noint.predict(area[train, None])).sum()) > 0.1
 import warnings
 xk = np.array([[-1.0], [-1.0], [1.0], [1.0]])
 mc = LinearRegression().fit(xk, np.full(4, 5.0))
-assert mc.score(xk, np.full(4, 5.0)) == 1.0 and LinearRegression().fit(xk, np.array([1.0, 2.0, 3.0, 4.0])).score(xk, np.full(4, 5.0)) == 0.0
+from sklearn.metrics import r2_score  # score는 r2_score를 부른다. 예측값을 직접 줘서 부동소수 예측 오차 없이 분기만 본다
+assert r2_score(np.full(4, 5.0), np.full(4, 5.0)) == 1.0 and r2_score(np.full(4, 5.0), np.full(4, 4.0)) == 0.0
 with warnings.catch_warnings(record=True) as caught:
     warnings.simplefilter("always")
     assert np.isnan(mc.score(xk[:1], np.full(1, 5.0))) and len(caught) == 1
@@ -126,8 +127,8 @@ with warnings.catch_warnings(record=True) as caught:
 tk = np.array([-1.0, -1.0, 1.0, 1.0])
 big = np.column_stack([tk, 1e17 * np.array([-1.0, 1.0, -1.0, 1.0])])
 unit = np.column_stack([tk, np.array([-1.0, 1.0, -1.0, 1.0])])
-assert LinearRegression().fit(tk[:, None], tk).score(tk[:, None], tk) == 1.0
-assert LinearRegression().fit(big, tk).score(big, tk) == 0.0 and LinearRegression().fit(unit, tk).score(unit, tk) == 1.0
+assert abs(LinearRegression().fit(tk[:, None], tk).score(tk[:, None], tk) - 1.0) < 1e-12
+assert abs(LinearRegression().fit(big, tk).score(big, tk)) < 1e-6 and abs(LinearRegression().fit(unit, tk).score(unit, tk) - 1.0) < 1e-12
 # Q3: 열 [x, 2x, 1]의 랭크는 x가 비상수이면 2, 상수이면 1이다(위 dup는 비상수)
 assert np.linalg.matrix_rank(np.column_stack([np.ones(4), 2 * np.ones(4), np.ones(4)])) == 1
 
