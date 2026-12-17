@@ -14,5 +14,5 @@ def r2(y, pred):  # 완성된 함수: 평가하는 y 자신의 평균을 기준�
 # TODO 1: np.linalg.lstsq(A, score[train], rcond=None)[0]로 (기울기, 절편)을 구해 소수 둘째 자리로 찍으세요.
 # TODO 2: LinearRegression으로 같은 직선을 구하고(X는 2차원) np.allclose로 TODO 1과 허용 오차 1e-8 안에서 같은지 찍으세요.
 # TODO 3: 테스트 세트의 MSE와 r2를 셋째 자리로 찍고, 훈련 평균 예측기의 테스트 r2도 찍으세요.
-# 도전: fit_intercept=True와 False로 훈련 잔차(레이블 - 예측)의 합을 구해 어느 쪽이 0 근처인지 찍으세요.
+# 도전: fit_intercept=True와 False로 훈련 잔차(레이블 - 예측)의 합을 구해 어느 쪽의 잔차 합 절댓값이 1e-9 미만인지 찍으세요.
 print(A.shape, r2(score[test], score[test]))
