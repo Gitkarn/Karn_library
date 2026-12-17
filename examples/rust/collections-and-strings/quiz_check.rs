@@ -20,6 +20,7 @@ fn main() {
     let s = String::from("hello");
     assert_eq!(s.chars().nth(0), Some('h')); // Q4: s[0]은 E0277이라 chars().nth(0)을 쓴다
     assert_eq!(s.as_bytes()[0], b'h');
+    assert_eq!(("가".chars().nth(0), "".chars().nth(0)), (Some('가'), None)); // Q4: 비어 있으면 None
     let combined = "e\u{301}"; // e와 결합 악센트: 사람에게는 한 글자
     assert_eq!((combined.len(), combined.chars().count()), (3, 2));
 

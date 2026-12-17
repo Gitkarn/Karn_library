@@ -56,10 +56,10 @@ fn main() {
     let mut c = Counter { count: 0 };
     c.bump();
     c.bump();
-    assert_eq!(c.count, 2); // Q3: &mut self라면 필드를 고칠 수 있다(&self면 E0594)
+    assert_eq!(c.count, 2); // Q2: &mut self라면 u32 필드를 고칠 수 있다(&self면 E0594)
     let d = Dot { x: 7 };
-    assert_eq!((d.into_x(), d.into_x()), (7, 7)); // Q4: Copy 타입은 self를 받아도 d가 남는다
-    let pair = r.into_pair(); // Q4: Copy가 아닌 Rectangle은 이 줄로 r이 이동한다
+    assert_eq!((d.into_x(), d.into_x()), (7, 7)); // Q3: Copy 타입은 self를 받아도 d가 남는다
+    let pair = r.into_pair(); // Q3: Copy가 아닌 Rectangle은 이 줄로 r이 이동한다
     assert_eq!(pair, (5, 4));
     println!("quiz ok");
 }
