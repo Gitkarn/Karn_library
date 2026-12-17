@@ -11,14 +11,14 @@ b = np.array([3.0, 5.0])
 x = np.linalg.solve(A, b)  # 해만 필요하면 inv(A) @ b 대신 solve (5강)
 print(d, np.allclose(A @ inv, np.eye(2)), [round(float(c), 3) for c in x], np.allclose(A @ x, b))
 F = np.array([[0.1, 0.3], [0.7, 2.1]])  # 열이 비례해 수학적으로 det = 0
-print(det2(F) == 0, abs(det2(F)) < 1e-12, np.linalg.matrix_rank(F))  # 실수 det가 0이 아니어도 랭크는 1이다
+print(det2(F) == 0, abs(det2(F)) < 1e-12, np.linalg.matrix_rank(F))  # 이 행렬은 실수 det가 0이 아니어도 랭크가 1이다
 
 M = np.array([[4, 1], [2, 3]])
 tr, dt = M[0, 0] + M[1, 1], det2(M)  # λ² - tr·λ + det = 0 의 해가 고유값
 print([float((tr + s * np.sqrt(tr * tr - 4 * dt)) / 2) for s in (1, -1)])
 hand = {5: np.array([1, 1]), 2: np.array([1, -2])}  # (M - λI)v = 0 을 손으로 푼 고유벡터
 assert all(np.array_equal(M @ v, k * v) for k, v in hand.items())
-vals, vecs = np.linalg.eig(M)  # 고유값 순서와 고유벡터의 부호·크기는 정해져 있지 않다
+vals, vecs = np.linalg.eig(M)  # 고유값 순서와 고유벡터의 부호는 보장되지 않는다(열은 길이 1)
 order = np.argsort(-vals.real)  # 그래서 정렬하고 첫 성분이 1이 되게 맞춰 비교한다
 assert np.abs(vals.imag).max() < 1e-12  # 반환이 복소수 dtype일 수 있어 허수부를 확인한 뒤 .real을 쓴다
 for i in order:
