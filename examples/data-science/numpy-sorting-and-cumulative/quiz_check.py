@@ -58,7 +58,7 @@ assert np.unique(np.array([], dtype=np.int64)).size == 0  # 빈 배열이면 빈
 rows = np.array([[2, 1], [2, 1], [1, 0]])
 rv, rc = np.unique(rows, axis=0, return_counts=True)  # axis를 주면 행 단위로 센다
 assert rv.tolist() == [[1, 0], [2, 1]] and rc.tolist() == [1, 2] and rc.sum() == 3 != rows.size
-assert np.unique(np.array([3, 1, 2, 3]), sorted=False).tolist() == [2, 1, 3]  # sorted=False면 정렬을 보장하지 않는다(이 입력의 결과)
+assert sorted(np.unique(np.array([3, 1, 2, 3]), sorted=False).tolist()) == [1, 2, 3]  # sorted=False는 순서를 보장하지 않으므로 값의 집합만 본다
 
 assert np.cumsum(np.array([1, 2, 3, 4])).tolist() == [1, 3, 6, 10]
 assert np.cumsum(np.array([4, 1, 3])).tolist() == list(itertools.accumulate([4, 1, 3]))
