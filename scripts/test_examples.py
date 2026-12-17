@@ -10,7 +10,7 @@ stdout with the sibling <name>.expected. stderr must be empty and the exit
 status 0. A *_starter.py (lesson skeleton) is only run, it has no .expected.
 stdin is the sibling <name>.stdin (UTF-8) if it exists, otherwise empty, so
 input() never waits for a terminal.
-data-science is run like python (examples/data-science/<lesson>/*.py) but needs the numpy and pandas versions pinned in
+data-science is run like python (examples/data-science/<lesson>/*.py) but needs the numpy, pandas and scikit-learn versions pinned in
 requirements-data.txt; a missing or different one is a FAILURE, not a skip (other tracks never import them).
 rust runs every examples/rust/<lesson>/*.rs: rustc --edition 2024 -D warnings, then the same checks as python
 (exit 0, empty stderr, stdout == <name>.expected, stdin from <name>.stdin, 10 second limit, 60 second build limit).
@@ -141,11 +141,12 @@ def collect_rust():
 
 
 def collect_data_science():
-    # numpy·pandas 예제는 requirements-data.txt의 고정 버전에서만 출력이 보장된다. 없거나 다르면 조용히 넘어가지 않고 실패한다.
+    # numpy·pandas·scikit-learn 예제는 requirements-data.txt의 고정 버전에서만 출력이 보장된다. 없거나 다르면 조용히 넘어가지 않고 실패한다.
+    # (핀 이름, import 이름) 순서다. scipy 같은 전이 의존성은 핀 파일에서만 고정하고 러너는 직접 쓰는 세 라이브러리만 확인한다.
     pins = (ROOT / "requirements-data.txt").read_text(encoding="utf-8")
-    for lib in ("numpy", "pandas"):
+    for lib, mod in (("numpy", "numpy"), ("pandas", "pandas"), ("scikit-learn", "sklearn")):
         want = re.search(rf"^{lib}==(\S+)", pins, re.M).group(1)
-        probe = subprocess.run([sys.executable, "-I", "-c", f"import {lib}; print({lib}.__version__)"], capture_output=True, text=True, timeout=60)
+        probe = subprocess.run([sys.executable, "-I", "-c", f"import {mod}; print({mod}.__version__)"], capture_output=True, text=True, timeout=60)
         got = probe.stdout.strip() if probe.returncode == 0 else None
         if got != want:
             raise RuntimeError(f"data-science examples need {lib}=={want}, found {got or 'none'}; run pip install -r requirements-data.txt, or use --track python")
