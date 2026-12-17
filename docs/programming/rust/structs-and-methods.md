@@ -60,7 +60,7 @@ impl Counter {
 
 ## 이론 3. derive(Debug)와 튜플 구조체
 
-`println!("{r:?}")`의 `{:?}`는 디버깅용 출력이고 `Debug`를 구현한 타입에만 쓸 수 있습니다. 구조체 정의 위에 `#[derive(Debug)]`를 붙이면 컴파일러가 구현해 줍니다(필드 타입이 모두 `Debug`일 때). 구현하지 않은 타입에 `{:?}`를 쓰면 `E0277`입니다. 결과는 `Rectangle { width: 5, height: 4 }`처럼 타입 이름과 필드 이름·값이고, `{:#?}`는 같은 내용을 줄을 나눠 출력합니다.
+`println!("{r:?}")`의 `{:?}`는 디버깅용 출력이고 `Debug`를 구현한 타입에만 쓸 수 있습니다. 구조체 정의 위에 `#[derive(Debug)]`를 붙이면 컴파일러가 구현해 줍니다(이 강의의 `Rectangle`처럼 제네릭 매개변수가 없는 구조체는 필드 타입이 모두 `Debug`일 때). 구현하지 않은 타입에 `{:?}`를 쓰면 `E0277`입니다. 결과는 `Rectangle { width: 5, height: 4 }`처럼 타입 이름과 필드 이름·값이고, `{:#?}`는 같은 내용을 줄을 나눠 출력합니다.
 
 필드에 이름 없이 타입만 적은 **튜플 구조체**도 있습니다. `struct Meters(f64);`로 정의하고 `Meters(2.5)`로 만들며 필드는 `.0`으로 읽습니다.
 
@@ -126,7 +126,7 @@ rustc --edition 2024 --out-dir target examples/rust/structs-and-methods/demo.rs
     A) `self`  B) `&self`  C) `&mut self`  D) 매개변수 없음
 
     ??? success "정답과 해설"
-        **C**. `&mut self`는 값을 빌려서 필드를 고칩니다. `&self`로 `u32` 필드에 대입하면 `E0594`이고, `self`는 값을 소비해 변수에 남지 않습니다.
+        **C**. `&mut self`는 호출한 변수의 원래 필드를 바꿉니다. `&self`로 `u32` 필드에 대입하면 `E0594`입니다. `self`는 `Copy`가 아닌 값은 이동시키고 `Copy` 값은 복사본을 받으므로, 어느 쪽이든 원래 필드를 고치지 못합니다.
 
 ??? question "Q3. `Rectangle`이 `Copy`가 아니고 `r`이 값을 직접 담은 변수일 때 `let p = r.into_pair();`(`into_pair(self)`) 뒤에 `r.area()`를 부르면?"
     A) 컴파일된다  B) `E0382`  C) `E0594`  D) 실행 중 패닉
@@ -140,7 +140,7 @@ rustc --edition 2024 --out-dir target examples/rust/structs-and-methods/demo.rs
 
 ??? question "Q5. `Debug`를 구현하지 않은 구조체(`derive`도 없음)를 `{:?}`로 출력하면 나오는 오류 코드는?"
     ??? success "정답과 해설"
-        `E0277`입니다. `Debug`가 구현되어 있지 않다는 뜻이고, 필드 타입이 모두 `Debug`이면 `#[derive(Debug)]`로 구현할 수 있습니다.
+        `E0277`입니다. `Debug`가 구현되어 있지 않다는 뜻이고, `Rectangle`처럼 제네릭 매개변수가 없는 구조체는 필드 타입이 모두 `Debug`이면 `#[derive(Debug)]`로 구현할 수 있습니다.
 
 ## 한 장 요약
 
@@ -149,7 +149,7 @@ rustc --edition 2024 --out-dir target examples/rust/structs-and-methods/demo.rs
     2. 값을 직접 담은 변수의 필드를 고치려면 그 변수가 `let mut`이어야 한다.
     3. `impl` 안의 함수는 연관 함수이고, 첫 매개변수가 `self` 계열이면 메서드다.
     4. 이 강의의 메서드는 `&self`(읽기), `&mut self`(필드 수정), `self`(소비)이고, 소비한 값은 `Copy`가 아니면 이후 쓸 수 없다.
-    5. `{:?}`는 `Debug`를 구현한 타입에만 쓸 수 있고, 필드 타입이 모두 `Debug`인 구조체는 `#[derive(Debug)]`로 구현한다.
+    5. `{:?}`는 `Debug`를 구현한 타입에만 쓸 수 있고, 제네릭 매개변수가 없는 구조체는 필드 타입이 모두 `Debug`일 때 `#[derive(Debug)]`로 구현한다.
 
 !!! failure "가장 흔한 실수 3가지"
     - `&self` 메서드 안에서 필드에 대입한다(`E0594`).
