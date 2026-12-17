@@ -79,7 +79,7 @@ assert round(float(1 - (1 - size100) ** 20), 4) == 0.5116 and 1 - (1 - size100) 
 v = [1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
 ps = [sum(abs(sum(g) - (sum(v) - sum(g))) >= abs(sum(a) - (sum(v) - sum(a))) for g in combinations(v, 3)) / 20 for a in combinations(v, 3)]
 assert min(ps) == 0.1
-# 무작위로 섞은 p-값은 (count + 1)/(B + 1): 독립 같은 분포(교환 가능)이면 P(p <= α)는 α 이하이고 여기서는 정확히 α
+# 무작위로 섞은 p-값은 (count + 1)/(B + 1): 독립 같은 분포(교환 가능)이면 P(p <= α)는 α 이하이고, 이 예(8 대 8 양측, B=199)는 맞바꾼 배정끼리 동점이라 기각률이 약 0.0499로 α보다 조금 작다
 rej = np.mean([perm_p(rng.normal(0, 1, 8), rng.normal(0, 1, 8), 199) <= 0.05 for _ in range(3_000)])
 assert abs(rej - 0.05) < 0.02
 # 귀무가설은 "평균이 같다"가 아니라 "교환 가능"이다: 평균은 같아도(0) 이 예(n=10·σ=5 대 n=40·σ=1)에서는 기각률이 α에서 크게 벗어난다
