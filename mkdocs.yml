@@ -72,6 +72,8 @@ nav:
           - '05. 구조체와 메서드': programming/rust/structs-and-methods.md
           - '06. 열거형과 match': programming/rust/enums-and-match.md
           - '07. 컬렉션과 문자열': programming/rust/collections-and-strings.md
+          - '08. 오류 처리와 Result': programming/rust/error-handling-with-result.md
+          - '09. 모듈, 패키지, cargo test': programming/rust/modules-packages-and-tests.md
       - C:
           - Overview: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
