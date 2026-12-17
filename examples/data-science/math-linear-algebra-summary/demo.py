@@ -10,7 +10,7 @@ inv = np.array([[A[1, 1], -A[0, 1]], [-A[1, 0], A[0, 0]]]) / d  # d != 0일 때�
 b = np.array([3.0, 5.0])
 x = np.linalg.solve(A, b)  # 해만 필요하면 inv(A) @ b 대신 solve (5강)
 print(d, np.allclose(A @ inv, np.eye(2)), [round(float(c), 3) for c in x], np.allclose(A @ x, b))
-F = np.array([[0.1, 0.3], [0.7, 2.1]])  # 열이 비례해 수학적으로 det = 0
+F = np.array([[0.1, 0.3], [0.7, 2.1]])  # 십진수로 읽으면 열이 비례해 det = 0이지만 저장된 근사값의 det는 0이 아니다
 print(det2(F) == 0, abs(det2(F)) < 1e-12, np.linalg.matrix_rank(F))  # 이 행렬은 실수 det가 0이 아니어도 랭크가 1이다
 
 M = np.array([[4, 1], [2, 3]])

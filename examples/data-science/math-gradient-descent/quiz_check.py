@@ -54,15 +54,28 @@ assert all(abs(a - b) < 1e-9 for a, b in zip([f(x) for x in path(0.1, 10)], [f(x
 assert abs(f(path(0.9, 1)[1]) / f(0.0) - 0.64) < 1e-12  # Q3: 손실이 0.64배
 xs9 = path(0.9)
 assert all((a - 3) * (b - 3) < 0 for a, b in zip(xs9, xs9[1:]))  # Q3: lr = 0.9는 3의 양쪽을 오가지만 손실은 줄었다(위 assert)
-for x in (-5.0, 0.0, 2.9, 3.0, 10.0):  # 기울기 크기와 거리: 이 f에서만 |x - 3| = |f'(x)| / 2
+for x in (-5.0, 0.0, 2.9, 3.0, 10.0):  # 기울기 크기와 거리: 이 f에서 |x - 3| = |f'(x)| / 2
     assert abs(abs(x - 3) - abs(df(x)) / 2) < 1e-12
 # 수렴 판정: tol과 max_iter
 g1 = lambda p: 2 * (p - 3)
 x, k, ok, n = descend(g1, np.array([0.0]), 0.1, 1000, 1e-6)
-assert ok and k == 70 and n < 1e-6 and abs(x[0] - 3) < 0.5e-6  # 멈춘 점의 거리는 tol / 2 미만(이 f에서만)
+assert ok and k == 70 and n < 1e-6 and abs(x[0] - 3) < 0.5e-6  # 기울기 기준으로 멈춘 점의 거리는 tol / 2 미만(이 f에서)
 for lr, steps in ((1.0, 1000), (1.1, 50)):  # 진동·발산에서는 기울기가 줄지 않아 max_iter까지 간다(발산 쪽은 기울기가 1e6을 넘기 전의 50번)
     x, k, ok, n = descend(g1, np.array([0.0]), lr, steps, 1e-6)
     assert (not ok) and k == steps and n >= 6.0 - 1e-12, lr
+# 시작점·종료 조건: x = 3에서는 모든 lr에서 3에 머문다, 3 + 1e-8은 초기 노름 2e-8 < tol이라 갱신 0번에 끝난다(그래서 η ≥ 1 서술에는 두 조건이 필요하다)
+for lr in (0.5, 1.0, 1.5, 3.0):
+    assert all(x == 3.0 for x in path(lr, 10, 3.0))
+x, k, ok, n = descend(g1, np.array([3 + 1e-8]), 1.0, 1000, 1e-6)
+assert ok and k == 0 and n < 1e-6
+x, k, ok, n = descend(g1, np.array([0.0]), 1.0, 20, 1e-6)  # 정지점이 아니고 초기 노름 6 >= tol이면 η = 1은 끝까지 간다
+assert (not ok) and k == 20 and n == 6.0
+# 작은 기울기는 최솟값에 가깝다는 보장이 아니다: 1e-12·x²는 x = 1000에서 노름 2e-9 < tol인데 최솟값 0까지 거리는 1000
+x, k, ok, n = descend(lambda p: 2e-12 * p, np.array([1000.0]), 0.1, 10, 1e-6)
+assert ok and k == 0 and abs(n - 2e-9) < 1e-15 and x[0] == 1000.0
+# 종료 사유가 max_iter이면 거리를 알 수 없다: x0 = 0, lr = 0.1, max_iter = 1이면 0.6에서 멈춰 거리 2.4
+x, k, ok, n = descend(g1, np.array([0.0]), 0.1, 1, 1e-6)
+assert (not ok) and k == 1 and abs(x[0] - 0.6) < 1e-12 and abs(abs(x[0] - 3) - 2.4) < 1e-12
 # 정지 판정에 쓰이는 노름이 tol에서 충분히 떨어져 있어 반복 횟수가 반올림에 흔들리지 않는다
 def margin(grad, p, lr, k):  # k번째와 k - 1번째 노름
     x = p
@@ -93,7 +106,12 @@ for i in range(1, 41):  # lr = 0.01 ... 0.40
     if ok:
         assert np.allclose(p, [1, -2], atol=1e-5)
 assert all(conv[lr][0] == (lr < 0.2) for lr in conv)  # 이 예에서는 0 < lr < 0.2일 때만 수렴(격자 0.01 간격에서 확인)
+starts = [np.array(v) for v in ([4.0, 1.0], [-3.0, 5.0], [0.0, -2.5], [1.0, -2.0], [4.0, -2.0])]
+for lr in conv:  # 시작점 5개(y = -2인 둘 포함) 모두에서 수렴하는 것은 lr < 0.2뿐: lr >= 0.2는 y != -2인 시작점이 실패한다
+    assert all(descend(grad2, st, lr, 3000, 1e-6)[2] for st in starts) == (lr < 0.2), lr
 assert conv[0.15][1] == 44 and conv[0.19][1] == 164 and conv[0.1][1] == 70 and conv[0.19][1] > conv[0.15][1]  # 큰 lr이 항상 빠르지는 않다
+p, k, ok, n = descend(grad2, np.array([4.0, -2.0]), 0.3, 500, 1e-6)  # y = -2에서 시작하면 y의 기울기가 0이라 lr = 0.3도 x만 수렴하고 끝난다(0 < lr < 0.2는 모든 시작점에서 수렴하기 위한 조건)
+assert ok and k == 18 and p[1] == -2.0 and abs(p[0] - 1) < 1e-5
 p, k, ok, n = descend(grad2, p0, 0.2, 500, 1e-6)
 assert not ok and k == 500 and abs(p[0] - 1) < 1e-6 and abs(abs(p[1] + 2) - 3) < 1e-9  # lr = 0.2: x는 수렴하고 y만 -2 ± 3을 오간다
 assert abs(abs(1 - 10 * 0.19) - 0.9) < 1e-12 and abs(abs(1 - 10 * 0.15) - 0.5) < 1e-12 and abs(1 - 10 * 0.2) == 1.0  # y 좌표의 배율 1 - 10·lr
