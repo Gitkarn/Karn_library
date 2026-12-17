@@ -27,6 +27,12 @@ assert pd.DataFrame({"a": ["x", 1]})["a"].dtype == object  # 문자열과 숫자
 uniq = pd.DataFrame({"a": [1, 2], "b": [3, 4]}, index=["a", "x"])
 assert isinstance(uniq["a"], pd.Series) and isinstance(uniq.loc["a"], pd.Series)  # 이름과 레이블이 겹쳐도 각각 Series
 assert isinstance(pd.DataFrame([[1, 2], [3, 4]], columns=["a", "a"])["a"], pd.DataFrame)  # 열 이름이 겹치면 DataFrame
+assert isinstance(pd.DataFrame({"qty": [1, 2]}, index=[1, 1]).loc[1], pd.DataFrame)  # 행 레이블이 겹쳐도 DataFrame
+wide = pd.DataFrame([[0] * 101], columns=[f"c{i}" for i in range(101)])
+wbuf, nbuf = io.StringIO(), io.StringIO()
+assert wide.info(buf=wbuf) is None and "non-null" not in wbuf.getvalue()  # 열이 101개면 열별 출력을 생략한다
+wide.iloc[:, :100].info(buf=nbuf)
+assert "non-null" in nbuf.getvalue()  # 100열까지는 열별로 찍는다
 assert isinstance(df["qty"].to_numpy(), np.ndarray) and df["qty"].to_numpy().tolist() == [12, 7, 20, 9, 15]
 assert df.head().shape == df.head(10).shape == (5, 4) and df.head(3).shape == (3, 4)  # 기본 5행, 모자라면 있는 만큼
 assert pd.Series([5, 6, 7], index=["a", "b", "c"]).loc["b"] == 6
@@ -42,6 +48,7 @@ s1 = pd.Series([1, 2, 3], index=["x", "y", "z"])
 s2 = pd.Series([10, 20, 30], index=["z", "y", "w"])
 tot = s1 + s2
 assert tot["y"] == 22 and tot["z"] == 13 and tot.isna().sum() == 2 and set(tot.index) == {"x", "y", "z", "w"}  # 레이블로 짝짓기
+assert [float(tot["y"]), float(tot["z"])] == [22.0, 13.0] and tot[["x", "w"]].isna().all()  # 양쪽에 있는 y·z만 계산
 assert (s1 + pd.Series([10, 20, 30], index=["x", "y", "z"])).tolist() == [11, 22, 33]  # 인덱스가 같으면 순서대로
 assert (s1 + pd.Series([30, 20, 10], index=["z", "y", "x"])).to_dict() == {"x": 11, "y": 22, "z": 33}  # 순서가 달라도 레이블로 짝
 
@@ -71,6 +78,12 @@ assert numbered[0:2].index.tolist() == [2, 1] == numbered.iloc[0:2].index.tolist
 assert numbered["v"][0:2].tolist() == [10, 20] == numbered["v"].iloc[0:2].tolist() and numbered["v"].loc[0:2].tolist() == []  # Series도 같다
 assert numbered.loc[1:4].index.tolist() == [1, 0, 4]  # loc은 레이블 1의 위치부터 4의 위치까지 끝 포함
 assert numbered.loc[0:2].shape == (0, 1)  # 끝 레이블이 시작보다 앞에 있으면 빈 결과
+try:
+    numbered.loc[1:9]
+    raise SystemExit("순서가 섞인 인덱스에서 없는 끝 레이블은 KeyError여야 한다")
+except KeyError:
+    pass
+assert pd.DataFrame({"v": [1, 2, 3, 4]}, index=[1, 2, 4, 5]).loc[2:3].index.tolist() == [2]  # 정렬된 인덱스는 없는 끝 레이블도 허용(끝 행은 없어서 빠짐)
 assert numbered["v"].loc[0] == 30 and numbered["v"].iloc[0] == 10 and numbered["v"][0] == 30  # 정수 레이블이면 []도 레이블
 try:
     pd.Series([1, 2], index=["a", "b"])[0]
