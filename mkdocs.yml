@@ -60,6 +60,8 @@ nav:
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md
           - '02. 인덱싱, 슬라이싱, 불리언 마스크': programming/data-science/numpy-indexing-and-masks.md
           - '03. 벡터 연산과 브로드캐스팅': programming/data-science/numpy-vectorization-and-broadcasting.md
+          - '04. 정렬·집합·누적과 축 연산': programming/data-science/numpy-sorting-and-cumulative.md
+          - '05. 난수와 선형대수 입문': programming/data-science/numpy-random-and-linear-algebra.md
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md
