@@ -137,7 +137,7 @@ python3 examples/data-science/pandas-missing-and-groupby/demo.py
     - `df.fillna(0)`의 결과를 받지 않고 `df`가 바뀌었다고 믿는다.
     - `groupby` 결과의 키를 `result["shop"]`으로 꺼낸다.
 
-다음 강의: **08. 표 합치기와 피벗** (예정)
+다음 강의: **08. 기술통계: 중심과 퍼짐**
 
 ## 더 읽기
 
