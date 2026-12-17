@@ -36,7 +36,7 @@ for n in (1, 10, 30, 200):  # 모집단: 평균 1, 표준편차 1인 지수분�
     gaps.append(hi - lo)
     if n == 30:
         tails30 = (lo, hi)
-print(all(a > b for a, b in zip(gaps, gaps[1:])), tails30[0] < 0.0228 < tails30[1])  # 치우침은 n과 함께 줄지만 n=30에서도 남는다
+print(all(a > b for a, b in zip(gaps, gaps[1:])), tails30[0] < 0.0228 < tails30[1])  # 이 모집단에서는 꼬리 비대칭이 n과 함께 줄지만 n=30에서도 남는다
 
 x = rng.exponential(1.0, size=100_000)
 print(abs(np.cumsum(x)[-1] / x.size - 1) < 0.05, x.max() > 6)  # 큰 수의 법칙: 평균이 μ 근처. 표본 자체는 여전히 길게 치우침

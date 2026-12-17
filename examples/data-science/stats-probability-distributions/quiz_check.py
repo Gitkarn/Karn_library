@@ -63,6 +63,16 @@ q = F(3, 10)
 twice = [(1 - q), F(0), q]  # X = 0 또는 2
 assert moments(twice) == (2 * q, 4 * q * (1 - q)) and 4 * q * (1 - q) != 2 * q * (1 - q)
 
+# 독립이 아니면 시행마다 공정해도 이항이 아니다: 공정한 비트 하나를 세 번 복제하면 앞면이 정확히 두 번일 확률은 0(독립이면 3/8)
+copies = {0: F(1, 2), 3: F(1, 2)}  # 성공 횟수는 0 아니면 3
+assert copies.get(2, 0) == 0 != comb(3, 2) * F(1, 2) ** 3 == F(3, 8)
+# 평균·표준편차만으로는 확률이 정해지지 않는다: 60·80이 각각 반인 분포도 평균 70, 표준편차 10이지만 P(60 ≤ X ≤ 80) = 1(정규는 0.6827)
+two_point = {60: F(1, 2), 80: F(1, 2)}
+assert sum(v * q for v, q in two_point.items()) == 70 and sum(q * (v - 70) ** 2 for v, q in two_point.items()) == 100
+assert sum(q for v, q in two_point.items() if 60 <= v <= 80) == 1 != round(0.6827, 4)
+# 구간과 연속성만으로는 밀도가 정해지지 않는다: [0, 0.5]의 대칭 삼각분포는 f(0.25) = 4이고 점확률은 여전히 0
+assert simpson(lambda t: 16 * t if t <= 0.25 else 16 * (0.5 - t), 0, 0.5) > 0.999999 and 16 * 0.25 == 4
+
 # NumPy 인자 순서: (n, p). 바꾸면 p=10이 되어 ValueError(Q4의 20, 0.25도 같은 순서)
 rng = np.random.default_rng(11)
 assert rng.binomial(10, 0.5, size=3).shape == (3,)
