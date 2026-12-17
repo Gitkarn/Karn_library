@@ -1,5 +1,5 @@
 # 확인 퀴즈와 본문 문장을 실행으로 검증한다. 여기에 적은 assert만 검증되며, 본문 정답과의 일치는 작성자가 맞춘다.
-# 수치 미분 대상은 사칙연산(과 abs, 자연수 거듭제곱)만 쓰는 함수로 두어 float64 결과가 정해지게 하고, 부동소수 값은 허용 오차로만 비교한다.
+# 수치 미분 대상은 사칙연산(과 abs, 자연수 거듭제곱)만 쓰는 함수로 두어 float64 결과가 정해지게 한다. 부동소수 값은 대개 허용 오차로 비교하고, 결과가 결정적으로 정해진 경우(0.0, 반올림한 값, 대칭이라 정확히 0인 차분)만 ==로 비교한다.
 import numpy as np
 
 def fwd(f, x, h):
@@ -43,9 +43,10 @@ def dp(x):
 for x in (-2.0, 0.0, 1.0, 2.5):
     assert abs(cen(p, x, 1e-5) - dp(x)) < 1e-6
     assert abs(cen(lambda t: 4 * sq(t), x, 1e-5) - 4 * 2 * x) < 1e-6 and abs(cen(lambda t: sq(t) + cube(t), x, 1e-5) - (2 * x + 3 * x * x)) < 1e-6
-    assert abs(cen(p, x, 1e-5) - (dp(x) + 1)) > 0.5  # 틀린 도함수는 검사가 잡는다
+    assert abs(cen(p, x, 1e-5) - (dp(x) + 1)) > 0.5  # dp(x)+1을 넣은 이 검사는 틀린 도함수를 잡는다(허용 오차 1e-6 안의 차이는 못 잡는다)
     inner = lambda t: sq(t) + 1
     assert abs(cen(lambda t: cube(inner(t)), x, 1e-5) - 3 * sq(inner(x)) * 2 * x) < 1e-5 * (1 + abs(3 * sq(inner(x)) * 2 * x))  # 연쇄 법칙(이름만 다룬다)
+assert abs(cen(p, 2.5, 1e-5) - (dp(2.5) + 1e-8)) < 1e-6  # 허용 오차보다 작은 오류는 검사를 통과한다
 
 # 도함수가 0이어도 극값이 아닐 수 있고, 극값인데 미분 불가능한 점도 있다
 assert abs(cen(cube, 0.0, 1e-5)) < 1e-9 and all(cube(-t) < cube(0.0) < cube(t) for t in (1e-3, 0.1, 1.0))  # Q2
@@ -88,6 +89,7 @@ assert abs(cen(lambda t: q3(t, 2.0), 1.0, 1e-5) - 4) < 1e-6 and abs(cen(lambda t
 # 이론 3: 전방·중심차분의 오차와 너무 작은 h
 for h in (0.1, 0.01, 0.001):
     assert abs((fwd(cube, 1.0, h) - 3) - (3 * h + h * h)) < 1e-9 and abs((cen(cube, 1.0, h) - 3) - h * h) < 1e-9  # 오차 항등식
+assert abs((fwd(cube, 1.0, -0.1) - 3) - (3 * -0.1 + 0.01)) < 1e-9 and round(abs(fwd(cube, 1.0, -0.1) - 3), 2) == 0.29  # h < 0이면 부호 있는 차이는 -0.29, 절댓값은 0.29
 assert round(abs(fwd(cube, 1.0, 0.1) - 3), 4) == 0.31 and round(abs(cen(cube, 1.0, 0.1) - 3), 4) == 0.01
 e = lambda f, h: abs(f(cube, 1.0, h) - 3)
 assert abs(e(fwd, 0.1) / e(fwd, 0.05) - 2) < 0.1 and abs(e(cen, 0.1) / e(cen, 0.05) - 4) < 0.1  # h를 절반으로: 전방 약 2배, 중심 약 4배 감소
@@ -97,7 +99,8 @@ errs = [e(cen, h) for h in hs]
 best_h = hs[int(np.argmin(errs))]
 assert 1e-7 <= best_h <= 1e-4  # 이 예에서 확인한 10의 거듭제곱 h 중 가장 정확한 것은 중간 어딘가
 assert e(cen, 1e-12) > 1000 * e(cen, 1e-4) and e(cen, 1e-12) > e(cen, 1e-5)  # Q5: 너무 작으면 오히려 커진다
-assert e(cen, 2.0 ** -40) == 0.0 and e(cen, 2.0 ** -20) == 0.0  # 1 ± h가 정확히 표현되는 h에서는 이 예의 오차가 0이다(작을수록 나빠진다고 보장할 수 없다)
+assert e(cen, 2.0 ** -40) == 0.0 and e(cen, 2.0 ** -20) == 0.0  # 이 예의 float64 계산에서 h=2**-20, 2**-40의 오차는 0.0이다(작을수록 나빠진다는 보장은 없다)
+assert e(cen, 2.0 ** -3) == 2.0 ** -6  # 1 ± h가 정확해도 h=2**-3은 오차 h**2: 정확한 표현은 오차 0의 충분조건이 아니다
 assert 1e-5 < e(cen, 1e-12) < 1e-3 and 1e-9 < e(cen, 1e-4) < 1e-7  # 본문의 약 1e-4, 약 1e-8
 assert 0.01 < e(cen, 1e-12) / (np.finfo(float).eps * 1.0 / 1e-12) < 10  # 대략 eps × |f| / h 크기
 print("quiz ok")

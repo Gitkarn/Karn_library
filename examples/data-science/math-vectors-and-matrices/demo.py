@@ -24,7 +24,7 @@ def matmul_hand(P, Q):  # (i, j) 원소 = P의 i행과 Q의 j열의 곱의 합
 
 B = np.array([[0, 1], [1, 0]])  # 오른쪽에 곱하면 두 열을 맞바꾼다
 print(A @ B, B @ A)  # 같은 모양의 정방행렬인 이 예에서는 AB와 BA가 다르다
-print(matmul_hand(A.tolist(), B.tolist()) == (A @ B).tolist())  # 손계산과 NumPy가 같다(정수라 정확)
+print(matmul_hand(A.tolist(), B.tolist()) == (A @ B).tolist())  # 이 예의 작은 정수에서는 손계산과 NumPy가 정확히 같다
 print(A * B)  # *는 행렬 곱이 아니라 요소별 곱
 print(np.array([[0, -1], [1, 0]]) @ np.array([1, 0]))  # 이 행렬은 (1, 0)을 (0, 1)로 보낸다: 반시계 90도 회전
 try:
