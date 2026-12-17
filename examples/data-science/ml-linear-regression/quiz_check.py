@@ -106,7 +106,7 @@ for lr, ok in ((0.1, True), (0.5, True), (0.9, True), (1.1, False), (1.5, False)
 assert np.allclose(np.linalg.eigvalsh(2 * Az.T @ Az / len(y)), [2.0, 2.0], rtol=0, atol=1e-9)  # 표준화한 열의 헤세 행렬 고윳값이 2라서 수렴 조건이 0 < lr < 1
 assert np.linalg.eigvalsh(2 * A.T @ A / len(y)).max() > 1e3  # 표준화 전은 큰 고윳값 때문에 lr 0.1이 훨씬 너무 크다
 
-# 표준화(절편 포함, 열 독립)는 최소제곱 해의 예측을 절대 차이 1e-9 안에서 바꾸지 않는다: 훈련 평균·표준편차로 훈련·테스트를 모두 변환
+# 표준화(절편 포함, 열 독립)가 예측을 바꾸지 않는 것은 정확한 최소제곱의 성질이다. 조건이 양호한 이 면적 예에서는 절대 차이 1e-9 안에서 같았다(아래 1e17 열은 반례): 훈련 평균·표준편차로 훈련·테스트를 모두 변환
 mz = LinearRegression().fit(((area[train] - m_) / s_)[:, None], y)
 assert np.allclose(mz.predict(((area[test] - m_) / s_)[:, None]), model.predict(area[test, None]), rtol=0, atol=1e-9)
 
@@ -148,6 +148,20 @@ big = np.column_stack([tk, 1e17 * np.array([-1.0, 1.0, -1.0, 1.0])])
 unit = np.column_stack([tk, np.array([-1.0, 1.0, -1.0, 1.0])])
 assert abs(LinearRegression().fit(tk[:, None], tk).score(tk[:, None], tk) - 1.0) < 1e-12
 assert abs(LinearRegression().fit(big, tk).score(big, tk)) < 1e-6 and abs(LinearRegression().fit(unit, tk).score(unit, tk) - 1.0) < 1e-12
+# 표준화가 예측을 바꾼 예: [tk, 1e17·z]를 훈련 평균·표준편차로 표준화하면 sklearn의 수치 랭크 1 → 2, 훈련 점수 0 → 1, 예측 최대 차이 1
+from sklearn.preprocessing import StandardScaler
+before = LinearRegression().fit(big, tk)
+Zs = StandardScaler().fit_transform(big)
+after = LinearRegression().fit(Zs, tk)
+assert before.rank_ == 1 and after.rank_ == 2
+assert abs(before.score(big, tk)) < 1e-6 and abs(after.score(Zs, tk) - 1.0) < 1e-12
+assert abs(np.abs(before.predict(big) - after.predict(Zs)).max() - 1.0) < 1e-6
+# 훈련 R²의 0~1 범위·단조성은 R²가 정의되는 비상수 훈련 레이블에서의 명제다: 표본 1개의 상수 레이블은 절편 있는 정확한 최소제곱으로 완전 예측, 잔차 합 0이지만 score는 경고와 NaN
+one = LinearRegression().fit([[0.0]], [5.0])
+assert abs(one.predict([[0.0]])[0] - 5.0) < 1e-9
+with warnings.catch_warnings(record=True) as caught1:
+    warnings.simplefilter("always")
+    assert np.isnan(one.score([[0.0]], [5.0])) and len(caught1) == 1
 # Q3: 열 [x, 2x, 1]의 랭크는 x가 비상수이면 2, 상수이면 1이다(위 dup는 비상수)
 assert np.linalg.matrix_rank(np.column_stack([np.ones(4), 2 * np.ones(4), np.ones(4)])) == 1
 
