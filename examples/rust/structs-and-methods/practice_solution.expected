@@ -1,0 +1,4 @@
+Ann: 0
+Ann: 12
+Scoreboard { name: "Ann", points: 12 }
+Ann
