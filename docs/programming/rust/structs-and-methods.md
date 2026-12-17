@@ -157,7 +157,7 @@ rustc --edition 2024 --out-dir target examples/rust/structs-and-methods/demo.rs
 ## 한 장 요약
 
 !!! success "기억할 것 5가지"
-    1. `struct`는 이름 붙은 필드를 묶고 인스턴스는 모든 필드의 값을 적어 만든다.
+    1. `struct`는 이름 붙은 필드를 묶고 인스턴스는 필드의 값을 모두 적어 만든다.
     2. 필드를 고치려면 인스턴스를 담은 변수가 `let mut`이어야 한다.
     3. `impl` 안의 함수는 연관 함수이고, 첫 매개변수가 `self` 계열이면 메서드다.
     4. `&self`는 읽기, `&mut self`는 필드 수정, `self`는 소비다(`Copy`가 아니면 이후 사용 불가).
