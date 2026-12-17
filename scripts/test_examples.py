@@ -10,6 +10,8 @@ stdout with the sibling <name>.expected. stderr must be empty and the exit
 status 0. A *_starter.py (lesson skeleton) is only run, it has no .expected.
 stdin is the sibling <name>.stdin (UTF-8) if it exists, otherwise empty, so
 input() never waits for a terminal.
+data-science is run like python (examples/data-science/<lesson>/*.py) but needs the numpy version pinned in
+requirements-data.txt; a missing or different numpy is a FAILURE, not a skip (other tracks never import numpy).
 rust runs every examples/rust/<lesson>/*.rs: rustc --edition 2024 -D warnings, then the same checks as python
 (exit 0, empty stderr, stdout == <name>.expected, stdin from <name>.stdin, 10 second limit, 60 second build limit).
 Two more kinds of file replace <name>.expected: <name>.compile_fail lists, one per line, substrings that rustc's
@@ -88,7 +90,7 @@ def check_output(lang, source, stdout):
 
 
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
-MARKERS = {"python": (".expected",), "rust": (".expected", ".compile_fail", ".panic")}
+MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic")}
 ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".stdin")
 
 
@@ -127,6 +129,16 @@ def collect_rust():
     if not m or (int(m.group(1)), int(m.group(2))) < (1, 85):
         raise RuntimeError(f"edition 2024 needs rustc >= 1.85, found {out.strip()!r}")
     return collect_lessons("rust", "rs")
+
+
+def collect_data_science():
+    # numpy 예제는 requirements-data.txt의 고정 버전에서만 출력이 보장된다. 없거나 다르면 조용히 넘어가지 않고 실패한다.
+    want = re.search(r"^numpy==(\S+)", (ROOT / "requirements-data.txt").read_text(encoding="utf-8"), re.M).group(1)
+    probe = subprocess.run([sys.executable, "-I", "-c", "import numpy; print(numpy.__version__)"], capture_output=True, text=True, timeout=60)
+    got = probe.stdout.strip() if probe.returncode == 0 else None
+    if got != want:
+        raise RuntimeError(f"data-science examples need numpy=={want}, found {got or 'none'}; run pip install -r requirements-data.txt, or use --track python")
+    return collect_lessons("data-science", "py")
 
 
 def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
@@ -221,6 +233,7 @@ TRACKS = {
     for lang, ext, compiler, standard in LANGS
 }
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
+TRACKS["data-science"] = (collect_data_science, run_python)
 TRACKS["rust"] = (collect_rust, run_rust)
 
 

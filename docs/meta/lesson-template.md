@@ -86,6 +86,15 @@ Rust 입문은 다른 언어를 알고 있다고 가정하지 않는 **독립 �
 - Rust가 없을 때: `rustc`가 없거나 1.85 미만(에디션 2024의 최소 버전)이면 러너는 **실패**하고 이유를 출력합니다. 조용히 건너뛰면 CI가 예제를 한 번도 실행하지 않고 통과할 수 있어서입니다. 로컬에서 Rust 없이 나머지만 확인할 때는 `--track python`처럼 트랙을 지정합니다. CI는 고정한 버전을 설치합니다. `--sanitize`는 Rust 예제에 적용되지 않습니다.
 - 강의 본문의 컴파일·실행 안내는 공통 파일 `snippets/lesson/rust-run-intro.md`를 포함합니다(`--out-dir target`의 `target/`은 `.gitignore` 대상).
 
+### 데이터 트랙 예제 (`examples/data-science/<강의 슬러그>/`)
+
+AI·데이터 사이언스 과정은 파이썬 입문을 마친 독자를 위한 트랙입니다. 강의는 `docs/programming/data-science/`, 예제는 `examples/data-science/<슬러그>/`이고 파일 구성은 python과 같습니다(소스는 `.py`). 같은 트랙에 여러 라이브러리가 들어가므로 슬러그는 `numpy-`처럼 라이브러리 이름으로 시작합니다.
+
+- **의존성**: 외부 라이브러리는 사이트 빌드용 `requirements.txt`가 아니라 `requirements-data.txt`에 정확한 버전(`==`)으로 고정합니다. 해시 고정은 wheel이 플랫폼·버전마다 달라 쓰지 않습니다(사유는 파일 머리말). 러너는 이 트랙을 실행할 때만 numpy를 불러 보며, 설치되지 않았거나 고정 버전과 다르면 건너뛰지 않고 실패하면서 `pip install -r requirements-data.txt`를 안내합니다. numpy 없이 다른 트랙만 확인할 때는 `--track python`처럼 트랙을 지정합니다. CI는 기존 Python 설치 단계에서 두 파일을 함께 설치합니다. 강의 첫머리의 "확인한 버전"에는 라이브러리 버전 숫자를 적지 않고 `requirements-data.txt`를 가리키며, 설치·실행 안내는 `snippets/lesson/numpy-run-intro.md`를 포함합니다.
+- **출력**: 배열은 `np.set_printoptions(precision=3, suppress=True)`로 자릿수를 고정해 찍고 실수는 반올림해 보입니다. 기본 정수 dtype(`int64`/`int32`)은 플랫폼과 버전마다 달라 이름을 찍지 않고(`dtype.kind`를 보거나 `dtype=`을 지정한 뒤 찍습니다), NumPy 스칼라의 `repr`(`np.int64(3)`)은 버전마다 달라 `print`나 `int()`로 문자열·정수로 바꿔 찍습니다. 난수는 `np.random.default_rng(시드)`로 고정하되 같은 시드의 값이 NumPy 버전 사이에서 같다는 보장이 없으므로 값을 찍지 말고 모양·범위·합계 같은 불변식만 `assert`로 확인합니다. 경고(`RuntimeWarning` 등)는 stderr로 나가 러너가 실패시키므로 일으키지 않게 씁니다.
+- **데이터**: 새 데이터 파일을 만들지 않습니다. 값은 코드 안의 리터럴이나 `np.arange`, 시드를 고정한 난수로 만듭니다(`.npy`·`.npz`·`.ipynb`는 훅이 막습니다).
+- **검증**: 규칙·정의 문장은 반례를 직접 실행해 확인하고 `quiz_check.py`의 `assert`로 남깁니다. 출력은 지원하는 파이썬 3.12~3.14에서 고정한 NumPy 버전으로 같은지 확인합니다.
+
 ## 공통 안내와 상용구 복제 금지
 
 - 직접 해 보기·예시·퀴즈는 **그 강의만의 내용**이어야 합니다. 모든 강의에 붙는 문장("~의 규칙과 구현을 구분한다" 등)은 쓰지 않습니다.

@@ -66,7 +66,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt -r requirements-data.txt
       - name: Run pre-commit hooks on all files (pull requests only)
         if: github.event_name == 'pull_request'
         # 로컬 훅은 --no-verify로 우회되므로 CI에서 같은 훅을 반복한다.
