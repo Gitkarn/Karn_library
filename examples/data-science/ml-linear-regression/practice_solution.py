@@ -14,7 +14,7 @@ ls = np.linalg.lstsq(A, score[train], rcond=None)[0]
 print("lstsq", ls.round(2))
 
 model = LinearRegression().fit(hours[train, None], score[train])
-print("같은 직선", np.allclose([*model.coef_, model.intercept_], ls, atol=1e-8))
+print("같은 직선", np.allclose([*model.coef_, model.intercept_], ls, rtol=0, atol=1e-8))
 
 pred = model.predict(hours[test, None])
 print("테스트 MSE", round(float(((score[test] - pred) ** 2).mean()), 3), "R²", round(r2(score[test], pred), 3))

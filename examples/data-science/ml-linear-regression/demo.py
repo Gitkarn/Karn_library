@@ -16,7 +16,7 @@ def design(x):  # 열 하나 + 1로 채운 절편 열
 A, y = design(area[train]), price[train]
 ne = np.linalg.solve(A.T @ A, A.T @ y)  # 정규방정식 AᵀA·θ = Aᵀy (AᵀA가 가역일 때)
 ls = np.linalg.lstsq(A, y, rcond=None)[0]  # 최소제곱 전용 풀이
-print("정규방정식", ne.round(3), "lstsq", ls.round(3), np.allclose(ne, ls, atol=1e-8))
+print("정규방정식", ne.round(3), "lstsq", ls.round(3), np.allclose(ne, ls, rtol=0, atol=1e-8))
 
 def descend(A, y, lr, steps):  # 16강의 경사하강법: MSE의 기울기 2·Aᵀ(Aθ - y)/n
     t = np.zeros(A.shape[1])
@@ -30,10 +30,10 @@ print("표준화 전 lr 0.1:", "발산" if descend(A, y, 0.1, 100) is None else 
 m, s = area[train].mean(), area[train].std()
 t = descend(design((area[train] - m) / s), y, 0.1, 200)  # 훈련 평균·표준편차로 표준화한 면적
 gd = np.array([t[0] / s, t[1] - t[0] * m / s])  # 원래 면적의 w, b로 되돌린다
-print("표준화 뒤 경사하강법", gd.round(3), np.allclose(gd, ls, atol=1e-6))
+print("표준화 뒤 경사하강법", gd.round(3), np.allclose(gd, ls, rtol=0, atol=1e-6))
 
 model = LinearRegression().fit(area[train, None], y)  # X는 (표본 수, 특성 수) 2차원
-print("sklearn", model.coef_.round(3), round(float(model.intercept_), 3), np.allclose([*model.coef_, model.intercept_], ls, atol=1e-8))
+print("sklearn", model.coef_.round(3), round(float(model.intercept_), 3), np.allclose([*model.coef_, model.intercept_], ls, rtol=0, atol=1e-8))
 print("훈련 잔차 합의 절댓값이 1e-9 미만", abs(float((y - model.predict(area[train, None])).sum())) < 1e-9)
 
 def metrics(yt, p):  # 평가하는 세트 자신의 평균을 기준으로 한 R² = 1 - SS_res / SS_tot
