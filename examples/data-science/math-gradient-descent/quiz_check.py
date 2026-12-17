@@ -51,6 +51,7 @@ for lr in (1.01, 1.1, 1.5, 2.0):
     ls = [f(x) for x in path(lr, 10)]
     assert all(a < b for a, b in zip(ls, ls[1:])), lr
 assert all(abs(a - b) < 1e-9 for a, b in zip([f(x) for x in path(0.1, 10)], [f(x) for x in path(0.9, 10)]))  # lr 0.1과 0.9는 |1 - 2·lr|이 같다
+assert abs(f(path(0.9, 1)[1]) / f(0.0) - 0.64) < 1e-12  # Q3: 손실이 0.64배
 xs9 = path(0.9)
 assert all((a - 3) * (b - 3) < 0 for a, b in zip(xs9, xs9[1:]))  # Q3: lr = 0.9는 3의 양쪽을 오가지만 손실은 줄었다(위 assert)
 for x in (-5.0, 0.0, 2.9, 3.0, 10.0):  # 기울기 크기와 거리: 이 f에서만 |x - 3| = |f'(x)| / 2
@@ -127,7 +128,11 @@ x, k, ok, n = descend(gs, np.array([1.0, 0.0]), 0.1, 200, 1e-6)
 assert ok and norm(x) < 1e-5 and saddle(np.array([0.0, 0.1])) < saddle(np.array([0.0, 0.0])) < saddle(np.array([0.1, 0.0]))  # Q5: (0, 0)은 최솟값이 아니다
 x, k, ok, n = descend(gs, np.array([1.0, 1e-6]), 0.1, 200, 1e-6)
 assert (not ok) and abs(x[1]) > 1e3 and saddle(x) < -1e6  # y가 1e-6만 어긋나도 벗어나며 이 함수는 아래로 끝이 없어 최솟값이 없다
-assert saddle(np.array([0.0, 100.0])) == -10000.0
+assert saddle(np.array([0.0, 100.0])) == -10000.0 and round(float(saddle(np.array([0.0, 0.1]))), 2) == -0.01  # Q5의 -0.01
+# 볼록: (x - 3)²는 어느 두 점의 선분도 그래프 위(또는 위에 닿음)에 있고(격자 확인), w는 두 극솟값 근처의 두 점과 중점이 이 조건을 어긴다
+grid = np.linspace(-5.0, 8.0, 27)
+assert all(f((a + b) / 2) <= (f(a) + f(b)) / 2 + 1e-12 for a in grid for b in grid)
+assert w(0.0) > (w(-1.301) + w(1.131)) / 2
 
 # 작은 직선 맞추기(평균제곱오차)
 xd = np.array([0.0, 1.0, 2.0, 3.0, 4.0])

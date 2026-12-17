@@ -12,7 +12,7 @@ rng = np.random.default_rng(0)  # 난수 값은 찍지 않고 성질만 확인�
 for a, b, c, d in itertools.product(range(-3, 4), repeat=4):  # 성분이 -3..3인 정수 2×2 행렬 2401개 전수
     m = np.array([[a, b], [c, d]], dtype=float)
     assert abs(det2(m) - np.linalg.det(m)) < 1e-9  # 손 공식과 라이브러리 값(허용 오차)
-    assert (det2(m) != 0) == (np.linalg.matrix_rank(m) == 2)  # 정수 성분에서는 det가 0이 아닌 것과 랭크 2가 같다
+    assert (det2(m) != 0) == (np.linalg.matrix_rank(m) == 2)  # 성분이 -3..3인 이 행렬들에서는 det가 0이 아닌 것과 랭크 2가 같다
     if det2(m) != 0:
         assert np.allclose(m @ (np.array([[d, -b], [-c, a]]) / det2(m)), np.eye(2))  # 2×2 역행렬 공식
 A = np.array([[2, 1], [1, 3]])
@@ -25,7 +25,7 @@ try:
 except np.linalg.LinAlgError:
     pass
 F = np.array([[0.1, 0.3], [0.7, 2.1]])  # 둘째 열이 첫째 열의 3배: 수학적으로 det = 0, 랭크 1
-assert det2(F) != 0 and abs(det2(F)) < 1e-12 and np.linalg.matrix_rank(F) == 1  # float det가 0이 아니어도 특이하다
+assert det2(F) != 0 and 1e-17 < abs(det2(F)) < 1e-16 and np.linalg.matrix_rank(F) == 1  # 이 F는 float det가 0이 아니어도 특이하다(랭크 1)
 small = 1e-10 * np.eye(2)  # det = 1e-20이지만 역행렬이 있다: det의 크기만으로 특이 여부를 판정할 수 없다
 assert abs(det2(small) - 1e-20) < 1e-30 and np.allclose(np.linalg.inv(small) @ small, np.eye(2)) and np.linalg.matrix_rank(small) == 2
 for _ in range(50):  # solve와 inv(A) @ b는 같은 해를 준다(허용 오차 안에서). 어느 쪽 오차가 작은지는 경향일 뿐 단정하지 않는다
@@ -43,6 +43,7 @@ z = np.zeros(2)
 assert np.array_equal(M @ z, 7 * z) and np.array_equal(M @ z, -3 * z)  # 영벡터는 어떤 λ에서도 성립해 고유벡터로 치지 않는다
 vals, vecs = np.linalg.eig(M)
 assert np.abs(vals.imag).max() < 1e-12 and np.allclose(np.sort(vals.real), [2, 5])
+assert vals.dtype.kind == "c" and vecs.dtype.kind == "c"  # 이 고정 버전에서는 실수 행렬의 결과도 복소수 dtype이라 .real을 쓴다(다른 버전에서도 .real은 동작)
 for i in range(2):
     v, lam = vecs[:, i].real, vals[i].real
     assert np.allclose(M @ v, lam * v) and abs(np.linalg.norm(v) - 1) < 1e-12  # 열은 길이 1, 정의를 만족
