@@ -11,7 +11,7 @@ b = np.array([3.0, 5.0])
 x = np.linalg.solve(A, b)  # 해만 필요하면 inv(A) @ b 대신 solve (5강)
 print(d, np.allclose(A @ inv, np.eye(2)), [round(float(c), 3) for c in x], np.allclose(A @ x, b))
 F = np.array([[0.1, 0.3], [0.7, 2.1]])  # 십진수로 읽으면 열이 비례해 det = 0이지만 저장된 근사값의 det는 0이 아니다
-print(det2(F) == 0, abs(det2(F)) < 1e-12, np.linalg.matrix_rank(F))  # 이 행렬은 실수 det가 0이 아니어도 랭크가 1이다
+print(det2(F) == 0, abs(det2(F)) < 1e-12, np.linalg.matrix_rank(F))  # 저장된 값의 정확한 det는 0이 아니라 정확한 랭크는 2이고 1은 기본 허용 오차의 수치 랭크다
 
 M = np.array([[4, 1], [2, 3]])
 tr, dt = M[0, 0] + M[1, 1], det2(M)  # λ² - tr·λ + det = 0 의 해가 고유값

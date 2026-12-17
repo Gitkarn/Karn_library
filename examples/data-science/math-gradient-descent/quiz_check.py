@@ -70,9 +70,11 @@ x, k, ok, n = descend(g1, np.array([3 + 1e-8]), 1.0, 1000, 1e-6)
 assert ok and k == 0 and n < 1e-6
 x, k, ok, n = descend(g1, np.array([0.0]), 1.0, 20, 1e-6)  # 정지점이 아니고 초기 노름 6 >= tol이면 η = 1은 끝까지 간다
 assert (not ok) and k == 20 and n == 6.0
-# 작은 기울기는 최솟값에 가깝다는 보장이 아니다: 1e-12·x²는 x = 1000에서 노름 2e-9 < tol인데 최솟값 0까지 거리는 1000
+# 작은 기울기 노름은 정지점이나 최솟값에 가깝다는 보장이 아니다: 1e-12·x²는 x = 1000에서 노름 2e-9 < tol인데 정지점 0까지 거리는 1000, exp(-x)는 정지점이 없는데도 x = 20에서 노름이 같은 조건을 채운다
 x, k, ok, n = descend(lambda p: 2e-12 * p, np.array([1000.0]), 0.1, 10, 1e-6)
 assert ok and k == 0 and abs(n - 2e-9) < 1e-15 and x[0] == 1000.0
+x, k, ok, n = descend(lambda p: -np.exp(-p), np.array([20.0]), 0.1, 10, 1e-6)  # f = exp(-x)의 기울기 -exp(-x)는 어디서도 0이 아니다
+assert ok and k == 0 and 0 < n < 1e-6 and np.exp(-20.0) > 0
 # 종료 사유가 max_iter이면 거리를 알 수 없다: x0 = 0, lr = 0.1, max_iter = 1이면 0.6에서 멈춰 거리 2.4
 x, k, ok, n = descend(g1, np.array([0.0]), 0.1, 1, 1e-6)
 assert (not ok) and k == 1 and abs(x[0] - 0.6) < 1e-12 and abs(abs(x[0] - 3) - 2.4) < 1e-12
