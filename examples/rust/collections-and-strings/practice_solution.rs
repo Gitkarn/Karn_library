@@ -3,7 +3,7 @@ use std::hint::black_box;
 
 fn largest(numbers: &[i32]) -> Option<i32> {
     let mut best = None;
-    for &n in numbers {
+    for &n in numbers { // &n 패턴은 참조 &i32에서 값 n(i32)을 꺼낸다
         match best {
             Some(b) if b >= n => {} // 지금까지의 최댓값이 더 크거나 같으면 그대로
             _ => best = Some(n),
