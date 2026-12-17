@@ -24,6 +24,8 @@ mkdocs serve
 
 Rust 예제를 검증하려면 `rustc` 1.85 이상(에디션 2024)이 필요하다. 없으면 `test_examples.py`가 실패하며, Rust 없이 나머지만 확인할 때는 `--track python`처럼 트랙을 지정한다(`--track`은 반복할 수 있다).
 
+데이터 사이언스 트랙의 NumPy 예제는 `pip install -r requirements-data.txt`로 고정한 버전이 설치되어 있어야 하며, 없거나 다르면 `test_examples.py`가 실패한다. NumPy 없이 다른 트랙만 확인할 때도 `--track python`처럼 지정한다.
+
 ## 기여와 공개 정책
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): 작성 규칙과 공개 전 체크리스트

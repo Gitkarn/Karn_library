@@ -5,6 +5,8 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: pip
+    # Dependabot은 파일이 아니라 폴더를 지정한다. requirements-data.txt는 requirements.txt와 같은 폴더(/)에 있어 이 항목의 대상으로 기대한다(첫 PR 뒤 확인).
+    # numpy 갱신 PR은 examples/data-science의 출력이 Python 3.12~3.14에서 그대로인지 확인한 뒤 머지한다.
     directory: /
     schedule:
       interval: weekly
