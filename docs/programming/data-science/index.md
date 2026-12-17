@@ -1,10 +1,10 @@
-# 데이터 사이언스 입문: NumPy
+# 데이터 사이언스 입문: NumPy와 pandas
 
-[Python 입문](../python/index.md) 8강을 마친 독자를 위한 데이터 과정의 첫 단계입니다. 숫자 배열 라이브러리 NumPy를 다룹니다. 각 강의는 **이론 → 예시 → 직접 해 보기 → 퀴즈 → 한 장 요약** 순서이고, 모든 예제 코드는 CI가 실행해 출력까지 검사합니다. 일반 교과서 수준의 공개 지식만 다루며, 데이터는 코드 안의 숫자, `np.arange`, 시드를 고정한 난수로 만들어 별도의 데이터 파일이 없습니다.
+[Python 입문](../python/index.md) 8강을 마친 독자를 위한 데이터 과정의 첫 단계입니다. 숫자 배열 라이브러리 NumPy와 표 데이터 라이브러리 pandas를 다룹니다. 각 강의는 **이론 → 예시 → 직접 해 보기 → 퀴즈 → 한 장 요약** 순서이고, 모든 예제 코드는 CI가 실행해 출력까지 검사합니다. 일반 교과서 수준의 공개 지식만 다루며, 데이터는 코드 안의 숫자와 작은 표(딕셔너리), `np.arange`, 시드를 고정한 난수로 만들어 별도의 데이터 파일이 없습니다.
 
 ## 학습 경로
 
-배열 만들기와 모양 → 인덱싱과 마스크 → 벡터 연산과 브로드캐스팅 → 정렬·누적·`where` → 난수와 선형대수. 앞 강의의 개념을 뒤 강의가 다시 쓰므로 순서대로 읽는 것을 권합니다. 파이썬 입문과 달리 NumPy 설치가 필요하며, 설치 방법은 첫 강의에 있습니다. 설치할 버전은 저장소의 `requirements-data.txt`에 고정되어 있습니다.
+배열 만들기와 모양 → 인덱싱과 마스크 → 벡터 연산과 브로드캐스팅 → 정렬·누적·`where` → 난수와 선형대수 → pandas의 Series·DataFrame과 선택 → 결측치와 그룹 집계. 앞 강의의 개념을 뒤 강의가 다시 쓰므로 순서대로 읽는 것을 권합니다. 파이썬 입문과 달리 NumPy·pandas 설치가 필요하며, 설치 방법은 각 강의의 예시 절에 있습니다(한 번의 설치로 둘 다 들어옵니다). 설치할 버전은 저장소의 `requirements-data.txt`에 고정되어 있습니다.
 
 | 강의 | 주제 | 상태 |
 |---|---|---|
@@ -13,6 +13,8 @@
 | [03. 벡터 연산과 브로드캐스팅](numpy-vectorization-and-broadcasting.md) | 요소별 연산, 모양 맞추기, `sum`·`mean`과 `axis` | 공개 |
 | [04. 정렬·집합·누적과 축 연산](numpy-sorting-and-cumulative.md) | `sort`, `argsort`, `unique`, `cumsum`, `argmax`, `where` | 공개 |
 | [05. 난수와 선형대수 입문](numpy-random-and-linear-algebra.md) | `default_rng`, 시뮬레이션, `@`, `solve` | 공개 |
-| 06. pandas 입문 | 표 형태 데이터 맛보기 | 예정 |
+| [06. pandas 첫걸음: Series와 DataFrame](pandas-series-and-dataframe.md) | `Series`, `DataFrame`, `loc`와 `iloc`, 불리언 마스크 | 공개 |
+| [07. 결측치와 그룹 집계](pandas-missing-and-groupby.md) | `NaN`, `dropna`, `fillna`, `groupby`, `sort_values`, 복사본 | 공개 |
+| 08. 표 합치기와 피벗 | `merge`, 피벗 | 예정 |
 
 강의를 쓰는 규칙은 [강의 템플릿](../../meta/lesson-template.md)에 있습니다.

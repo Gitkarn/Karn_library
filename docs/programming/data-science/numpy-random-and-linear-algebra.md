@@ -136,7 +136,7 @@ python3 examples/data-science/numpy-random-and-linear-algebra/demo.py
     - 추정값이나 실수 결과를 `==`로 비교한다.
     - `*`를 행렬 곱으로 쓰거나 `(3,)`을 `.T`로 열벡터로 만들 수 있다고 믿는다.
 
-다음 강의: **06. pandas 입문** (예정)
+다음 강의: **06. pandas 첫걸음: Series와 DataFrame**
 
 ## 더 읽기
 
