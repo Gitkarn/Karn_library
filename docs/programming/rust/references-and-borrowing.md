@@ -183,7 +183,7 @@ rustc --edition 2024 --out-dir target examples/rust/references-and-borrowing/dem
     - `&`로 받은 값을 고치려 한다(`E0596`).
     - `len()`을 글자 수로 보고 글자 중간을 잘라 패닉을 낸다.
 
-다음 강의: **05. 구조체와 메서드**(예정)
+다음 강의: **05. 구조체와 메서드**
 
 ## 더 읽기
 
