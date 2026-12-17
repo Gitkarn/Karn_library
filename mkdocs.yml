@@ -55,7 +55,7 @@ nav:
           - '06. 딕셔너리와 집합': programming/python/dicts-and-sets.md
           - '07. 함수': programming/python/functions.md
           - '08. 모듈, 예외, 텍스트 파일': programming/python/modules-exceptions-and-files.md
-      - 데이터 사이언스 (NumPy·pandas·통계):
+      - 데이터 사이언스 (NumPy·pandas·통계·수학):
           - Overview: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md
           - '02. 인덱싱, 슬라이싱, 불리언 마스크': programming/data-science/numpy-indexing-and-masks.md
@@ -70,6 +70,8 @@ nav:
           - '11. 표본분포와 중심극한정리': programming/data-science/stats-sampling-and-clt.md
           - '12. 신뢰구간 입문': programming/data-science/stats-confidence-intervals.md
           - '13. 가설검정 입문': programming/data-science/stats-hypothesis-testing.md
+          - '14. 벡터와 행렬': programming/data-science/math-vectors-and-matrices.md
+          - '15. 미분과 기울기 벡터': programming/data-science/math-derivatives-and-gradients.md
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md

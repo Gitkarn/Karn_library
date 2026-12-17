@@ -131,7 +131,7 @@ python3 examples/data-science/stats-hypothesis-testing/demo.py
     - `p > α`를 `H0`가 참이라는 증거로 쓴다.
     - 순열검정의 p-값을 0으로 보고하거나 짝지은 자료에 독립 두 그룹 검정을 쓴다.
 
-다음 강의: **14. 표 합치기와 피벗** (예정)
+다음 강의: **14. 벡터와 행렬**
 
 ## 더 읽기
 
