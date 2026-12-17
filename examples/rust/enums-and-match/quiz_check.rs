@@ -33,7 +33,7 @@ fn sign(n: i32) -> &'static str {
     match n {
         x if x > 0 => "positive",
         x if x <= 0 => "not positive",
-        _ => "unreachable in practice", // Q3: 가드만으로는 완전하지 않아 _가 있어야 컴파일된다
+        _ => "unreachable in practice", // Q2: 가드만으로는 완전하지 않아 _가 있어야 컴파일된다
     }
 }
 
@@ -42,10 +42,10 @@ fn main() {
     assert_eq!(p.x, 1);
     assert_eq!(format!("{p:?}"), "P { x: 1 }"); // Q1: {:?}는 한 줄
     assert_eq!(format!("{p:#?}"), "P {\n    x: 1,\n}"); // Q1: {:#?}는 필드마다 줄을 나눈다
-    assert_eq!(area(&Shape::Square(3)), 9); // Q2
+    assert_eq!(area(&Shape::Square(3)), 9); // Q3
     assert_eq!(area(&Shape::Rect { width: 2, height: 5 }), 10);
     assert_eq!(area(&Shape::Dot), 0);
-    assert_eq!(sign(black_box(3)), "positive"); // Q3
+    assert_eq!(sign(black_box(3)), "positive"); // Q2
     assert_eq!(sign(black_box(0)), "not positive");
     assert_eq!(first_even(&[1, 3]), None); // Q5: 없으면 None이라 unwrap()하면 패닉(unwrap_none.rs)
     assert_eq!(first_even(&[3, 8, 9]), Some(8));

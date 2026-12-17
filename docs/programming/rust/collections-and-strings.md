@@ -1,7 +1,7 @@
 # 07. 컬렉션과 문자열
 
 !!! abstract "이 강의의 핵심 한 줄"
-    `Vec<T>`는 늘고 줄 수 있는 목록, `String`은 UTF-8 글자 모음, `HashMap<K, V>`는 키로 값을 찾는 표다. 범위 밖 `v[i]`는 패닉이고 `get`은 `Option`을 돌려주며, 원소를 빌린 참조를 나중에 쓰는 동안은 컬렉션을 고칠 수 없다.
+    `Vec<T>`는 늘고 줄 수 있는 목록, `String`은 UTF-8 글자 모음, `HashMap<K, V>`는 키로 값을 찾는 표다. 범위 밖 `v[i]`는 패닉이고 `get`은 `Option`을 돌려주며, 원소를 빌린 읽기 참조를 나중에 쓰는 동안은 `push` 같은 수정이 막힌다.
 
 예상 소요 45분 · 선행 지식 00~06강 · 확인한 버전 Rust 1.100(에디션 2024)
 
@@ -28,24 +28,16 @@ println!("{first}");
 
 **`Vec<T>`**(벡터)는 같은 타입 `T`의 값을 순서대로 담고 길이를 바꿀 수 있는 목록입니다. `vec![1, 2, 3]`으로 만들고, `let mut` 변수에서 `push(값)`은 끝에 더하고 `pop()`은 끝에서 꺼내 `Option<T>`로 돌려줍니다(비었으면 `None`).
 
-원소는 `v[i]`로 읽습니다. 위치는 0부터이고 타입은 `usize`이며, 길이를 넘으면 실행 중 패닉합니다(`index_out_of_bounds.rs`). 범위 밖일 수 있다면 `v.get(i)`를 씁니다. 읽은 값을 `Option<&T>`로 돌려주고 범위 밖이면 `None`이라 06강처럼 `match`나 `if let`으로 다룹니다. 순회는 `for x in &v`(읽기), `for x in &mut v`(각 `*x`를 고침), `for x in v`(벡터를 소비하므로 이후 `v`를 쓰면 `E0382`)입니다.
+원소는 `v[i]`로 읽습니다. 위치는 0부터이고 타입은 `usize`이며, 길이 이상이면(범위 밖이면) 실행 중 패닉합니다(`index_out_of_bounds.rs`). 범위 밖일 수 있다면 `v.get(i)`를 씁니다. `Option<&T>`를 돌려주므로 06강처럼 `match`나 `if let`으로 다룹니다. 순회는 `for x in &v`(읽기), `for x in &mut v`(각 `*x`를 고침), `for x in v`(벡터를 소비하므로 이후 `v`를 쓰면 `E0382`)입니다.
 
-예측 문제는 `first`가 벡터의 원소를 빌렸는데 `push`가 `&mut`를 요구해서 `E0502`입니다. `push`가 원소를 다른 자리로 옮길 수 있어서, 빌린 참조를 나중에 쓰는 동안은 막습니다. `for x in &v` 안에서 `v.push`를 부르는 것도 같은 오류입니다(`push_in_for_loop.rs`).
-
-```text
-error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
-```
+예측 문제는 `first`가 벡터의 원소를 빌렸는데 `push`가 `&mut`를 요구해서 `E0502`입니다. `push`가 원소를 다른 자리로 옮길 수 있어서, 읽기 참조(`&v[i]`, `for x in &v`)를 나중에 쓰는 동안은 막습니다. `for x in &v` 안에서 `v.push`를 부르는 것도 같은 오류입니다(`push_in_for_loop.rs`). `&mut v[0]`을 쥔 채 `push`하면 `E0499`입니다.
 
 !!! warning "흔한 오해"
-    읽기만 하는 참조인데 왜 `push`가 막히는지 이상하게 여기기 쉽습니다. 막히는 이유는 참조를 만들어서가 아니라 `push`가 일어난 뒤에도 그 참조를 쓰기 때문입니다. `i32`처럼 `Copy`인 원소를 `let first = v[0];`으로 복사해 두면 빌림이 아니라서 `push`할 수 있습니다.
+    읽기만 하는 참조인데 `push`가 막힌다고 이상하게 여기기 쉽습니다. 막히는 것은 `push` 뒤에도 그 참조를 쓰기 때문입니다. `i32`처럼 `Copy`인 원소를 `let first = v[0];`으로 복사해 두면 빌림이 아니라서 `push`할 수 있습니다.
 
 ## 이론 2. String과 글자
 
 `String`은 소유하는 UTF-8 글자 모음이고, 늘릴 수 있어서 `push_str("조각")`과 `push('글자')`로 덧붙입니다. 글자 하나는 UTF-8에서 1~4바이트라서 몇 번째 바이트가 몇 번째 글자인지 위치만으로 알 수 없습니다. 그래서 `s[0]`처럼 숫자로 글자를 고르는 인덱싱은 컴파일되지 않습니다(`E0277`, `index_string.rs`).
-
-```text
-error[E0277]: the type `str` cannot be indexed by `{integer}`
-```
 
 글자를 하나씩 다루려면 `.chars()`로 순회하고, i번째 글자는 `.chars().nth(i)`로 `Option<char>`를 얻습니다. 바이트 범위로 자르는 `&s[a..b]`는 04강처럼 경계가 글자 사이일 때만 됩니다. `.chars()`가 주는 `char`는 유니코드 스칼라 값 하나입니다. 사람 눈에 한 글자인 `é`를 `e`와 결합 악센트(`U+0301`), 두 `char`로 쓴 문자열이면 `.len()`은 3, `.chars().count()`는 2입니다.
 
@@ -58,7 +50,7 @@ error[E0277]: the type `str` cannot be indexed by `{integer}`
 
 - `insert(키, 값)`: 새 키면 `None`, 이미 있으면 값을 바꾸고 이전 값을 `Some(이전)`으로 돌려줍니다.
 - `get(&키)`: 값의 참조를 `Option<&V>`로 돌려줍니다(없으면 `None`). 키가 `&str`이면 `get("a")`처럼 씁니다.
-- `entry(키).or_insert(기본값)`: 키가 없을 때만 기본값을 넣고 값의 `&mut V`를 돌려줍니다. 그래서 `*map.entry(w).or_insert(0) += 1`이 "처음이면 0에서 시작해 1 더하기"가 됩니다.
+- `entry(키).or_insert(기본값)`: 키가 없을 때만 기본값을 넣고 값의 `&mut V`를 돌려줍니다. 그래서 `*map.entry(w).or_insert(0) += 1`로 개수를 셉니다.
 
 해시맵을 순회하는 순서는 정해져 있지 않고 실행마다 다를 수 있습니다. 출력이 항상 같아야 하면 `iter().collect()`로 `Vec`에 모아 정렬한 뒤 출력합니다.
 
@@ -144,13 +136,13 @@ rustc --edition 2024 --out-dir target examples/rust/collections-and-strings/demo
 !!! success "기억할 것 5가지"
     1. `Vec<T>`는 `push`로 늘리고 `pop`은 `Option<T>`를 돌려주며, 범위 밖 `v[i]`는 패닉이고 `get(i)`는 `None`이다.
     2. `for x in &v`는 읽기, `&mut v`는 수정, `v`는 소비다.
-    3. 원소를 빌린 참조를 나중에 쓰는 동안(순회 중 포함)은 `push` 같은 수정이 `E0502`로 막힌다.
+    3. 읽기 참조(`&v[i]`, `for x in &v`)를 나중에 쓰는 동안은 `push` 같은 수정이 `E0502`로 막힌다(`&mut`를 쥔 채면 `E0499`).
     4. `String`은 UTF-8이라 `s[0]`은 `E0277`이고, 글자는 `.chars()`로 다루며 `len()`은 바이트 수다.
     5. `HashMap`은 `insert`·`get`(`Option<&V>`)·`entry().or_insert`를 쓰고, 순서가 정해져 있지 않으니 정렬해 출력한다.
 
 !!! failure "가장 흔한 실수 3가지"
     - 범위 밖일 수 있는 위치를 `v[i]`로 읽어 패닉을 낸다.
-    - 원소를 빌린 채 `push`한다(`E0502`).
+    - 원소의 읽기 참조를 쥔 채 `push`한다(`E0502`).
     - 해시맵 순회 순서에 기대어 출력이 매번 같다고 가정한다.
 
 다음 강의: **08. 오류 처리**(예정)

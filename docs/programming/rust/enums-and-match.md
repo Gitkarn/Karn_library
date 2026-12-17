@@ -34,7 +34,7 @@ fn name(light: &Light) -> &str {
 변형은 데이터를 가질 수 있습니다. 값이 없는 `Dot`, 값 하나를 가진 `Square(u32)`, 이름 붙은 필드를 가진 `Rect { width: u32, height: u32 }`가 한 열거형 안에 함께 있어도 되고, 만들 때는 `Shape::Square(3)`, `Shape::Rect { width: 2, height: 5 }`처럼 씁니다. 데이터의 모양이 달라도 모두 `Shape`의 값이라서 한 배열에 담을 수 있습니다. 구조체처럼 `impl`로 메서드를 붙입니다.
 
 !!! warning "흔한 오해"
-    `Shape::Square`가 `Shape`와 별개의 타입이라고 생각하기 쉽습니다. `Shape::Square(3)`의 타입은 `Shape`이고 변형은 타입이 아닙니다. 또 한 값은 변형 하나만 가집니다.
+    `Shape::Square`가 `Shape`와 별개의 타입이라고 생각하기 쉽습니다. `Shape::Square(3)`의 타입은 `Shape`이고 변형은 타입이 아닙니다.
 
 ## 이론 2. match와 완전성
 
@@ -63,10 +63,6 @@ error[E0004]: non-exhaustive patterns: `i32::MIN..=i32::MAX` not covered
 
 `unwrap()`은 `Some`이면 값을 꺼내고 `None`이면 실행 중 패닉합니다(`unwrap_none.rs`). 꺼내기 전에 `None`일 수 있다면 `match`나 `if let`을 씁니다.
 
-```text
-called `Option::unwrap()` on a `None` value
-```
-
 !!! warning "흔한 오해"
     `Some(5)`가 `5`와 같은 값이라고 생각하기 쉽습니다. `Some(5)`는 `Option<i32>`이고 `5`는 `i32`라서 `match`나 `if let`으로 꺼내 써야 합니다.
 
@@ -91,7 +87,7 @@ rustc --edition 2024 --out-dir target examples/rust/enums-and-match/demo.rs
 --8<-- "examples/rust/enums-and-match/demo.expected"
 ```
 
-확인할 것: `area`의 `match`는 세 변형을 모두 적어 `_`가 없고, 변형의 데이터는 `side`, `width`, `height`로 꺼냅니다. `first_even`은 없으면 `None`을 돌려주고 호출한 쪽이 `match`와 `if let`으로 둘 다 다룹니다. 마지막 `match`에서 `0`은 먼저 맞고 `x if x < 0`은 가드, `_`가 나머지를 받습니다.
+확인할 것: `area`의 `match`는 세 변형을 모두 적어 `_`가 없습니다. `first_even`은 없으면 `None`을 돌려주고 호출한 쪽이 `match`와 `if let`으로 다룹니다. 마지막 `match`에서 `x if x < 0`은 가드이고 `_`가 나머지를 받습니다.
 
 ## 직접 해 보기
 

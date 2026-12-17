@@ -23,7 +23,7 @@ fn main() {
     }
 
     let mut counts = HashMap::new();
-    for word in "b a b c a b".split(' ') {
+    for word in "b a b c a b".split(' ') { // split(' '): 공백으로 잘라 조각을 하나씩 준다
         // entry(키).or_insert(0): 키가 없을 때만 0을 넣고 값의 &mut를 돌려준다
         *counts.entry(word).or_insert(0) += 1;
     }
