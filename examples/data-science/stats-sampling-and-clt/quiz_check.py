@@ -2,7 +2,7 @@
 # 난수는 값을 단언하지 않고 평균·퍼짐·비율을 이론값과의 넉넉한 허용 오차로만 확인한다(같은 시드의 값은 NumPy 빌드·환경이 다르면 같다는 보장이 없다).
 from fractions import Fraction as F
 from itertools import combinations, product
-from math import comb, exp, lgamma, log, sqrt
+from math import comb, erf, exp, lgamma, log, sqrt
 
 import numpy as np
 
@@ -42,6 +42,25 @@ assert round(997 / 999, 3) == 0.998  # N=1000, n=3이면 보정 계수 (N-n)/(N-
 assert mean_var([(8, 9, 10)])[0] == 9 != mu
 # 독립이 깨지면 표준오차 공식은 보장이 없다: 한 값을 n번 복제하면 X̄ = X라서 분산은 σ²(σ²/n이 아니다)
 assert mean_var((x,) * 4 for x in pop) == (mu, var) and var != var / 4
+# 단순 무작위 비복원: 0~9에서 크기를 2에서 8로 키우면 표준오차는 절반이 아니라 1/4(독립 추출의 식이면 1/2)
+pop10 = range(10)
+sd_of = lambda n: mean_var(combinations(pop10, n))[1]
+assert sd_of(8) / sd_of(2) == F(1, 16) and (F(1, 4)) ** 2 == F(1, 16) != F(1, 4)
+# 모집단이 아무리 커도 한 값을 복제하면 분산은 σ²(표준오차 공식은 독립 추출의 식)
+big = range(1000)
+big_var = sum((x - F(999, 2)) ** 2 for x in big) / 1000
+assert mean_var((x,) * 4 for x in big) == (F(999, 2), big_var) and big_var / 4 != big_var
+# s(ddof=1)를 쓰는 추정: E[s²] = σ²N/(N-1)이고, 비복원의 분산 (σ²/n)(N-n)/(N-1) = (E[s²]/n)(N-n)/N
+subs = list(combinations(pop, 3))
+es2 = sum(sum((v - F(sum(s), 3)) ** 2 for v in s) / 2 for s in subs) / len(subs)  # 표본 분산(ddof=1)의 평균
+assert es2 == var * F(N, N - 1) and es2 / 3 * F(N - 3, N) == var / 3 * F(N - 3, N - 1) == mean_var(subs)[1]
+# 분산이 0인 상수 모집단은 표준화 (X̄ - μ)/(σ/√n)가 0으로 나눈다
+try:
+    F(0) / F(0)
+except ZeroDivisionError:
+    pass
+else:
+    raise AssertionError
 # 표준오차: σ=12이면 n=36에서 2, n=144에서 1(4배 늘리면 절반)(Q2)
 assert 12 / sqrt(36) == 2 and 12 / sqrt(144) == 1
 assert abs(rng.normal(0, 12, size=(20_000, 36)).mean(axis=1).std() - 2) < 0.05
@@ -68,6 +87,12 @@ lo30, hi30 = gamma_cdf(30 - 2 * sqrt(30), 30), 1 - gamma_cdf(30 + 2 * sqrt(30), 
 assert (round(lo30, 4), round(hi30, 4)) == (0.0122, 0.0316)
 z = (rng.exponential(1.0, size=(200_000, 30)).mean(axis=1) - 1) * sqrt(30)  # 시뮬레이션이 정확한 값과 맞는다
 assert abs((z < -2).mean() - lo30) < 0.003 and abs((z > 2).mean() - hi30) < 0.004
+# 3차 모멘트가 유한하면 지수분포(왜도 2) 표본평균의 왜도 2/√30 ≈ 0.37이고, 정규 CDF와의 최대 차이는 약 0.024
+cdf_gap = max(abs(gamma_cdf(30 + zz * sqrt(30), 30) - (1 + erf(zz / sqrt(2))) / 2) for zz in np.arange(-5.4, 8, 0.01))
+assert 0.02 < cdf_gap < 0.03
+# 치우침이 없어도 느릴 수 있다(일반적으로 "치우칠수록 느리다"는 아니다): 0에 0.99, ±1에 0.005씩인 대칭 모집단은 왜도 0이지만
+# 30개 평균이 0일 확률이 0.99**30 이상이라 CDF가 크게 뛰고 정규 CDF와의 최대 차이가 0.3698 이상이다
+assert 0.99**30 > 0.7397 and 0.99**30 / 2 > 0.3698 > cdf_gap
 # 분산이 무한한 표준 코시분포: 표본평균이 한 관측과 같은 분포라 n을 키워도 퍼짐(사분위 범위 ≈ 2)이 줄지 않는다
 iqr = lambda v: np.subtract(*np.percentile(v, [75, 25]))
 c1, c2 = rng.standard_cauchy(size=(4_000, 10)).mean(axis=1), rng.standard_cauchy(size=(4_000, 1_000)).mean(axis=1)
