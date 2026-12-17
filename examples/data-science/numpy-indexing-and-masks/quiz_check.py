@@ -62,6 +62,20 @@ for bad in (lambda: v[v > 1 and v < 4], lambda: 1 < v < 4, lambda: v == 2 or v =
 assert (v == 2).dtype == np.bool_ and (v == 2).tolist() == [False, True, False, False]
 assert bool(np.array([5])) is True                      # 원소 하나짜리는 되지만 의존하지 않는다
 assert np.array_equal(v, [1, 2, 3, 4]) and (v == [1, 2, 3, 4]).all()
+one, one_nested = np.array([1]), np.array([[1]])
+assert (one == one_nested).all() and not np.array_equal(one, one_nested)  # shape가 다르면 array_equal만 거짓
+assert (one == one_nested).shape == (1, 1)
+assert (np.zeros((2, 1)) == np.zeros((1, 3))).shape == (2, 3)  # 배열끼리의 비교 결과는 브로드캐스팅된 shape
+assert np.arange(3)[np.array([], dtype=bool)].shape == (0,) and grid[np.array([], dtype=bool)].shape == (0, 4)
+assert np.arange(3)[v[:0] > 1].size == 0                # 빈 마스크는 오류 없이 빈 결과
+for bad_mask in (np.array([True, False]), np.array([True] * 4)):
+    try:
+        np.arange(3)[bad_mask]
+        raise SystemExit("비어 있지 않은 마스크의 길이가 다르면 IndexError여야 한다")
+    except IndexError:
+        pass
+empty_view = np.arange(3)[5:]
+assert empty_view.base is not None and empty_view.size == 0 and not np.shares_memory(np.arange(3), empty_view)
 assert np.count_nonzero(v > 1) == (v > 1).sum() == 3
 nan = np.array([1.0, np.nan])
 assert (nan == nan).tolist() == [True, False] and np.isnan(nan).tolist() == [False, True]  # nan은 자기 자신과도 다르다
