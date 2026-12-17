@@ -89,7 +89,7 @@ python3 examples/data-science/ml-linear-regression/demo.py
     --8<-- "examples/data-science/ml-linear-regression/practice_solution.py"
     ```
 
-    출력입니다. 이 분리에서 훈련 평균 예측기의 R²는 −0.04로 0이 아니고, 절편 없는 모델의 훈련 잔차 합은 0 근처가 아닙니다.
+    출력입니다. 이 분리에서 훈련 평균 예측기의 R²는 −0.04로 0이 아니고, 절편 없는 모델의 훈련 잔차 합은 이 데이터에서 절댓값이 1e-9 이상입니다.
 
     ```text
     --8<-- "examples/data-science/ml-linear-regression/practice_solution.expected"

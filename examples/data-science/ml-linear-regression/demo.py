@@ -34,7 +34,7 @@ print("표준화 뒤 경사하강법", gd.round(3), np.allclose(gd, ls, atol=1e-
 
 model = LinearRegression().fit(area[train, None], y)  # X는 (표본 수, 특성 수) 2차원
 print("sklearn", model.coef_.round(3), round(float(model.intercept_), 3), np.allclose([*model.coef_, model.intercept_], ls, atol=1e-8))
-print("훈련 잔차의 합 0 근처", abs(float((y - model.predict(area[train, None])).sum())) < 1e-9)
+print("훈련 잔차 합의 절댓값이 1e-9 미만", abs(float((y - model.predict(area[train, None])).sum())) < 1e-9)
 
 def metrics(yt, p):  # 평가하는 세트 자신의 평균을 기준으로 한 R² = 1 - SS_res / SS_tot
     sse = float(((yt - p) ** 2).sum())

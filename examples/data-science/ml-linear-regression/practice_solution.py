@@ -23,4 +23,4 @@ print("훈련 평균 예측기의 R²", round(r2(score[test], np.full(3, score[t
 for fit_intercept in (True, False):  # 도전
     m = LinearRegression(fit_intercept=fit_intercept).fit(hours[train, None], score[train])
     total = float((score[train] - m.predict(hours[train, None])).sum())
-    print("절편", fit_intercept, "잔차 합 0 근처", abs(total) < 1e-9)
+    print("절편", fit_intercept, "잔차 합의 절댓값이 1e-9 미만", abs(total) < 1e-9)
