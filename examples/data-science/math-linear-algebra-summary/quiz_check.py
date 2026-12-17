@@ -29,6 +29,7 @@ F = np.array([[0.1, 0.3], [0.7, 2.1]])  # 십진수로 읽으면 둘째 열이 �
 assert det2(F) != 0 and 1e-17 < abs(det2(F)) < 1e-16 and np.linalg.matrix_rank(F) == 1  # float det도 0이 아니다. matrix_rank 1은 허용 오차 기준의 수치적 판단이다
 fr = [[Fraction(float(v)) for v in row] for row in F]  # 저장된 값을 유리수로 바꾼 정확한 행렬식도 0이 아니다
 assert fr[0][0] * fr[1][1] - fr[0][1] * fr[1][0] == Fraction(3, 2 ** 56)
+assert np.linalg.matrix_rank(F, tol=0) == 2  # 허용 오차 0으로 보면 정확한 랭크 2와 같다(기본 허용 오차의 수치 랭크는 1)
 assert np.linalg.matrix_rank(np.diag([1.0, 1e-16])) == 1 and np.linalg.det(np.diag([1.0, 1e-16])) != 0  # 가역인 대각행렬도 기본 허용 오차에서 랭크 1
 small = 1e-10 * np.eye(2)  # det = 1e-20이지만 역행렬이 있다: det의 크기만으로 특이 여부를 판정할 수 없다
 assert abs(det2(small) - 1e-20) < 1e-30 and np.allclose(np.linalg.inv(small) @ small, np.eye(2)) and np.linalg.matrix_rank(small) == 2
