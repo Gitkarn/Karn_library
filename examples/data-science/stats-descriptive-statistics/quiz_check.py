@@ -18,7 +18,7 @@ def warned(fn):
     return out, sum(issubclass(w.category, RuntimeWarning) for w in caught)
 
 
-# Q1: 5강 복습(같은 프로세스 안에서 같은 시드로 새로 만들어 같은 첫 호출을 하면 같은 값, 한쪽이 더 호출하면 달라진다)
+# Q1: 5강 복습(같은 시드·같은 호출 순서와 인자면 같은 값. 호출 순서나 인자가 달라지면 달라질 수 있고 일치는 보장되지 않는다: 예로 random()을 한 번 더 부르면 달라진다)
 assert np.array_equal(np.random.default_rng(5).random(3), np.random.default_rng(5).random(3))
 r1, r2 = np.random.default_rng(5), np.random.default_rng(5)
 r1.random()
@@ -58,7 +58,9 @@ assert abs(g.var(axis=1, ddof=1).mean() - 1) < 0.03          # 불편: 1 근처
 assert abs(g.std(axis=1, ddof=1).mean() - np.sqrt(2 / np.pi)) < 0.02 and g.std(axis=1, ddof=1).mean() < 0.9  # s의 평균은 약 0.80
 assert abs(g.var(axis=1, ddof=0).mean() - 0.5) < 0.03        # ddof=0은 평균적으로 σ²보다 작다(편향)
 
-# 모든 값이 같으면 모표준편차 0이라 표본 표준편차도 0(불편추정량이 아니라는 말은 모표준편차가 양수일 때)
+# 모집단의 모든 값이 같으면 모표준편차 0이라 표본 표준편차도 0(불편추정량이 아니라는 말은 모표준편차가 양수일 때)
+# 표본만 같다고 모표준편차가 0은 아니다: 모집단 {5, 7}에서 뽑은 표본 [5, 5]의 표준편차는 0이지만 모표준편차는 1
+assert np.std([5, 5], ddof=1) == 0 and np.std([5, 7]) == 1
 assert np.std([5, 5], ddof=1) == 0 == statistics.stdev([5, 5]) and statistics.variance([5, 5]) == 0
 try:
     statistics.variance([5])                                  # 표본 크기 2 이상이어야 ddof=1이 정의된다
