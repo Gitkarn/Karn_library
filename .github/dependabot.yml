@@ -5,8 +5,9 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: pip
-    # Dependabot은 파일이 아니라 폴더를 지정한다. requirements-data.txt는 requirements.txt와 같은 폴더(/)에 있어 이 항목의 대상으로 기대한다(첫 PR 뒤 확인).
-    # numpy 갱신 PR은 examples/data-science의 출력이 Python 3.12~3.14에서 그대로인지 확인한 뒤 머지한다.
+    # Dependabot은 파일이 아니라 폴더를 지정한다. requirements-data.txt는 requirements.txt와 같은 폴더(/)에 있어 이 항목의 대상으로 기대한다(GitHub 의존성 그래프에는 이 파일의 numpy 핀이 잡혀 있고, 실제 갱신 PR은 첫 PR 뒤 확인).
+    # numpy·pandas 갱신 PR은 examples/data-science의 출력이 Python 3.12~3.14에서 그대로인지 확인한 뒤 머지한다.
+    # python-dateutil과 tzdata는 requirements.txt와 requirements-data.txt에 같은 버전으로 있으므로 한쪽만 오른 PR은 CI의 pip 설치가 충돌로 실패한다(두 파일을 함께 고친다).
     directory: /
     schedule:
       interval: weekly
