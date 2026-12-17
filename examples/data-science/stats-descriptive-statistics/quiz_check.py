@@ -18,8 +18,11 @@ def warned(fn):
     return out, sum(issubclass(w.category, RuntimeWarning) for w in caught)
 
 
-# Q1: 5강 복습(같은 프로세스 안에서 같은 시드로 새로 만들면 같은 수열)
+# Q1: 5강 복습(같은 프로세스 안에서 같은 시드로 새로 만들어 같은 첫 호출을 하면 같은 값, 한쪽이 더 호출하면 달라진다)
 assert np.array_equal(np.random.default_rng(5).random(3), np.random.default_rng(5).random(3))
+r1, r2 = np.random.default_rng(5), np.random.default_rng(5)
+r1.random()
+assert not np.array_equal(r1.random(3), r2.random(3))
 
 # 중심: 정수 입력도 mean·median은 float, sum은 정수, //는 버림
 assert x.mean().dtype.kind == "f" and np.median(x).dtype.kind == "f" and x.sum().dtype.kind == "i"
@@ -55,6 +58,15 @@ assert abs(g.var(axis=1, ddof=1).mean() - 1) < 0.03          # 불편: 1 근처
 assert abs(g.std(axis=1, ddof=1).mean() - np.sqrt(2 / np.pi)) < 0.02 and g.std(axis=1, ddof=1).mean() < 0.9  # s의 평균은 약 0.80
 assert abs(g.var(axis=1, ddof=0).mean() - 0.5) < 0.03        # ddof=0은 평균적으로 σ²보다 작다(편향)
 
+# 모든 값이 같으면 모표준편차 0이라 표본 표준편차도 0(불편추정량이 아니라는 말은 모표준편차가 양수일 때)
+assert np.std([5, 5], ddof=1) == 0 == statistics.stdev([5, 5]) and statistics.variance([5, 5]) == 0
+try:
+    statistics.variance([5])                                  # 표본 크기 2 이상이어야 ddof=1이 정의된다
+except statistics.StatisticsError:
+    pass
+else:
+    raise AssertionError
+
 # 분위수: percentile은 0~100, quantile은 0~1, 기본 linear
 y = np.arange(1, 9)
 assert np.percentile(y, 25) == np.quantile(y, 0.25) == np.percentile(y, 25, method="linear") == 2.75  # Q3
@@ -63,7 +75,8 @@ assert np.percentile(y, 25, method="nearest") == 3 and np.percentile(y, 25, meth
 assert statistics.quantiles(data, n=4) != np.percentile(x, [25, 50, 75]).tolist()  # statistics 기본은 exclusive
 assert statistics.quantiles(y.tolist(), n=4) == [2.25, 4.5, 6.75]
 assert statistics.quantiles(y.tolist(), n=4, method="inclusive") == [2.75, 4.5, 6.25] == np.percentile(y, [25, 50, 75]).tolist()
-assert np.percentile(y, 50) == np.median(y) == 4.5
+assert np.percentile(y, 50) == np.median(y) == 4.5            # 기본 linear에서 Q2는 중앙값
+assert np.quantile(y, 0.5, method="lower") == 4 != np.median(y)  # lower의 Q2는 중앙값이 아니다
 iqr = lambda a, m: np.subtract(*np.percentile(a, [75, 25], method=m))
 rng = np.random.default_rng(3)
 for n in (2, 3, 7, 10, 50):                          # inclusive는 NumPy 기본(linear)과 같다(실수 데이터)

@@ -27,7 +27,7 @@ die = range(1, 7)
 mean_die = sum(Fraction(x, 6) for x in die)  # 기댓값 = 값 x 확률의 합
 print(mean_die, sum(Fraction(x + y, 36) for x, y in space))  # 합의 기댓값은 기댓값의 합(독립이 아니어도)
 
-rng = np.random.default_rng(2025)  # 같은 시드의 값이 같다고 기대할 수 있는 범위는 같은 NumPy 빌드·환경이다. 값은 찍지 않는다
+rng = np.random.default_rng(2025)  # 같은 시드의 값은 같은 NumPy 빌드·환경에서 같은 호출 순서·인자일 때만 같다고 기대한다. 값은 찍지 않는다
 flips = rng.random(200_000) < 0.5  # 공정한 동전 20만 번(True가 앞면)
 print(flips.shape, abs(flips.mean() - 0.5) < 0.01)  # 큰 수의 법칙: 비율이 0.5 근처
 five = flips[:-5] & flips[1:-4] & flips[2:-3] & flips[3:-2] & flips[4:-1]  # 앞면이 5번 연속 끝난 자리

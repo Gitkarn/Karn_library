@@ -57,6 +57,12 @@ assert indep(C, D) and C & D != set()
 assert indep(ev(lambda w: sum(w) == 7), ev(lambda w: w[0] == 6))
 # 확률 0인 사건(여기서는 공집합)은 모든 사건과 독립이면서 배반
 assert indep(set(), B) and set() & B == set()
+# 교집합의 확률이 0이어도 비어 있지 않을 수 있고, 그때는 단순 합이 맞는다(결과 3개, 확률 1/2·1/2·0)
+wt = {"h": F(1, 2), "t": F(1, 2), "z": F(0)}
+pw = lambda e: sum((wt[o] for o in e), F(0))
+e1, e2 = {"h", "z"}, {"t", "z"}
+assert e1 & e2 == {"z"} and pw(e1 | e2) == pw(e1) + pw(e2)
+assert pw({"h", "t"} | {"h"}) != pw({"h", "t"}) + pw({"h"})  # 교집합의 확률이 0이 아니면 단순 합은 틀린다
 
 # 기댓값(Q5): 선형성은 독립이 필요 없다
 xs = [F(x) for x in range(1, 7)]
@@ -70,6 +76,16 @@ vals = [-1, 0, 1]
 EXv, EYv, EXY = F(sum(vals), 3), F(sum(v * v for v in vals), 3), F(sum(v ** 3 for v in vals), 3)
 assert EXY == EXv * EYv == 0
 assert F(1, 3) != F(1, 3) * F(2, 3)                 # P(X=1, Y=1) = 1/3, P(X=1)P(Y=1) = 1/3 * 2/3
+
+# 독립 가정이 없으면 공정해도 다음이 1일 수 있다: 공정한 비트 하나를 여섯 번 복제
+bit = np.random.default_rng(1).random(10_000) < 0.5
+six = np.tile(bit[:, None], (1, 6))
+assert abs(six.mean() - 0.5) < 0.02 and six[six[:, :5].all(axis=1), 5].all()
+# 두 생성기가 같은 값을 내려면 호출 순서·인자가 같아야 한다
+g1, g2 = np.random.default_rng(5), np.random.default_rng(5)
+assert np.array_equal(g1.random(3), g2.random(3))
+g1.random()
+assert not np.array_equal(g1.random(3), g2.random(3))
 
 # 큰 수의 법칙과 시뮬레이션(허용 오차는 표준오차의 열 배 이상)
 rng = np.random.default_rng(11)
