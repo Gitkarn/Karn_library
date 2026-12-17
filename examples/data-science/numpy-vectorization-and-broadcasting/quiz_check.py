@@ -1,4 +1,6 @@
 # 확인 퀴즈의 정답을 실행으로 검증한다. 여기에 적은 assert만 검증되며, 본문 정답과의 일치는 작성자가 맞춘다.
+import warnings
+
 import numpy as np
 
 x = np.arange(6)
@@ -49,6 +51,21 @@ small = np.array([100], dtype=np.int8)
 assert (small * 2).tolist() == [-56] and (small * 2).dtype == np.int8   # Q6: 고정 폭 정수는 한 바퀴 돈다(배열 연산)
 assert (np.array([127], dtype=np.int8) + 1).tolist() == [-128]
 assert (np.array([100], dtype=np.int64) * 2).tolist() == [200]
+assert (np.array([100], dtype=np.int8) + np.array([100], dtype=np.int8)).tolist() == [-56]
+assert (np.array([200], dtype=np.uint8) + np.array([100], dtype=np.uint8)).tolist() == [44]
+i8, i32, u8 = (np.array([7], dtype=t) for t in (np.int8, np.int32, np.uint8))
+assert (i8 // i8).dtype == np.int8 and (i8 / i8).dtype == np.float64  # 같은 정수 dtype끼리의 //는 그 dtype
+assert (i8 // i32).dtype == np.int32 and (i8 // u8).dtype == np.int16  # 다른 정수 dtype은 둘을 담는 dtype
+assert (np.array([3], dtype=np.int64) // np.array([2], dtype=np.uint64)).dtype == np.float64
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    assert (np.array([-128], dtype=np.int8) // -1).tolist() == [-128]
+assert [w.category for w in caught] == [RuntimeWarning]  # //는 한 바퀴 돌면서 경고를 낸다
+try:
+    np.array([2], dtype=np.int8) ** -1
+    raise SystemExit("정수 음수 지수는 ValueError여야 한다")
+except ValueError:
+    pass
 try:
     small * 200
     raise SystemExit("int8 범위를 벗어난 파이썬 수는 OverflowError여야 한다")

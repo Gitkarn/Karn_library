@@ -57,6 +57,11 @@ assert transposed.flags["F_CONTIGUOUS"] and not transposed.flags["C_CONTIGUOUS"]
 assert not np.shares_memory(transposed, transposed.reshape(-1))  # 행 우선이 아니면 reshape가 복사일 수 있다
 assert np.shares_memory(transposed, transposed.reshape(3, 2))   # 모양에 따라서는 뷰이기도 하다
 assert np.arange(6).reshape(2, 3).flags["C_CONTIGUOUS"] and np.shares_memory(six, six.reshape(2, 3))
+empty_src = np.arange(3)
+empty_view = empty_src[5:]
+assert empty_view.base is empty_src and empty_view.size == 0 and not np.shares_memory(empty_src, empty_view)  # 빈 뷰는 데이터 영역이 없다
+assert not np.shares_memory(np.zeros((0, 3)), np.zeros((0, 3)).reshape(3, 0))
+assert np.shares_memory(empty_src, empty_src[1:])
 assert np.array(5).shape == () and np.array([5]).shape == (1,)
 assert np.array([1, 2, 3]).shape == (3,) and np.array([[1, 2, 3]]).shape == (1, 3)
 print("quiz ok")
