@@ -3,10 +3,11 @@
 # 경계 반례(기준선 정확도, 작은 테스트 세트의 변동, 데이터 시드별 순위 변동, 교차검증 선택이 테스트 최고가 아닌 경우, 지표에 따라 바뀌는 선택, 분할 전 표준화)를 함께 확인한다.
 # 난수는 default_rng 시드, 트리·포레스트·분할에는 random_state, n_jobs=1. 교차검증 점수는 반올림·부등식·범위로 단언하고 부동소수 비교는 rtol=0과 atol로 한다.
 import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold, check_cv, cross_val_score, cross_validate, train_test_split
+from sklearn.model_selection import KFold, StratifiedKFold, check_cv, cross_val_score, cross_validate, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
@@ -34,7 +35,24 @@ def split(X, y, rs=0):
 X, y = customers(1)
 Xtr, Xte, ytr, yte = split(X, y)
 
-# 24강 복습(Q1): 분류기의 cross_val_score 기본은 섞지 않는 층화 5겹이고 점수는 정확도
+# 24강 복습(Q1): 이 표의 이진 분류기에서 cross_val_score 기본은 섞지 않는 층화 5겹이고 점수는 모델의 score(여기서는 정확도).
+# 경계: 다중 레이블 타깃이면 분류기여도 KFold이고, score가 정확도가 아닌 추정기에서는 기본 점수와 scoring="accuracy"가 다르다
+assert isinstance(check_cv(5, np.c_[[0, 1] * 5, [0, 0, 1, 1, 0, 0, 1, 1, 0, 1]], classifier=True), KFold)
+
+class Recall(ClassifierMixin, BaseEstimator):  # score가 재현율인 추정기(입력과 무관하게 늘 1을 예측)
+    def fit(self, X, y):
+        self.classes_ = np.unique(y)
+        return self
+
+    def predict(self, X):
+        return np.ones(len(X), dtype=int)
+
+    def score(self, X, y):
+        return float(((y == 1) & (self.predict(X) == 1)).sum() / max(int((y == 1).sum()), 1))
+
+x10, y10 = np.arange(10.0).reshape(-1, 1), np.array([0, 1] * 5)
+assert np.allclose(cross_val_score(Recall(), x10, y10, cv=5), 1.0, rtol=0, atol=0)
+assert np.allclose(cross_val_score(Recall(), x10, y10, cv=5, scoring="accuracy"), 0.5, rtol=0, atol=0)
 cv = check_cv(5, ytr, classifier=True)
 assert isinstance(cv, StratifiedKFold) and cv.n_splits == 5 and cv.shuffle is False
 hand = [float((logit().fit(Xtr[a], ytr[a]).predict(Xtr[b]) == ytr[b]).mean()) for a, b in cv.split(Xtr, ytr)]
@@ -64,25 +82,29 @@ assert round(float(forest().fit(Xtr, ytr).score(Xte, yte)), 3) == 0.773
 accs = [float(logit().fit(a, c).score(b, d)) for a, b, c, d in (split(X, y, rs) for rs in range(30))]
 assert round(min(accs), 2) == 0.65 and round(max(accs), 2) == 0.85
 
-# 트리의 동점: random_state를 바꿔도 이 훈련 세트의 트리 교차검증 점수가 같아 동점 처리에 의존하지 않았다. 포레스트는 시드마다 달랐다
+# 이 훈련 세트의 트리 교차검증 점수(관측된 폴드 점수)는 random_state 0~9에서 같았다. 동점 처리 자체의 독립성까지 입증하지는 않는다. 포레스트는 시드마다 달랐다
 assert all(np.array_equal(cross_val_score(tree(rs), Xtr, ytr, cv=5), cvs["트리"]) for rs in range(10))
 fr = [float(cross_val_score(forest(rs), Xtr, ytr, cv=5).mean()) for rs in range(3)]
 assert max(fr) - min(fr) > 0.005 and min(fr) > means["기준선"] and max(fr) < means["로지스틱"] + 0.03
 
 # 데이터 시드 6개: 로지스틱 우세는 선형 로그 오즈 때문이다. 교차검증 선택이 테스트 최고가 아닌 시드가 있고, 포레스트가 테스트에서 로지스틱을 이긴 시드도 있다
-picks, tbest, miss, f_win = [], [], 0, 0
+picks, tbest, miss, f_win, cv_ties, te_ties, solo = [], [], 0, 0, 0, 0, 0
 for s in range(6):
     A, B, c, d = split(*customers(s))
     ms = {"로지스틱": logit(), "트리": tree(), "포레스트": forest()}
     cm = {k: cross_val_score(m, A, c, cv=5).mean() for k, m in ms.items()}
     tm = {k: m.fit(A, c).score(B, d) for k, m in ms.items()}
     b = max(cm, key=cm.get)
-    picks.append(b)
+    picks.append(b)  # 평균이 같으면 max는 앞선 후보(로지스틱)를 고른다
     tbest.append(max(tm, key=tm.get))
+    cv_ties += sum(np.isclose(v, cm[b], rtol=0, atol=1e-9) for v in cm.values()) > 1
+    te_ties += sum(np.isclose(v, max(tm.values()), rtol=0, atol=1e-9) for v in tm.values()) > 1
+    solo += tm["포레스트"] > max(tm["로지스틱"], tm["트리"])
     miss += tm[b] < max(tm.values())
     f_win += tm["포레스트"] > tm["로지스틱"]
 assert picks.count("로지스틱") >= 6 and len(set(tbest)) >= 2  # 교차검증 선택은 거의 로지스틱이지만 테스트 최고 모델은 시드마다 달랐다
 assert miss >= 1 and f_win >= 1
+assert (cv_ties, te_ties, solo) == (1, 1, 2)  # 교차검증 1시드·테스트 1시드는 최고가 동점, 포레스트가 단독 최고인 시드 2개
 
 # 지표 선택(실습): 정확도로 고르면 기본, 재현율로 고르면 균형. 훈련 세트의 교차검증으로만 비교한다
 res = {k: cross_validate(m, Xtr, ytr, cv=5, scoring=["accuracy", "recall"]) for k, m in (("기본", logit()), ("균형", logit(class_weight="balanced")))}
