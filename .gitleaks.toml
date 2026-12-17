@@ -12,8 +12,8 @@ regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'''
 keywords = ["@"]
 
 # 허용 목록: 교육용·식별 불가능한 형태만. 정규식은 일치한 문자열 전체에 대해 검사한다.
-[rules.allowlist]
-description = "git 원격 주소, 예약된 예시 도메인, GitHub noreply 주소, GitHub 웹 커밋의 고정 커미터 주소, Claude 공동 작성자 트레일러 주소, Dependabot 트레일러의 GitHub 지원 주소"
+[[rules.allowlists]]
+description = "git 원격 주소, 예약된 예시 도메인, GitHub noreply 주소, GitHub 웹 커밋의 고정 커미터 주소, Claude 공동 작성자 트레일러 주소"
 regexTarget = "match"
 regexes = [
   '''^git@github\.com$''',
@@ -21,5 +21,18 @@ regexes = [
   '''@users\.noreply\.github\.com$''',
   '''^noreply@github\.com$''',
   '''^noreply@anthropic\.com$''',
-  '''^support@github\.com$''',
 ]
+
+# Dependabot 커밋 메시지 트레일러의 GitHub 공개 지원 주소(정확 일치)는 이 세 파일에서만 허용한다. 현재 파일에는 deploy.yml의
+# `trailer=` 변수에만 글자로 나오지만, 이력의 이전 커밋 diff(문서 두 곳과 워크플로의 이전 줄)에도 남아 있고 리베이스 병합 뒤에도
+# 이력 검사가 그 diff를 다시 보므로 경로를 이 세 파일로 둔다. 다른 파일, 유사 주소, 개인 형식 주소는 계속 검출된다.
+[[rules.allowlists]]
+description = "Dependabot 트레일러의 GitHub 지원 주소: 신원 검사 워크플로와 그 정책 문서에 한정"
+condition = "AND"
+paths = [
+  '''^\.github/workflows/deploy\.yml$''',
+  '''^CONTRIBUTING\.md$''',
+  '''^\.github/pull_request_template\.md$''',
+]
+regexTarget = "match"
+regexes = ['''^support@github\.com$''']
