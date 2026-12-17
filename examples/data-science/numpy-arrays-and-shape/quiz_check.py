@@ -60,7 +60,8 @@ assert np.arange(6).reshape(2, 3).flags["C_CONTIGUOUS"] and np.shares_memory(six
 empty_src = np.arange(3)
 empty_view = empty_src[5:]
 assert empty_view.base is empty_src and empty_view.size == 0 and not np.shares_memory(empty_src, empty_view)  # 빈 뷰는 데이터 영역이 없다
-assert not np.shares_memory(np.zeros((0, 3)), np.zeros((0, 3)).reshape(3, 0))
+zero_rows = np.zeros((0, 3))
+assert zero_rows.reshape(3, 0).size == 0 and not np.shares_memory(zero_rows, zero_rows.reshape(3, 0))  # 같은 원본의 빈 reshape
 assert np.shares_memory(empty_src, empty_src[1:])
 assert np.array(5).shape == () and np.array([5]).shape == (1,)
 assert np.array([1, 2, 3]).shape == (3,) and np.array([[1, 2, 3]]).shape == (1, 3)
