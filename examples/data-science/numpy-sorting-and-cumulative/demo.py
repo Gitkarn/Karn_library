@@ -10,7 +10,7 @@ print(np.sort(sales), sales)  # np.sort는 정렬된 복사본이고 sales는 �
 mine = sales.copy()
 print(mine.sort(), mine)  # a.sort()는 제자리에서 정렬하고 None을 돌려준다
 
-order = np.argsort(sales, kind="stable")  # kind="stable"을 지정하면 동점의 원래 순서가 보장된다
+order = np.argsort(sales, kind="stable")  # kind="stable"(또는 stable=True)이면 동점의 원래 순서가 보장된다
 print(order, days[order])  # 위치를 다른 배열에 쓰면 짝을 맞춰 정렬된다
 
 values, counts = np.unique(sales, return_counts=True)  # 중복 없는 값(정렬됨)과 개수
