@@ -1,0 +1,8 @@
+넓이: 12
+Rectangle { width: 5, height: 4 }
+Rectangle {
+    width: 5,
+    height: 4,
+}
+5 x 4
+2.5 m
