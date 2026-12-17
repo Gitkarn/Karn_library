@@ -43,10 +43,12 @@ def dp(x):
 for x in (-2.0, 0.0, 1.0, 2.5):
     assert abs(cen(p, x, 1e-5) - dp(x)) < 1e-6
     assert abs(cen(lambda t: 4 * sq(t), x, 1e-5) - 4 * 2 * x) < 1e-6 and abs(cen(lambda t: sq(t) + cube(t), x, 1e-5) - (2 * x + 3 * x * x)) < 1e-6
-    assert abs(cen(p, x, 1e-5) - (dp(x) + 1)) > 0.5  # dp(x)+1을 넣은 이 검사는 틀린 도함수를 잡는다(허용 오차 1e-6 안의 차이는 못 잡는다)
+    assert abs(cen(p, x, 1e-5) - (dp(x) + 1)) > 0.5  # dp(x)+1을 넣은 이 검사는 틀린 도함수를 잡는다(검사 잔차 |중심차분 - 후보|가 1e-6 미만이면 통과)
     inner = lambda t: sq(t) + 1
     assert abs(cen(lambda t: cube(inner(t)), x, 1e-5) - 3 * sq(inner(x)) * 2 * x) < 1e-5 * (1 + abs(3 * sq(inner(x)) * 2 * x))  # 연쇄 법칙(이름만 다룬다)
-assert abs(cen(p, 2.5, 1e-5) - (dp(2.5) + 1e-8)) < 1e-6  # 허용 오차보다 작은 오류는 검사를 통과한다
+assert abs(cen(p, 2.5, 1e-5) - (dp(2.5) + 1e-8)) < 1e-6  # 참값과 1e-8 다른 후보는 검사 잔차가 1e-6 미만이라 통과한다
+low = dp(2.5) - 9.999e-7
+assert abs(low - dp(2.5)) < 1e-6 and abs(cen(p, 2.5, 1e-5) - low) >= 1e-6  # 참값과 1e-6 미만으로 달라도 잔차가 1e-6 이상이면 실패한다(중심차분 자체의 오차 약 3e-10)
 
 # 도함수가 0이어도 극값이 아닐 수 있고, 극값인데 미분 불가능한 점도 있다
 assert abs(cen(cube, 0.0, 1e-5)) < 1e-9 and all(cube(-t) < cube(0.0) < cube(t) for t in (1e-3, 0.1, 1.0))  # Q2

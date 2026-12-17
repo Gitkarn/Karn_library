@@ -130,6 +130,8 @@ i8 = np.array([8, 8], dtype=np.int8)
 assert i8 @ i8 == -128 and (i8 * i8).sum() == 128 and (i8 * i8).sum().dtype.kind == 'i'  # @는 int8로 넘치고 sum은 승격된다
 j8 = np.array([16, 0], dtype=np.int8)
 assert j8 @ j8 == 0 and int(j8[0]) ** 2 == 256  # 넘친 0을 직교·영벡터 판정에 쓰면 안 된다
+assert np.linalg.norm(j8) == 16.0 and (j8 @ j8) / (np.linalg.norm(j8) * np.linalg.norm(j8)) == 0.0  # 배열 계산 코사인 0: 같은 두 벡터가 직교(90도)로 보인다
+assert int(j8[0]) ** 2 / (16.0 * 16.0) == 1.0  # 정확한 내적 256이면 코사인 1, 각 0도
 i1, i2, i3 = np.array([[100]], dtype=np.int8), np.array([[2]], dtype=np.int8), np.array([[1]], dtype=np.int16)
 assert ((i1 @ i2) @ i3).item() == -56 and (i1 @ (i2 @ i3)).item() == 200  # 결합법칙이 배열 계산에서는 어긋난다
 
