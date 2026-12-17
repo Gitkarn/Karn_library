@@ -15,7 +15,7 @@ print(df["qty"].tolist(), df[["item", "qty"]].columns.tolist())  # 열 하나는
 big = df[df["qty"] >= 10]  # 불리언 마스크로 행 거르기
 print(big.to_string())  # 인덱스 레이블 0, 2, 4가 그대로 남는다
 print(big.loc[2, "item"], big.iloc[1, 0])  # 레이블 2와 위치 1이 같은 행이다
-print(df.loc[1:2, "item"].tolist(), df.iloc[1:2, 0].tolist())  # loc은 끝 포함, iloc은 끝 제외
+print(df.loc[1:2, "item"].tolist(), df.iloc[1:2, 0].tolist())  # loc은 끝 레이블의 행까지 포함, iloc은 끝 제외
 
 mask = (df["qty"] >= 10) & (df["shop"] == "A")  # 비교마다 괄호를 치고 &로 잇는다
 print(df[mask]["item"].tolist(), df[~mask]["item"].tolist())  # ~는 마스크를 뒤집는다
@@ -23,4 +23,4 @@ print(df[mask]["item"].tolist(), df[~mask]["item"].tolist())  # ~는 마스크�
 a = pd.Series([1, 2, 3], index=["x", "y", "z"])
 b = pd.Series([10, 20, 30], index=["z", "y", "w"])
 total = a + b  # 위치가 아니라 레이블이 같은 것끼리 더한다
-print(float(total["y"]), int(total.isna().sum()))  # 한쪽에만 있는 x와 w는 NaN
+print(float(total["y"]), float(total["z"]), int(total.isna().sum()))  # 양쪽에 있는 y·z만 계산되고, 한쪽에만 있는 x와 w는 NaN
