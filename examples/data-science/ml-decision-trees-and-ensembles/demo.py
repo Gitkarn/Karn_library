@@ -30,6 +30,12 @@ for d in (1, 2, 3, 5, None):  # max_depth=None은 깊이 제한이 없다
 dup = DecisionTreeClassifier(random_state=0).fit([[0.0], [0.0], [1.0]], [0, 1, 0])  # 입력이 같은데 레이블이 다른 행
 print("입력이 같은데 레이블이 다른 행이 있으면 깊이 제한이 없어도 훈련 정확도", round(dup.score([[0.0], [0.0], [1.0]], [0, 1, 0]), 3))
 
+r16 = np.random.default_rng(1620)  # 정수 값(0~2)이라 이득이 같은 질문이 생길 수 있는 16행
+X16, y16 = r16.integers(0, 3, (16, 3)), r16.integers(0, 2, 16)
+t3, t4 = (DecisionTreeClassifier(max_depth=d, random_state=0).fit(X16, y16) for d in (3, 4))
+print("동점이 있는 16행, 깊이 1~5의 훈련 정확도", [DecisionTreeClassifier(max_depth=d, random_state=0).fit(X16, y16).score(X16, y16) for d in range(1, 6)])
+print("12행 노드의 첫 질문: 깊이 3 트리 x%d <= %.1f, 깊이 4 트리 x%d <= %.1f" % (t3.tree_.feature[6], t3.tree_.threshold[6], t4.tree_.feature[6], t4.tree_.threshold[6]))
+
 X10 = np.array([[9, 3], [0, 2], [2, 8], [7, 0], [0, 8], [6, 3], [1, 6], [5, 7], [8, 4], [3, 5]], dtype=float)
 y10 = np.array([0, 1, 0, 0, 0, 1, 1, 0, 1, 0])
 for name, A, b in (("10행", X10, y10), ("5번째 행을 뺀 9행", np.delete(X10, 4, 0), np.delete(y10, 4))):
