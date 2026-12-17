@@ -145,7 +145,7 @@ rustc --edition 2024 --out-dir target examples/rust/collections-and-strings/demo
     - 읽기 참조를 `push` 뒤에도 쓰거나 반복을 계속하는 `for x in &v` 안에서 `push`한다(`E0502`).
     - 해시맵 순회 순서에 기대어 출력이 매번 같다고 가정한다.
 
-다음 강의: **08. 오류 처리**(예정)
+다음 강의: **08. 오류 처리와 `Result`**
 
 ## 더 읽기
 
