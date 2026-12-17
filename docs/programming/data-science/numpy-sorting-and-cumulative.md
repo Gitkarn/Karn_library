@@ -29,12 +29,12 @@ print(a, b)
 
 `np.sort(a)`는 오름차순으로 정렬한 새 배열을 돌려주고 `a`는 그대로입니다. `a.sort()`는 `a` 자신을 제자리에서 정렬하고 `None`을 돌려줍니다. 그래서 예측 문제의 답은 `[1 2 3] None`입니다(`a = a.sort()`는 `a`를 `None`으로 만듭니다). 1차원의 내림차순은 `np.sort(a)[::-1]`이고 `nan`이 있으면 맨 앞에 옵니다. 둘 다 2차원 이상에서 `axis`를 생략하면 마지막 축을 따라, 곧 2차원이면 각 행 안에서 정렬합니다. 평탄화해 정렬하는 `axis=None`은 함수 `np.sort`만 받고 메서드 `a.sort(axis=None)`은 `TypeError`입니다.
 
-`np.argsort(a)`는 값 대신 정렬된 순서의 **위치**를 돌려줍니다. 1차원 `a`에서 `a[np.argsort(a)]`는 `np.sort(a)`와 같고, 같은 위치를 다른 배열에 쓰면 짝을 맞춰 정렬됩니다(`days[np.argsort(sales)]`). 같은 값이 여럿일 때 그 원래 순서는 기본값(`quicksort`)이 보장하지 않으므로, 보장하려면 `kind="stable"`(또는 `stable=True`)을 지정합니다. 이 결과를 `[::-1]`로 뒤집으면 같은 값의 순서도 뒤집힙니다.
+`np.argsort(a)`는 값 대신 정렬된 순서의 **위치**를 돌려줍니다. 1차원 `a`에서 `a[np.argsort(a)]`는 `np.sort(a)`와 같고, 같은 위치를 다른 배열에 쓰면 짝을 맞춰 정렬됩니다(`days[np.argsort(sales)]`). 같은 값이 여럿일 때 그 원래 순서는 기본값(`quicksort`)이 보장하지 않으며 `kind="stable"` 또는 `stable=True`로 보장할 수 있습니다. 이 결과를 `[::-1]`로 뒤집으면 같은 값의 순서도 뒤집힙니다.
 
 `np.unique(a)`는 중복을 없앤 값을 (기본값 `sorted=True`에서) 정렬해 돌려주고, `axis`를 주지 않으면 다차원 입력을 평탄화해 처리합니다. `return_counts=True`이면 `(값, 개수)` 두 배열을 돌려주며 같은 위치끼리 짝이고 `axis`를 주지 않았을 때 개수의 합은 `a.size`입니다.
 
 !!! warning "흔한 오해"
-    정렬 결과를 `b = a.sort()`로 받으면 `None`입니다. 또 `argsort`의 기본 결과에서 같은 값의 순서가 지켜진다고 믿기 쉽지만 기본값은 보장하지 않고 `kind="stable"`이나 `stable=True`를 지정해야 보장됩니다. `nan`이 있으면 `sort`는 `nan`을 맨 뒤에 둡니다.
+    정렬 결과를 `b = a.sort()`로 받으면 `None`입니다. 또 `argsort`의 기본 결과에서 같은 값의 순서가 지켜진다고 믿기 쉽지만 기본값은 보장하지 않으며 `kind="stable"` 또는 `stable=True`로 보장할 수 있습니다. `nan`이 있으면 `sort`는 `nan`을 맨 뒤에 둡니다.
 
 ## 이론 2. 누적합과 위치 찾기
 
@@ -130,13 +130,13 @@ python3 examples/data-science/numpy-sorting-and-cumulative/demo.py
 
 ??? question "Q5. `np.argsort`로 같은 값 원소들의 원래 순서가 유지되도록 보장하려면?"
     ??? success "정답과 해설"
-        `kind="stable"`(또는 `stable=True`)을 지정합니다. 기본값은 같은 값의 순서를 보장하지 않습니다.
+        `kind="stable"` 또는 `stable=True`를 지정하면 됩니다. 기본값은 같은 값의 순서를 보장하지 않습니다.
 
 ## 한 장 요약
 
 !!! success "기억할 것 5가지"
     1. `np.sort(a)`는 복사본, `a.sort()`는 제자리이며 `None`을 돌려준다.
-    2. `argsort`는 정렬 순서의 위치를 주고, 같은 값의 원래 순서는 기본값에서 보장되지 않아 `kind="stable"`이나 `stable=True`로 보장한다.
+    2. `argsort`는 정렬 순서의 위치를 주고, 같은 값의 원래 순서는 기본값에서 보장되지 않으며 `kind="stable"` 또는 `stable=True`로 보장할 수 있다.
     3. `unique`는 기본값(`sorted=True`)에서 정렬된 중복 없는 값을 주고 `axis` 없이는 평탄화하며, `return_counts=True`로 개수를 얻는다.
     4. `argmax`·`argmin`은 같은 값이면 첫 위치를 주고, `axis`가 없으면 평탄화한 위치다.
     5. `np.where(조건, x, y)`는 고르고, `np.where(조건)`은 `nonzero`와 같다. `axis`의 기본 방향은 함수마다 달라 직접 쓴다.
