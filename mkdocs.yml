@@ -80,6 +80,7 @@ nav:
           - '22. 평가지표와 데이터 누수': programming/data-science/ml-metrics-and-leakage.md
           - '23. 결정 트리와 앙상블': programming/data-science/ml-decision-trees-and-ensembles.md
           - '24. 과적합과 교차검증': programming/data-science/ml-overfitting-and-cross-validation.md
+          - '25. 미니 프로젝트': programming/data-science/ml-mini-project.md
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md

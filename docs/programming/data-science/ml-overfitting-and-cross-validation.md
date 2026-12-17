@@ -138,7 +138,7 @@ python3 examples/data-science/ml-overfitting-and-cross-validation/demo.py
     - 전체 데이터를 표준화한 뒤 교차검증한다.
     - 시드 하나로 고른 선택을 일반 사실처럼 쓴다.
 
-다음 강의: 머신러닝 입문의 마지막 강의(예정)
+다음 강의: [25. 미니 프로젝트](ml-mini-project.md)
 
 ## 더 읽기
 
