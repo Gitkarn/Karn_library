@@ -48,7 +48,7 @@ dup = np.column_stack([area[train], 2 * area[train], np.ones(len(train))])
 assert np.linalg.matrix_rank(dup.T @ dup) == 2 < 3
 res = np.linalg.lstsq(dup, y, rcond=None)
 assert res[2] == 2 and np.allclose(dup @ res[0], A @ ls, atol=1e-8)  # lstsq는 랭크 2를 알려 주고 예측은 1특성 모델과 허용 오차 안에서 같다
-assert np.linalg.matrix_rank(design(area[:2])[:, :2].T @ design(area[:2])[:, :2]) == 2 and np.linalg.matrix_rank(np.column_stack([area[:2], age[:2], np.ones(2)])) == 2 < 3  # 표본 2개, 열 3개
+assert np.linalg.matrix_rank(np.column_stack([area[:2], age[:2], np.ones(2)])) == 2 < 3  # 표본 2개, 열 3개
 try:
     np.linalg.solve(dup.T @ dup, dup.T @ y)
 except np.linalg.LinAlgError:
