@@ -87,7 +87,7 @@ lo30, hi30 = gamma_cdf(30 - 2 * sqrt(30), 30), 1 - gamma_cdf(30 + 2 * sqrt(30), 
 assert (round(lo30, 4), round(hi30, 4)) == (0.0122, 0.0316)
 z = (rng.exponential(1.0, size=(200_000, 30)).mean(axis=1) - 1) * sqrt(30)  # 시뮬레이션이 정확한 값과 맞는다
 assert abs((z < -2).mean() - lo30) < 0.003 and abs((z > 2).mean() - hi30) < 0.004
-# 독립이 아니면 두 정리 모두 깨진다: 공정한 베르누이 값 하나를 n번 복제해 평균 내면 평균은 처음 값 그대로(분산 1/4, n과 무관)
+# 독립이 없으면 이 두 결론이 보장되지 않는다(전체 복제 예에서는 둘 다 성립하지 않는다): 공정한 베르누이 값 하나를 n번 복제해 평균 내면 평균은 처음 값 그대로(분산 1/4, n과 무관)
 for n in (1, 100):
     cp = [F(sum((b,) * n), n) for b in (0, 1)]  # 두 결과 0, 1 각각 확률 1/2
     assert cp == [0, 1] and sum(c * F(1, 2) for c in cp) == F(1, 2) and sum((c - F(1, 2)) ** 2 * F(1, 2) for c in cp) == F(1, 4)
