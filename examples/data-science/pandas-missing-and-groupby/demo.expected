@@ -1,0 +1,28 @@
+  shop   item   qty  price
+0    A  apple  12.0    3.5
+1    B   pear   7.0    4.0
+2    A   kiwi   NaN    2.5
+3    B  apple   9.0    NaN
+4    C   pear   NaN    6.0
+5    A   pear  15.0    4.0
+False [False, False, True, False, True, False]
+{'shop': 0, 'item': 0, 'qty': 2, 'price': 1}
+43.0 10.75 4
+6 3 [0, 1, 5]
+[12.0, 7.0, 0.0, 9.0, 0.0, 15.0] 2
+{'A': 27.0, 'B': 16.0, 'C': 0.0} {'A': 13.5, 'B': 8.0, 'C': nan}
+  shop  total  avg_price  rows
+0    A   27.0       3.33     3
+1    B   16.0       4.00     2
+2    C    0.0       6.00     1
+['C', 'B', 'A']
+{'pear': 3, 'apple': 2, 'kiwi': 1}
+  shop   item   qty  price  total
+0    A  apple  12.0    3.5   42.0
+1    B   pear   7.0    4.0   28.0
+2    A   kiwi   0.0    2.5    0.0
+3    B  apple   9.0    NaN    NaN
+4    C   pear   0.0    6.0    0.0
+5    A   pear  15.0    4.0   60.0 ['shop', 'item', 'qty', 'price']
+12.0 99.0
+[12.0, 7.0, 0.0, 9.0, 0.0, 15.0]
