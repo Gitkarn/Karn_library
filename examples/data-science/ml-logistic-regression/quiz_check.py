@@ -4,6 +4,7 @@
 import warnings
 
 import numpy as np
+import sklearn
 from sklearn.linear_model import LogisticRegression
 
 hours = np.array([1.0, 1.5, 2.0, 2.5, 3.0, 3.2, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0])
@@ -102,6 +103,7 @@ w, b = descend(x, y, 0.1, 20000)
 assert np.abs(grad(x, y, np.array([w, b]))).max() < 1e-9
 assert set(y.tolist()) == {0, 1}  # 훈련 레이블에 두 종류가 모두 있다
 
+assert sklearn.__version__.startswith("1.10.")  # 본문의 alpha·C 설명은 이 버전의 API다. 핀을 올리면 본문부터 다시 확인한다
 # scikit-learn 1.10: alpha=0이 규제 없음, 기본은 alpha=1.0이고 C는 지원 중단(쓰면 FutureWarning)
 m0 = LogisticRegression(alpha=0.0, max_iter=1000).fit(x[:, None], y)
 m1 = LogisticRegression().fit(x[:, None], y)
