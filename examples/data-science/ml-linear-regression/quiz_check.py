@@ -26,7 +26,7 @@ x3 = np.array([1.0, 2.0, 3.0])
 w3 = np.linalg.lstsq(design(x3), 2 * x3, rcond=None)[0]
 assert np.allclose(w3, [2.0, 0.0], atol=1e-12)
 
-# 이론 1: 해의 유일성은 열 독립(랭크 = 열 수)과 같다. x가 모두 같으면 열이 종속이고, 이 경우 서로 다른 해가 같은 MSE를 준다
+# 이론 1: 이 데이터에서 열 독립(랭크 = 열 수)을 확인한다. x가 모두 같으면 열이 종속이고, 이 경우 서로 다른 해가 같은 MSE를 준다
 assert np.linalg.matrix_rank(design(area[train])) == 2
 same = design(np.full(5, 4.0))
 assert np.linalg.matrix_rank(same) == 1
@@ -47,7 +47,7 @@ assert np.abs(2 * A.T @ (A @ ls - y) / len(y)).max() < 1e-9
 dup = np.column_stack([area[train], 2 * area[train], np.ones(len(train))])
 assert np.linalg.matrix_rank(dup.T @ dup) == 2 < 3
 res = np.linalg.lstsq(dup, y, rcond=None)
-assert res[2] == 2 and np.allclose(dup @ res[0], A @ ls, atol=1e-8)  # lstsq는 랭크 2를 알려 주고 예측은 1특성 모델과 같다
+assert res[2] == 2 and np.allclose(dup @ res[0], A @ ls, atol=1e-8)  # lstsq는 랭크 2를 알려 주고 예측은 1특성 모델과 허용 오차 안에서 같다
 assert np.linalg.matrix_rank(design(area[:2])[:, :2].T @ design(area[:2])[:, :2]) == 2 and np.linalg.matrix_rank(np.column_stack([area[:2], age[:2], np.ones(2)])) == 2 < 3  # 표본 2개, 열 3개
 try:
     np.linalg.solve(dup.T @ dup, dup.T @ y)
@@ -82,7 +82,7 @@ for lr, ok in ((0.1, True), (0.5, True), (0.9, True), (1.1, False), (1.5, False)
 assert np.allclose(np.linalg.eigvalsh(2 * Az.T @ Az / len(y)), [2.0, 2.0], atol=1e-9)  # 표준화한 열의 헤세 행렬 고윳값이 2라서 수렴 조건이 0 < lr < 1
 assert np.linalg.eigvalsh(2 * A.T @ A / len(y)).max() > 1e3  # 표준화 전은 큰 고윳값 때문에 lr 0.1이 훨씬 너무 크다
 
-# 표준화(절편 포함, 열 독립)는 최소제곱 해의 예측을 바꾸지 않는다: 훈련 평균·표준편차로 훈련·테스트를 모두 변환
+# 표준화(절편 포함, 열 독립)는 최소제곱 해의 예측을 허용 오차(1e-9) 안에서 바꾸지 않는다: 훈련 평균·표준편차로 훈련·테스트를 모두 변환
 mz = LinearRegression().fit(((area[train] - m_) / s_)[:, None], y)
 assert np.allclose(mz.predict(((area[test] - m_) / s_)[:, None]), model.predict(area[test, None]), atol=1e-9)
 
