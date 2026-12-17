@@ -1,0 +1,15 @@
+    item shop  qty  price
+0  apple    A   12    3.5
+1   pear    B    7    4.0
+2   kiwi    A   20    2.5
+(5, 4) {'qty': 'i', 'price': 'f'}
+{'item': 5, 'shop': 5, 'qty': 5, 'price': 5}
+[12, 7, 20, 9, 15] ['item', 'qty']
+    item shop  qty  price
+0  apple    A   12    3.5
+2   kiwi    A   20    2.5
+4  grape    A   15    6.0
+kiwi kiwi
+['pear', 'kiwi'] ['pear']
+['apple', 'kiwi', 'grape'] ['pear', 'plum']
+22.0 2
