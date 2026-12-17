@@ -39,15 +39,29 @@ jobs:
             NF != 3 || $2 !~ n || ($3 !~ n && $3 != "noreply@github.com") { print $1 }
           ' "$tmp/idents" > "$tmp/bad-author"
           # 2) 커밋 메시지 전체(Co-authored-by·Signed-off-by 등 모든 트레일러 포함)의 이메일 형식 문자열은 noreply 주소와
-          #    우리 트레일러용 고정 주소만 허용한다. 단 Dependabot이 붙이는 Signed-off-by 트레일러 한 줄은 줄 전체가 정확히 같을 때만
-          #    검사에서 뺀다(주소만 따로 허용하지 않는다). 이름 필드와 그 밖의 메타데이터는 자동 검사하지 않는다(CONTRIBUTING.md).
+          #    우리 트레일러용 고정 주소만 허용한다. 단 Dependabot이 메시지 끝에 붙이는 Signed-off-by 트레일러는 (a) 메시지의 마지막
+          #    비어 있지 않은 줄이고 (b) 줄 전체가 정확히 같으며 (c) 메시지에 정확히 한 번만 나올 때에 한해 그 한 줄만 검사에서 뺀다.
+          #    셋 중 하나라도 어긋나면 아무것도 빼지 않아 주소가 그대로 걸린다(주소만 따로 허용하지 않는다). 제목·본문·반복·뒤에
+          #    다른 줄이 붙은 경우가 이에 해당한다. 이름 필드와 그 밖의 메타데이터는 자동 검사하지 않는다(CONTRIBUTING.md).
           email='[]A-Za-z0-9._%+[-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
           allowed='^([]A-Za-z0-9._%+[-]+@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com)$'
+          trailer='Signed-off-by: dependabot[bot] <support@github.com>'
           cut -f1 "$tmp/idents" > "$tmp/hashes"
           : > "$tmp/bad-message"
           while read -r h; do
             git show -s --format=%B "$h" > "$tmp/message"
-            if grep -Fxv 'Signed-off-by: dependabot[bot] <support@github.com>' "$tmp/message" | grep -Eio "$email" | grep -Eiqv "$allowed"; then
+            T="$trailer" awk '
+              { a[NR] = $0 }
+              NF { last = NR }
+              END {
+                if (last && a[last] == ENVIRON["T"]) {
+                  for (i = 1; i <= NR; i++) if (a[i] == ENVIRON["T"]) c++
+                  if (c == 1) a[last] = ""
+                }
+                for (i = 1; i <= NR; i++) print a[i]
+              }
+            ' "$tmp/message" > "$tmp/checked"
+            if grep -Eio "$email" "$tmp/checked" | grep -Eiqv "$allowed"; then
               echo "$h" >> "$tmp/bad-message"
             fi
           done < "$tmp/hashes"
