@@ -110,9 +110,10 @@ lab = np.r_[np.zeros(90, dtype=int), np.ones(10, dtype=int)]
 idx = np.arange(100).reshape(-1, 1)
 assert [int(lab[te].sum()) for _, te in KFold(5).split(idx)] == [0, 0, 0, 0, 10]
 assert [int(lab[te].sum()) for _, te in StratifiedKFold(5).split(idx, lab)] == [2, 2, 2, 2, 2]
-# 층화는 작은 표본에서 정확히 같은 비율을 보장하지 않는다: 양성 6개, 음성 4개 10행을 4겹으로 나누면 폴드 크기 3, 3, 2, 2에 양성 2, 2, 1, 1개다
+# 층화는 나누어떨어지지 않으면 폴드 비율이 달라질 수 있다: 양성 6개, 음성 4개 10행을 4겹으로 나누면 폴드 크기 3, 3, 2, 2에 양성 2, 2, 1, 1개다(나누어떨어지는 양성 2개, 음성 2개 4행 2겹은 폴드마다 1개로 같다)
 ys = np.array([1] * 6 + [0] * 4)
 assert sorted((int(ys[te].sum()), len(te)) for _, te in StratifiedKFold(4).split(np.zeros((10, 1)), ys)) == [(1, 2), (1, 2), (2, 3), (2, 3)]
+assert [int(t_.sum()) for t_ in (np.array([1, 1, 0, 0])[te] for _, te in StratifiedKFold(2).split(np.zeros((4, 1)), [1, 1, 0, 0]))] == [1, 1]
 # 경계: 어떤 클래스의 표본 수가 폴드 수보다 작으면 UserWarning이고 그 클래스가 없는 테스트 폴드가 생긴다. 모든 클래스가 폴드 수보다 작으면 층화할 수 없어 오류다
 l3 = np.r_[np.zeros(97, dtype=int), np.ones(3, dtype=int)]
 with warnings.catch_warnings(record=True) as w:
@@ -156,7 +157,8 @@ assert sorted(picks) == [3, 3, 3, 5, 5, 8, 8, 8, 8, 8]
 assert min(top_gaps) > 1e-3 and stats[3].mean() - stats[5].mean() > 1e-3  # 선택은 근소한 동점에 의존하지 않는다
 
 # 파이프라인: 폴드마다 표준화 평균은 그 폴드의 훈련 행 평균이고 전체 평균과 다르다. 이 예(규제 없는 선형회귀, 열 독립, 표본 수 48 > 열 수)에서는 전체로 먼저 표준화해도 점수가 같았다(관측).
-# 이 불변은 해가 유일할 때의 조건부 결과다: 아래 4점 반례는 표본 수 < 열 수라 해가 유일하지 않아 표준화 통계에 따라 새 점의 예측이 달라진다
+# 이 불변은 조건부 결과다(절편 포함, 열 독립, 정확한 계산). 아래 반례 둘: 절편이 없으면 열 독립이어도 표준화가 예측을 바꾸고,
+# 절편 포함 열 수보다 표본이 적어 해가 유일하지 않으면 표준화 통계에 따라 새 점의 예측이 달라질 수 있다(훈련 레이블이 [0, 0]이면 해가 유일하지 않아도 같다)
 res = cross_validate(poly(3, True), Xtr, ytr, cv=kf, return_estimator=True)
 for (tr, _), e in zip(kf.split(Xtr), res["estimator"]):
     assert close(e[0].mean_, Xtr[tr].mean(0), 1e-12) and not close(e[0].mean_, Xtr.mean(0), 1e-12)
@@ -176,6 +178,12 @@ for sc_ in (StandardScaler().fit(x4[:2]), StandardScaler().fit(x4)):
     assert Aug.shape == (2, 3) and np.linalg.matrix_rank(Aug) == 2
     outs.append(LinearRegression().fit(Ftr, y4[:2]).predict(Fte))
 assert close(outs[0], [2.0, 3.0], 1e-6) and close(outs[1], [1.2381, 0.71429], 1e-4) and not close(outs[0], outs[1], 1e-3)
+x3, y3 = np.array([[1.0], [2.0], [3.0]]), np.array([1.0, 2.0, 3.0])
+z3 = StandardScaler().fit_transform(x3)
+assert close(LinearRegression(fit_intercept=False).fit(x3, y3).predict(x3), [1, 2, 3], 1e-9) and close(LinearRegression(fit_intercept=False).fit(z3, y3).predict(z3), [-1, 0, 1], 1e-9)
+assert close(LinearRegression().fit(x3, y3).predict(x3), LinearRegression().fit(z3, y3).predict(z3), 1e-9)  # 같은 데이터에 절편을 두면 예측이 같다
+for sc_ in (StandardScaler().fit(x4[:2]), StandardScaler().fit(x4)):
+    assert close(LinearRegression().fit(pf.fit_transform(sc_.transform(x4[:2])), [0.0, 0.0]).predict(pf.fit_transform(sc_.transform(x4[2:]))), [0, 0], 1e-9)
 # 수치 랭크는 단위(스케일)에 따라 달라질 수 있다: 같은 열 구조[1, x, x^2]의 랭크가 x를 1e-9배 하면 3에서 2로 보인다
 xs = np.linspace(0, 1, 10)
 assert np.linalg.matrix_rank(np.c_[np.ones(10), xs, xs ** 2]) == 3 and np.linalg.matrix_rank(np.c_[np.ones(10), xs * 1e-9, (xs * 1e-9) ** 2]) == 2
