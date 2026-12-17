@@ -85,7 +85,7 @@ rustc --edition 2024 --out-dir target examples/rust/error-handling-with-result/d
 
 ## 직접 해 보기
 
-**두 글자열 더하기**를 완성해 봅니다. 목표 출력은 `합 42`와 `정수가 아님`입니다. 맨 위의 `#![allow(unused)]`는 아직 쓰지 않는 값의 경고를 끕니다.
+**두 글자열 더하기**를 완성해 봅니다. 목표 출력은 `합 42`와 `정수가 아님`입니다. 입력은 둘 다 `i32`로 바꿀 수 있고 합도 `i32` 범위 안이라고 가정합니다(합이 범위를 넘으면 기본 빌드에서 덧셈이 패닉하고 `Err`가 아닙니다). 맨 위의 `#![allow(unused)]`는 아직 쓰지 않는 값의 경고를 끕니다.
 
 ```rust
 --8<-- "examples/rust/error-handling-with-result/practice_starter.rs"

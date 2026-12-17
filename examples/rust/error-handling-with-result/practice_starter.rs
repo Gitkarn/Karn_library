@@ -3,7 +3,7 @@
 use std::num::ParseIntError;
 
 fn add_texts(a: &str, b: &str) -> Result<i32, ParseIntError> {
-    // TODO 1: a와 b를 각각 parse::<i32>()하되 ?로 실패를 넘기고, 합을 Ok(...)로 돌려주세요.
+    // TODO 1: a와 b를 각각 parse::<i32>()하되 ?로 실패를 넘기고, 합을 Ok(...)로 돌려주세요(합도 i32 범위 안이라고 가정).
     Ok(0)
 }
 
