@@ -62,7 +62,7 @@ assert pure.get_depth() == 0 and pure.get_n_leaves() == 1 and pure.predict([[100
 const = DecisionTreeClassifier(random_state=0).fit(np.ones((5, 2)), [0, 1, 1, 1, 0])
 assert const.get_depth() == 0 and const.predict([[1.0, 1.0]]).tolist() == [1]
 
-# 깊이와 정확도(시드 0): 훈련 정확도는 깊이를 늘리면서 줄지 않았고, 깊이 1에서는 검증 정확도가 훈련보다 높았다
+# 깊이와 정확도(시드 0, 연속 값이라 동점 없음): 훈련 정확도는 깊이를 늘리면서 줄지 않았고, 깊이 1에서는 검증 정확도가 훈련보다 높았다
 Xt, yt = noisy(0, 80)
 Xv, yv = noisy(1000, 400)
 tr, va = [], []
@@ -92,6 +92,21 @@ assert (full_lt_one, rf_gt, rf_le) == (20, 18, 2)
 # 포레스트도 훈련 데이터에는 잘 맞고 검증 정확도는 그보다 한참 낮다(이 설정의 시드 20개 평균)
 assert min(fr_train) > 0.95 and np.mean(fr_train) - np.mean(fr_val) > 0.2
 
+# 동점이 있으면 깊이마다 따로 학습한 트리의 훈련 정확도가 줄 수 있다: 정수 값 16행에서 random_state=0의 깊이 1~5는 0.625, 0.625, 0.8125, 0.75, 0.8125.
+# 깊이 3과 4 트리는 같은 12행 노드(노드 6)에서 이득이 같은 두 질문 중 다른 것을 골랐다. random_state에 따라 달라서(시드 2는 줄지 않음) 고정 시드의 관측이다
+r16 = np.random.default_rng(1620)
+X16, y16 = r16.integers(0, 3, (16, 3)), r16.integers(0, 2, 16)
+a16 = [DecisionTreeClassifier(max_depth=d, random_state=0).fit(X16, y16).score(X16, y16) for d in range(1, 6)]
+assert a16 == [0.625, 0.625, 0.8125, 0.75, 0.8125] and a16[3] < a16[2]
+a16_s2 = [DecisionTreeClassifier(max_depth=d, random_state=2).fit(X16, y16).score(X16, y16) for d in range(1, 6)]
+assert all(p_ <= q_ for p_, q_ in zip(a16_s2, a16_s2[1:]))
+t3, t4 = (DecisionTreeClassifier(max_depth=d, random_state=0).fit(X16, y16) for d in (3, 4))
+assert t3.tree_.n_node_samples[6] == t4.tree_.n_node_samples[6] == 12
+assert (t3.tree_.feature[6], t3.tree_.threshold[6]) == (0, 0.5) and (t4.tree_.feature[6], t4.tree_.threshold[6]) == (1, 1.5)
+rows12 = np.where(t3.decision_path(X16).toarray()[:, 6])[0]
+g0, g1 = best_gain(X16[rows12], y16[rows12], 0), best_gain(X16[rows12], y16[rows12], 1)
+assert abs(g0 - g1) < 1e-12 and round(g0, 4) == 0.0069 and best_gain(X16[rows12], y16[rows12], 2) <= g0 + 1e-12  # 두 질문의 이득이 같다(동점)
+
 # 입력(모든 특성 값)이 같은데 레이블이 다른 행이 있으면 깊이 제한이 없어도 훈련 정확도는 1이 될 수 없다. 두 행 중 하나는 틀린다. 특성이 둘 이상일 때 한 특성 값만 같으면 나눌 수 있다
 assert DecisionTreeClassifier(random_state=0).fit([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0]], [0, 1, 0]).score([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0]], [0, 1, 0]) == 1.0
 dup = DecisionTreeClassifier(random_state=0).fit([[0.0], [0.0], [1.0]], [0, 1, 0])
@@ -110,8 +125,12 @@ assert roots == [{(1, 6.5)}, {(0, 1.5)}]
 grid = np.array([[i, j] for i in range(10) for j in range(10)], dtype=float)
 assert (DecisionTreeClassifier(random_state=0).fit(X10, y10).predict(grid) != DecisionTreeClassifier(random_state=0).fit(X9, y9).predict(grid)).any()
 
-# 기본 설정: 부트스트랩 표본을 쓰고 분할마다 특성 일부(sqrt)만 후보로 삼는다. 특성이 2개이면 후보는 1개다
+# 기본 설정: 부트스트랩 표본을 쓰고 분할마다 기본 후보 특성 수는 sqrt(특성 수)다(특성이 2개이면 1개).
+# 다만 후보가 상수 특성이라 유효한 분할이 없으면 sklearn은 후보 수를 넘어 더 찾는다: 후보 1개(max_features=1)인데 상수 열 둘이 섞인 3개 열에서도 모든 트리가 정보 있는 열로 나뉜다
 assert RandomForestClassifier().bootstrap is True and RandomForestClassifier().max_features == "sqrt"
+Xk = np.c_[np.ones(40), np.random.default_rng(0).uniform(-1, 1, 40), np.ones(40)]
+fk = RandomForestClassifier(n_estimators=5, max_features=1, random_state=0, n_jobs=1).fit(Xk, (Xk[:, 1] > 0).astype(int))
+assert all(e_.get_depth() >= 1 and e_.tree_.feature[0] == 1 for e_ in fk.estimators_) and fk.score(Xk, (Xk[:, 1] > 0).astype(int)) == 1.0
 # 포레스트의 예측은 트리들의 predict_proba 평균이고(투표가 아니다) predict는 그 argmax다
 f0 = forest().fit(Xt, yt)
 pm = np.mean([e.predict_proba(Xt) for e in f0.estimators_], axis=0)
@@ -125,7 +144,7 @@ assert any((forest(0).fit(Xt, yt).predict(ga) != forest(s).fit(Xt, yt).predict(g
 fr = [forest(s).fit(Xt, yt).score(Xv, yv) for s in range(10)]
 assert round(min(fr), 3) == 0.7 and round(max(fr), 3) == 0.73 and min(fr) > tr_val[0]
 
-# 특성 중요도: 분할이 하나 이상이면 합이 1이고 분할이 없으면 모두 0이다. 이 설정(레이블을 확률 0.2로 뒤집음, 시드 10개)에서 레이블과 무관한 특성 3개가 훈련 데이터 기준으로 합 0.3 넘게 가져갔다
+# 특성 중요도: 줄어든 불순도가 양수일 때만 합이 1로 정규화되고 분할이 없거나 이득이 0이면 모두 0이다(아래 4점 XOR 깊이 1은 분할이 있어도 0). 이 설정(레이블을 확률 0.2로 뒤집음, 시드 10개)에서 레이블과 무관한 특성 3개가 훈련 데이터 기준으로 합 0.3 넘게 가져갔다
 assert not const.feature_importances_.any() and not pure.feature_importances_.any()
 noise_sums = []
 for s in range(10):
