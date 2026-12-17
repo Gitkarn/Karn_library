@@ -39,14 +39,15 @@ jobs:
             NF != 3 || $2 !~ n || ($3 !~ n && $3 != "noreply@github.com") { print $1 }
           ' "$tmp/idents" > "$tmp/bad-author"
           # 2) 커밋 메시지 전체(Co-authored-by·Signed-off-by 등 모든 트레일러 포함)의 이메일 형식 문자열은 noreply 주소와
-          #    우리 트레일러용 고정 주소만 허용한다. 이름 필드와 그 밖의 메타데이터는 자동 검사하지 않는다(CONTRIBUTING.md).
+          #    우리 트레일러용 고정 주소만 허용한다. 단 Dependabot이 붙이는 Signed-off-by 트레일러 한 줄은 줄 전체가 정확히 같을 때만
+          #    검사에서 뺀다(주소만 따로 허용하지 않는다). 이름 필드와 그 밖의 메타데이터는 자동 검사하지 않는다(CONTRIBUTING.md).
           email='[]A-Za-z0-9._%+[-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
           allowed='^([]A-Za-z0-9._%+[-]+@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com)$'
           cut -f1 "$tmp/idents" > "$tmp/hashes"
           : > "$tmp/bad-message"
           while read -r h; do
             git show -s --format=%B "$h" > "$tmp/message"
-            if grep -Eio "$email" "$tmp/message" | grep -Eiqv "$allowed"; then
+            if grep -Fxv 'Signed-off-by: dependabot[bot] <support@github.com>' "$tmp/message" | grep -Eio "$email" | grep -Eiqv "$allowed"; then
               echo "$h" >> "$tmp/bad-message"
             fi
           done < "$tmp/hashes"

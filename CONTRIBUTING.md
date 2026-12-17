@@ -70,13 +70,13 @@ git log -1 --format='%an <%ae> | %cn <%ce>'   # 커밋 뒤마다 확인
 
 숫자 ID와 noreply 주소는 GitHub 설정의 Emails 페이지에서 확인한다. 같은 페이지의 "Keep my email addresses private"와 "Block command line pushes that expose my email"도 켠다(계정 설정이라 저장소에서 강제할 수 없다). 잘못 만든 커밋은 `git commit --amend --reset-author`(마지막 커밋) 또는 `git rebase -r <기준> --exec 'git commit --amend --reset-author --no-edit'`로 고친다.
 
-CI(`pull_request`)는 PR의 모든 커밋에 대해 ① 작성자·커미터 이메일을 위 형식으로, ② 커밋 메시지 전체(`Co-authored-by`·`Signed-off-by` 등 모든 트레일러 포함)의 이메일 형식 문자열을 `*@users.noreply.github.com`, `noreply@github.com`, `noreply@anthropic.com`(Claude 공동 작성자 트레일러)만 허용하도록 검사한다. 어긋나면 이메일 값 없이 커밋 해시와 "비-noreply 신원" 문구만 출력한다. 메시지에는 `user@example.com` 같은 예시 주소도 쓰지 않는다.
+CI(`pull_request`)는 PR의 모든 커밋에 대해 ① 작성자·커미터 이메일을 위 형식으로, ② 커밋 메시지 전체(`Co-authored-by`·`Signed-off-by` 등 모든 트레일러 포함)의 이메일 형식 문자열을 `*@users.noreply.github.com`, `noreply@github.com`, `noreply@anthropic.com`(Claude 공동 작성자 트레일러)만 허용하도록 검사한다. 예외는 Dependabot이 커밋 메시지 끝에 붙이는 `Signed-off-by: dependabot[bot] <support@github.com>` 한 줄뿐이며, 줄 전체가 글자 하나까지 같을 때만 검사에서 뺀다(주소만 따로 허용하지 않는다). 어긋나면 이메일 값 없이 커밋 해시와 "비-noreply 신원" 문구만 출력한다. 메시지에는 `user@example.com` 같은 예시 주소도 쓰지 않는다.
 
 | 경우 | 처리 | 근거 |
 |---|---|---|
-| Dependabot 커밋 | 추가 허용 없이 통과 | 작성자가 봇의 noreply 주소이고 커미터가 GitHub의 고정 주소라 위 규칙으로 충분하다. |
+| Dependabot 커밋 | 작성자·커미터는 위 규칙으로 통과, 메시지 끝의 `Signed-off-by: dependabot[bot] <support@github.com>` 줄 하나만 정확 일치로 제외 | 작성자는 봇의 noreply 주소, 커미터는 GitHub의 고정 주소다. 메시지의 트레일러는 GitHub의 공개 지원 주소이며 개인 정보가 아니다. 같은 주소라도 다른 이름·다른 트레일러·본문·대소문자·공백이 다르면 실패한다. |
 | GitHub 웹 편집·병합 커밋의 커미터 `noreply@github.com` | 커미터에 한해 허용 | 개인 정보가 없고 기여자가 바꿀 수 없다. 작성자 자리에는 허용하지 않는다. |
 | `push`(main) 이벤트 | 검사하지 않음 | main에는 PR 필수·관리자 포함·force-push 금지라 모든 커밋이 PR에서 먼저 검사된다. 병합 때 GitHub이 새로 만드는 커밋의 커미터는 위 고정 주소다. 병합 후 검사는 이미 공개된 뒤라 유출을 막지 못하고 배포만 막는다. |
-| 그 밖의 주소 | 실패 | 허용 목록은 위 두 가지로 최소로 유지한다. |
+| 그 밖의 주소 | 실패 | 허용 목록은 위 경우로 최소로 유지한다. |
 
 한계와 수동 확인 책임: 자동 검사 대상은 이메일 형식의 문자열뿐이다. **이름 필드(작성자·커미터 이름, 트레일러의 이름)와 그 밖의 메타데이터(태그 주석, 브랜치 이름, PR 제목·본문)는 자동으로 검사하지 못하므로 작성자와 리뷰어가 직접 확인할 책임이 있다.** 이메일 검사는 형식 휴리스틱이라 신원 보증이 아니다.
