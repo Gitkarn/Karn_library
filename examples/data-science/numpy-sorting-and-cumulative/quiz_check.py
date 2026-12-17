@@ -19,6 +19,11 @@ assert np.sort(np.array([[3, 1], [2, 0]]))[::-1].tolist() == [[0, 2], [1, 3]]  #
 m = np.array([[3, 1], [2, 0]])
 assert np.sort(m).tolist() == [[1, 3], [0, 2]] and np.sort(m, axis=-1).tolist() == np.sort(m).tolist()  # 생략하면 마지막 축
 assert np.sort(m, axis=0).tolist() == [[2, 0], [3, 1]] and np.sort(m, axis=None).tolist() == [0, 1, 2, 3]
+try:
+    m.copy().sort(axis=None)
+    raise SystemExit("메서드 sort는 axis=None을 받지 않아 TypeError여야 한다")
+except TypeError:
+    pass                                                # 평탄화 정렬은 함수 np.sort만
 assert np.argsort(m).tolist() == [[1, 0], [1, 0]] and np.argsort(m, axis=None).tolist() == [3, 1, 2, 0]  # 같은 기본값
 m.sort(axis=0)
 assert m.tolist() == [[2, 0], [3, 1]]                   # 제자리 정렬도 axis를 받는다
@@ -34,9 +39,13 @@ rng = np.random.default_rng(0)
 many = rng.integers(0, 5, size=300)                     # 동점이 많은 배열
 ref = sorted(range(many.size), key=many.__getitem__)    # 파이썬의 sorted는 안정 정렬
 assert np.argsort(many, kind="stable").tolist() == ref  # kind="stable"은 안정 정렬이다
+assert np.argsort(many, kind="mergesort").tolist() == ref == np.argsort(many, stable=True).tolist()  # stable=True도 같다
+tie = np.array([3, 3, 2, 3])
+assert np.argsort(tie, kind="stable").tolist() == [2, 0, 1, 3] and np.argsort(tie, kind="stable")[::-1].tolist() == [3, 1, 0, 2]  # 뒤집으면 동점 순서도 뒤집힌다
 assert np.array_equal(np.sort(many, kind="stable"), np.sort(many))  # 값만 정렬하면 알고리즘 차이가 없다
 nan = np.array([2.0, np.nan, 1.0])
 assert np.sort(nan)[:2].tolist() == [1.0, 2.0] and np.isnan(np.sort(nan)[2])  # nan은 맨 뒤
+assert np.isnan(np.sort(nan)[::-1][0])                  # 뒤집으면 nan이 맨 앞
 assert np.argmax(nan) == 1 and np.argmin(nan) == 1      # argmax·argmin 모두 첫 nan의 위치
 
 u = np.unique(np.array([[2, 1], [2, 3]]))
@@ -46,6 +55,10 @@ assert vals.tolist() == [1, 2, 3] and cnts.tolist() == [1, 2, 1] and cnts.sum() 
 assert np.unique(np.array([5, 1, 5, 1, 1]), return_counts=True)[1].tolist() == [3, 2]
 assert len(np.unique(np.array([3, 1]), return_counts=True)) == 2
 assert np.unique(np.array([], dtype=np.int64)).size == 0  # 빈 배열이면 빈 결과
+rows = np.array([[2, 1], [2, 1], [1, 0]])
+rv, rc = np.unique(rows, axis=0, return_counts=True)  # axis를 주면 행 단위로 센다
+assert rv.tolist() == [[1, 0], [2, 1]] and rc.tolist() == [1, 2] and rc.sum() == 3 != rows.size
+assert np.unique(np.array([3, 1, 2, 3]), sorted=False).tolist() == [2, 1, 3]  # sorted=False면 정렬을 보장하지 않는다(이 입력의 결과)
 
 assert np.cumsum(np.array([1, 2, 3, 4])).tolist() == [1, 3, 6, 10]
 assert np.cumsum(np.array([4, 1, 3])).tolist() == list(itertools.accumulate([4, 1, 3]))
@@ -67,6 +80,11 @@ assert np.argmax(g, axis=0).shape == (2,) and np.argmax(a2, axis=1).shape == (2,
 assert tuple(int(i) for i in np.unravel_index(np.argmax(g), g.shape)) == (0, 1)
 assert g.max() == 9 and g.flat[np.argmax(g)] == 9
 assert np.argmax(np.array([False, True, True])) == 1 and np.argmax(np.array([False, False, False])) == 0  # True가 없으면 0
+try:
+    np.argmax(np.array([], dtype=bool))
+    raise SystemExit("빈 배열의 argmax는 ValueError여야 한다")
+except ValueError:
+    assert not np.array([], dtype=bool).any()            # any() 검사는 빈 배열에서도 안전하다
 
 flag = np.array([True, False, True, False])
 assert np.where(flag, 10, 20).tolist() == [10, 20, 10, 20]
