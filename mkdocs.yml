@@ -72,6 +72,8 @@ nav:
           - '13. 가설검정 입문': programming/data-science/stats-hypothesis-testing.md
           - '14. 벡터와 행렬': programming/data-science/math-vectors-and-matrices.md
           - '15. 미분과 기울기 벡터': programming/data-science/math-derivatives-and-gradients.md
+          - '16. 경사하강법': programming/data-science/math-gradient-descent.md
+          - '17. 선형대수 요약: 역행렬·고유값·SVD': programming/data-science/math-linear-algebra-summary.md
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md
