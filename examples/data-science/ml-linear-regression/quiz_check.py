@@ -1,5 +1,5 @@
 # 확인 퀴즈와 본문 문장을 실행으로 검증한다. 여기에 적은 assert만 검증되며, 본문 정답과의 일치는 작성자가 맞춘다.
-# 각 문장은 아래의 데이터·분리·학습률에서만 확인한 것이고 일반 정리로 쓰지 않는다. 부동소수 값은 허용 오차로 비교하고
+# 각 문장은 아래의 데이터·분리·학습률에서만 확인한 것이고 일반 정리로 쓰지 않는다. 부동소수 값은 허용 오차로 비교하고(np.allclose는 rtol=0과 atol로 절대 차이만 쓴다)
 # 기대 출력에는 허용 오차 검사 결과와 반올림한 값만 찍는다. 난수는 default_rng 시드를 쓰되 값 자체가 아니라 불변식만 확인한다.
 import numpy as np
 from sklearn.linear_model import LinearRegression
@@ -24,7 +24,7 @@ def fit(cols, idx, **kw):
 # 예측 문제: 한 직선 위의 세 점이면 w = 2, b = 0
 x3 = np.array([1.0, 2.0, 3.0])
 w3 = np.linalg.lstsq(design(x3), 2 * x3, rcond=None)[0]
-assert np.allclose(w3, [2.0, 0.0], atol=1e-12)
+assert np.allclose(w3, [2.0, 0.0], rtol=0, atol=1e-12)
 
 # 이론 1: 이 데이터에서 열 독립(랭크 = 열 수)을 확인한다. x가 모두 같으면 열이 종속이고, 이 경우 서로 다른 해가 같은 MSE를 준다
 assert np.linalg.matrix_rank(design(area[train])) == 2
@@ -32,14 +32,14 @@ same = design(np.full(5, 4.0))
 assert np.linalg.matrix_rank(same) == 1
 ys = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
 for t in ([0.75, 0.0], [0.0, 3.0], [0.5, 1.0]):  # w·4 + b = 3인 서로 다른 (w, b)는 같은 예측과 같은 MSE
-    assert np.allclose(same @ np.array(t), 3.0) and abs(((same @ np.array(t) - ys) ** 2).mean() - 2.0) < 1e-12
+    assert np.allclose(same @ np.array(t), 3.0, rtol=0, atol=1e-12) and abs(((same @ np.array(t) - ys) ** 2).mean() - 2.0) < 1e-12
 
-# 이론 2: 정규방정식·lstsq·sklearn은 이 데이터에서 허용 오차 안에서 같다
+# 이론 2: 정규방정식·lstsq·sklearn은 이 데이터(조건이 양호)에서 절대 차이 1e-8 안에서 같다
 A, y = design(area[train]), price[train]
 ne = np.linalg.solve(A.T @ A, A.T @ y)
 ls, _, rank, _ = np.linalg.lstsq(A, y, rcond=None)
 model = LinearRegression().fit(area[train, None], y)
-assert rank == 2 and np.allclose(ne, ls, atol=1e-8) and np.allclose([*model.coef_, model.intercept_], ls, atol=1e-8)
+assert rank == 2 and np.allclose(ne, ls, rtol=0, atol=1e-8) and np.allclose([*model.coef_, model.intercept_], ls, rtol=0, atol=1e-8)
 # MSE의 기울기는 해에서 0이다(정규방정식은 이 조건이다)
 assert np.abs(2 * A.T @ (A @ ls - y) / len(y)).max() < 1e-9
 
@@ -47,12 +47,21 @@ assert np.abs(2 * A.T @ (A @ ls - y) / len(y)).max() < 1e-9
 dup = np.column_stack([area[train], 2 * area[train], np.ones(len(train))])
 assert np.linalg.matrix_rank(dup.T @ dup) == 2 < 3
 res = np.linalg.lstsq(dup, y, rcond=None)
-assert res[2] == 2 and np.allclose(dup @ res[0], A @ ls, atol=1e-8)  # lstsq는 랭크 2를 알려 주고 예측은 1특성 모델과 허용 오차 안에서 같다
+assert res[2] == 2 and np.allclose(dup @ res[0], A @ ls, rtol=0, atol=1e-8)  # lstsq는 랭크 2를 알려 주고 예측은 1특성 모델과 허용 오차 안에서 같다
 assert np.linalg.matrix_rank(np.column_stack([area[:2], age[:2], np.ones(2)])) == 2 < 3  # 표본 2개, 열 3개
 try:
     np.linalg.solve(dup.T @ dup, dup.T @ y)
 except np.linalg.LinAlgError:
     pass  # 이 환경에서는 오류가 나지만 오류 대신 값이 나오는 환경도 있을 수 있다
+
+# 열이 독립(랭크 2)이어도 조건수가 크면 방법 사이의 일치가 깨진다: x = 1 + 1e-7·arange(8), y = 3x + 1에서 정규방정식은 약 [2.987, 1.013], lstsq는 [3, 1]
+xc = 1 + 1e-7 * np.arange(8)
+Ac, yc_ = design(xc), 3 * xc + 1
+assert np.linalg.matrix_rank(Ac) == 2
+assert np.allclose(np.linalg.lstsq(Ac, yc_, rcond=None)[0], [3, 1], rtol=0, atol=1e-6)
+assert np.allclose(np.linalg.solve(Ac.T @ Ac, Ac.T @ yc_), [2.987, 1.013], rtol=0, atol=5e-3)
+# np.allclose의 기본 rtol 때문에 atol만 쓰면 절대 기준이 아니다
+assert np.allclose([1.000001], [1.0], atol=1e-9) and not np.allclose([1.000001], [1.0], rtol=0, atol=1e-9)
 
 # 조건수가 큰 이 예(x = 1e5 + 0..9, y = 3x + 7)에서 정규방정식의 오차가 lstsq보다 컸다(경향의 예, 일반 정리가 아님)
 xb = 1e5 + np.arange(10.0)
@@ -78,13 +87,13 @@ for lr, ok in ((0.1, True), (0.5, True), (0.9, True), (1.1, False), (1.5, False)
     t = descend(Az, y, lr, 3000)
     assert (t is not None) == ok, lr
     if ok:
-        assert np.allclose([t[0] / s_, t[1] - t[0] * m_ / s_], ls, atol=1e-6), lr
-assert np.allclose(np.linalg.eigvalsh(2 * Az.T @ Az / len(y)), [2.0, 2.0], atol=1e-9)  # 표준화한 열의 헤세 행렬 고윳값이 2라서 수렴 조건이 0 < lr < 1
+        assert np.allclose([t[0] / s_, t[1] - t[0] * m_ / s_], ls, rtol=0, atol=1e-6), lr
+assert np.allclose(np.linalg.eigvalsh(2 * Az.T @ Az / len(y)), [2.0, 2.0], rtol=0, atol=1e-9)  # 표준화한 열의 헤세 행렬 고윳값이 2라서 수렴 조건이 0 < lr < 1
 assert np.linalg.eigvalsh(2 * A.T @ A / len(y)).max() > 1e3  # 표준화 전은 큰 고윳값 때문에 lr 0.1이 훨씬 너무 크다
 
-# 표준화(절편 포함, 열 독립)는 최소제곱 해의 예측을 허용 오차(1e-9) 안에서 바꾸지 않는다: 훈련 평균·표준편차로 훈련·테스트를 모두 변환
+# 표준화(절편 포함, 열 독립)는 최소제곱 해의 예측을 절대 차이 1e-9 안에서 바꾸지 않는다: 훈련 평균·표준편차로 훈련·테스트를 모두 변환
 mz = LinearRegression().fit(((area[train] - m_) / s_)[:, None], y)
-assert np.allclose(mz.predict(((area[test] - m_) / s_)[:, None]), model.predict(area[test, None]), atol=1e-9)
+assert np.allclose(mz.predict(((area[test] - m_) / s_)[:, None]), model.predict(area[test, None]), rtol=0, atol=1e-9)
 
 # 이론 3: score는 R², 평가하는 세트 자신의 평균 기준
 pt = model.predict(area[test, None])
@@ -100,12 +109,29 @@ assert abs(r2(y, np.full(len(y), c))) < 1e-12  # 자기 훈련 세트에서는 0
 shift = LinearRegression(fit_intercept=False).fit(area[train, None], y - 100.0)
 assert shift.score(area[train, None], y - 100.0) < 0
 
-# 절편이 있으면 훈련 잔차의 합이 0 근처, 없으면 이 예에서는 0이 아니다
+# 절편이 있으면 훈련 잔차 합의 절댓값이 1e-9 미만, 없으면 이 예에서는 0이 아니다
 assert abs((y - model.predict(area[train, None])).sum()) < 1e-9
 noint = LinearRegression(fit_intercept=False).fit(area[train, None], y)
 assert abs((y - noint.predict(area[train, None])).sum()) > 0.1
 
-# 특성을 더하면 훈련 R²는 줄지 않는다(절편 포함 최소제곱, 이 예와 난수 열 200개), 테스트 R²는 이 예에서 줄었다
+# R²: y가 상수이면 식의 분모가 0이라 sklearn은 완전 예측 1.0, 아니면 0.0, 평가 표본이 1개이면 경고와 NaN을 돌려준다
+import warnings
+xk = np.array([[-1.0], [-1.0], [1.0], [1.0]])
+mc = LinearRegression().fit(xk, np.full(4, 5.0))
+assert mc.score(xk, np.full(4, 5.0)) == 1.0 and LinearRegression().fit(xk, np.array([1.0, 2.0, 3.0, 4.0])).score(xk, np.full(4, 5.0)) == 0.0
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    assert np.isnan(mc.score(xk[:1], np.full(1, 5.0))) and len(caught) == 1
+# 열을 더해도 훈련 R²가 줄지 않는다는 명제는 정확한 최소제곱의 것이다: 목표 x에 x만 쓰면 1.0, 1e17배 열을 더하면 수치 랭크 절단으로 0.0, 표준화하면 1.0
+tk = np.array([-1.0, -1.0, 1.0, 1.0])
+big = np.column_stack([tk, 1e17 * np.array([-1.0, 1.0, -1.0, 1.0])])
+unit = np.column_stack([tk, np.array([-1.0, 1.0, -1.0, 1.0])])
+assert LinearRegression().fit(tk[:, None], tk).score(tk[:, None], tk) == 1.0
+assert LinearRegression().fit(big, tk).score(big, tk) == 0.0 and LinearRegression().fit(unit, tk).score(unit, tk) == 1.0
+# Q3: 열 [x, 2x, 1]의 랭크는 x가 비상수이면 2, 상수이면 1이다(위 dup는 비상수)
+assert np.linalg.matrix_rank(np.column_stack([np.ones(4), 2 * np.ones(4), np.ones(4)])) == 1
+
+# 이 데이터에서 특성을 더하면 훈련 R²가 줄지 않았다(절편 포함, 연식·번호 열과 난수 열 200개), 테스트 R²는 이 예에서 줄었다
 base, X1 = fit((area,), train)
 tr1, te1 = base.score(X1[train], y), base.score(X1[test], price[test])
 for extra in (age, tag):
@@ -118,7 +144,7 @@ for _ in range(200):
 mt, Xt = fit((area, tag), train)
 assert round(mt.score(Xt[train], y), 3) == 0.963 and round(mt.score(Xt[test], price[test]), 3) == 0.304 and mt.score(Xt[test], price[test]) < te1
 ma, Xa = fit((area, age), train)
-assert round(ma.score(Xa[train], y), 3) == 0.991 and round(ma.score(Xa[test], price[test]), 3) == 0.971 and np.allclose(ma.coef_, [0.044, -0.052], atol=5e-4)
+assert round(ma.score(Xa[train], y), 3) == 0.991 and round(ma.score(Xa[test], price[test]), 3) == 0.971 and np.allclose(ma.coef_, [0.044, -0.052], rtol=0, atol=5e-4)
 
 # 이상치 한 점이 직선을 크게 바꾼다(이 예: 훈련 가격 하나를 1.7에서 9.0으로)
 y_out = y.copy()
