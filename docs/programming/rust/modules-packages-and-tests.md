@@ -29,7 +29,7 @@ fn main() { println!("{}", shop::tax(200)); }
 
 **모듈**(`mod 이름 { ... }`)은 함수·구조체·열거형·다른 모듈을 한 이름 아래 묶고 `shop::total`처럼 `::`로 이은 경로로 부릅니다. 루트 파일(`src/main.rs` 등)의 맨 바깥도 모듈이고 `crate`로 가리킵니다.
 
-모듈 안의 함수·구조체·모듈은 `pub`이 없으면 **비공개**이고, 선언된 모듈과 그 자손 모듈에서만 보입니다(구조체 필드는 따로 `pub`). 경로 `shop::total`을 쓰려면 경로의 각 이름이 부르는 위치에서 보여야 합니다. 루트에 선언한 비공개 `mod shop`은 루트와 그 자손에서 보이므로 거기서 `shop::total`을 부를 수 있습니다. 예측 문제의 `tax`는 `shop`에 선언된 비공개 함수라서 `shop`의 부모인 루트의 `main`에서는 `E0603`입니다(`private_function.rs`). 같은 모듈의 `total`과 자손인 `coupon`·`tests`는 `tax`를 쓸 수 있습니다(`demo.rs`). `shop` 안에 비공개로 선언한 `mod inner`는 `shop` 밖에서 보이지 않아 그 안의 `pub fn`도 `E0603`입니다(`private_module.rs`).
+모듈 안의 함수·구조체·모듈은 `pub`이 없으면 **비공개**이고, 선언된 모듈과 그 자손 모듈에서만 보입니다. 루트에 선언한 비공개 `mod shop`은 루트와 그 자손에서 보입니다. 경로는 쓰는 위치에서 풀리므로 루트에서는 `shop::total()`, 루트의 자손 모듈에서는 `crate::shop::total()`(또는 `super::shop::total()`)로 씁니다. 자손에서 `shop::total()`만 쓰면 `E0433`입니다. 예측 문제의 `tax`는 `shop`의 비공개 함수라서 부모인 루트의 `main`에서는 `E0603`입니다(`private_function.rs`). 같은 모듈의 `total`과 자손인 `coupon`·`tests`는 `tax`를 쓸 수 있습니다(`demo.rs`). `shop` 안에 비공개로 선언한 `mod inner`는 `shop` 밖에서 보이지 않아 그 안의 `pub fn`도 `E0603`입니다(`private_module.rs`).
 
 !!! warning "흔한 오해"
     `pub mod`면 안의 함수도 공개된다고 생각하기 쉽습니다. 함수에 `pub`이 없으면 `pub mod` 안에서도 선언 모듈 밖에서는 `E0603`입니다.
@@ -71,7 +71,7 @@ rustc --edition 2024 --test --out-dir target --crate-name demo_test examples/rus
 --8<-- "examples/rust/modules-packages-and-tests/demo.rs"
 ```
 
-첫 실행은 `220`과 `214`를 출력합니다. 테스트 빌드의 출력에는 CI가 확인하는 다음 줄이 있고 순서와 시간은 실행마다 다릅니다.
+첫 실행은 `220`과 `214`를 출력합니다. 테스트 빌드의 출력에는 CI가 확인하는 다음 줄이 있고, 순서와 시간은 다를 수 있습니다.
 
 ```text
 --8<-- "examples/rust/modules-packages-and-tests/demo.test"
@@ -127,11 +127,11 @@ rustc --edition 2024 --test --out-dir target --crate-name demo_test examples/rus
 ## 한 장 요약
 
 !!! success "기억할 것 5가지"
-    1. 함수·모듈은 `pub`이 없으면 선언된 모듈과 그 자손에서만 보이고, 경로의 이름이 하나라도 안 보이면 `E0603`이다.
+    1. 함수·모듈은 `pub`이 없으면 선언된 모듈과 그 자손에서만 보이고, 비공개라 접근할 수 없으면 `E0603`이다.
     2. `pub mod`여도 안의 함수는 각자 `pub`이 있어야 선언 모듈 밖에서 쓴다. `use`는 공개 범위를 바꾸지 않는다.
-    3. 경로는 `crate::`, `self::`, `super::`로 시작할 수 있다. 안쪽 모듈에서 다른 모듈은 `crate::`나 `super::`로 명시한다.
+    3. 경로는 `crate::`, `self::`, `super::`로 시작할 수 있다. 안쪽 모듈에서 다른 모듈은 `crate::`나 `super::`로 쓴다.
     4. 크레이트는 컴파일 단위, 패키지는 `Cargo.toml`이 묶은 크레이트들이다.
-    5. `#[test]`는 테스트 빌드에서만 실행된다. 줄 순서는 달라지고 실패한 테스트만 `FAILED`다.
+    5. `#[test]`는 테스트 빌드에서만 실행된다. 줄 순서는 달라질 수 있고 실패한 테스트만 `FAILED`다.
 
 !!! failure "가장 흔한 실수 3가지"
     - 밖에서 부를 함수·모듈에 `pub`을 빠뜨린다(`E0603`).
