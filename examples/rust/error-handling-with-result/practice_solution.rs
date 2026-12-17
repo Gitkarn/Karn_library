@@ -4,7 +4,7 @@ use std::num::ParseIntError;
 fn add_texts(a: &str, b: &str) -> Result<i32, ParseIntError> {
     let x = a.parse::<i32>()?;
     let y = b.parse::<i32>()?;
-    Ok(x + y)
+    Ok(x + y) // 합이 i32 범위를 넘으면 기본(디버그) 빌드에서 패닉한다. 입력은 범위 안이라고 가정
 }
 
 fn describe(a: &str, b: &str) -> String {
