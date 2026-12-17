@@ -4,3 +4,62 @@
 .md-typeset pre { border-radius: .5rem; }
 .md-typeset .mermaid { overflow-x: auto; }
 .md-typeset .grid.cards > ul > li { border-radius: .6rem; }
+
+/* 한글은 어절 단위로 줄을 바꾸고, 한 줄보다 긴 토큰만 넘칠 때 끊는다. Material이 링크·인라인 코드·표 링크에 따로 건
+   word-break(break-word·normal)도 같이 덮는다. 코드 블록(pre > code)은 Material 기본(가로 스크롤)을 따른다. */
+.md-typeset,
+.md-typeset :is(a, code, kbd, mark),
+.md-typeset table:not([class]) a,
+.md-nav,
+.md-search-result__article,
+.md-footer__link {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 콜아웃·퀴즈(details)·표는 Material 기본 12.8px라 한글 본문(16px)보다 작다. 15px로 올리고 안쪽 코드는 부모 대비 비율을 .9em으로 맞춘다. */
+.md-typeset .admonition,
+.md-typeset details,
+.md-typeset table:not([class]) {
+  font-size: .75rem;
+}
+.md-typeset :is(.admonition, details, table:not([class])) :is(code, pre) {
+  font-size: .9em;
+}
+.md-typeset :is(.admonition, details, table:not([class])) pre > code {
+  font-size: inherit;
+}
+
+/* 코드 복사 버튼: 터치 대상 24px 이상, 호버가 없는 터치 화면에서도 아이콘이 보이도록 기본색을 진하게(기본값은 7% 불투명). */
+.md-typeset .md-code__button {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .md-code__button:hover,
+.md-typeset .md-code__button.focus-visible {
+  color: var(--md-accent-fg-color);
+}
+
+/* 가로로 스크롤되는 코드 블록: 넘치는 쪽 가장자리에 그림자로 단서를 준다(넘치지 않는 블록에는 보이지 않는다). */
+.md-typeset pre > code {
+  background:
+    linear-gradient(to right, var(--md-code-bg-color) 30%, transparent) left center / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--md-code-bg-color) 30%, transparent) right center / 1.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--md-default-fg-color--lighter), transparent) left center / .6rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--md-default-fg-color--lighter), transparent) right center / .6rem 100% no-repeat scroll;
+  background-color: var(--md-code-bg-color);
+}
+
+/* 대비 보정: 비활성 탭 링크(70%→80% 불투명)와 푸터 저작 문구. */
+.md-tabs__link {
+  opacity: .8;
+}
+.md-tabs__item--active .md-tabs__link,
+.md-tabs__link:focus,
+.md-tabs__link:hover {
+  opacity: 1;
+}
+.md-copyright {
+  color: var(--md-footer-fg-color--light);
+}
