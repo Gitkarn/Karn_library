@@ -148,6 +148,8 @@ best = max(((s * (P @ [w0, w1] + b) > 0).astype(int) == lab).mean() for w0 in np
 assert best == 0.75
 # 이 4점에서 축에 평행한 모든 첫 질문의 정보 이득은 0이라 어느 특성이 첫 질문이 되는지 정할 근거가 없다. 깊이 1 트리는 0.5, 제한 없는 트리는 1.0
 assert best_gain(P, lab, 0) == 0.0 and best_gain(P, lab, 1) == 0.0
+# 분할이 있어도 이득이 0이면 모두 0이다: 4점 XOR의 깊이 1 트리(분할 1개)의 중요도
+assert DecisionTreeClassifier(max_depth=1, random_state=0).fit(P, lab).get_depth() == 1 and not DecisionTreeClassifier(max_depth=1, random_state=0).fit(P, lab).feature_importances_.any()
 assert all(DecisionTreeClassifier(max_depth=1, random_state=s).fit(P, lab).score(P, lab) == 0.5 for s in range(10))
 assert all(DecisionTreeClassifier(random_state=s).fit(P, lab).score(P, lab) == 1.0 for s in range(10))
 lr_acc, tree_acc = [], []
