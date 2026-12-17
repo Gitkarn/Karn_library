@@ -129,7 +129,7 @@ python3 examples/data-science/ml-linear-regression/demo.py
     - 훈련 R²가 높다고 좋은 모델이라 판단한다.
     - R²나 상관만으로 직선 모형이 맞고 인과라고 단정한다.
 
-다음 강의: 머신러닝 입문의 다음 강의(예정)
+다음 강의: **21. 로지스틱 회귀와 분류**
 
 ## 더 읽기
 

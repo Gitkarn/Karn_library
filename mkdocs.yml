@@ -76,6 +76,8 @@ nav:
           - '17. 선형대수 요약: 역행렬·고유값·SVD': programming/data-science/math-linear-algebra-summary.md
           - '19. 머신러닝이란': programming/data-science/ml-what-is-machine-learning.md
           - '20. 선형회귀': programming/data-science/ml-linear-regression.md
+          - '21. 로지스틱 회귀와 분류': programming/data-science/ml-logistic-regression.md
+          - '22. 평가지표와 데이터 누수': programming/data-science/ml-metrics-and-leakage.md
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md
