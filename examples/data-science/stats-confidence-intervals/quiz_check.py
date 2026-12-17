@@ -1,5 +1,8 @@
 # 확인 퀴즈와 본문 문장을 실행으로 검증한다. 여기에 적은 assert만 검증되며, 본문 정답과의 일치는 작성자가 맞춘다.
 # 난수는 값을 단언하지 않고 비율을 이론값과의 넉넉한 허용 오차로만 확인한다(같은 시드의 값은 NumPy 빌드·환경이 다르면 같다는 보장이 없다).
+from fractions import Fraction as F
+from itertools import product
+from math import comb
 from statistics import NormalDist
 
 import numpy as np
@@ -24,21 +27,39 @@ assert not (((m - half <= 50) & (50 <= m + half)).mean() > 0.94)
 assert [round(nd.inv_cdf(p), 3) for p in (0.95, 0.975, 0.995)] == [1.645, 1.960, 2.576]
 assert abs(2 * nd.cdf(1.96) - 1 - 0.95) < 1e-5  # 1.96은 반올림 값이라 정확히 0.95는 아니다
 assert abs(cover(rng.normal(50, 10, (20_000, 5)), 50, sigma=10) - 0.95) < 0.01  # 정규 모집단, σ 기지: n=5도 95%
-assert abs(cover(rng.normal(50, 10, (20_000, 100)), 50) - 0.95) < 0.01  # 정규 모집단, n=100, s 사용
+assert abs(cover(rng.normal(50, 10, (20_000, 100)), 50) - 0.945) < 0.01  # 정규 모집단, n=100, s 사용: 이론 약 0.945
+assert abs(cover(rng.normal(50, 10, (20_000, 30)), 50) - 0.94) < 0.01  # 정규 모집단, n=30, s 사용: 이론 약 0.9403
 assert 0.86 < cover(rng.normal(50, 10, (20_000, 5)), 50) < 0.90  # 정규 모집단, n=5, s 사용: 약 0.88
 assert 0.90 < cover(rng.exponential(1.0, (20_000, 30)), 1.0) < 0.935  # 지수분포 n=30: 약 0.92
 # 독립이 깨지면: 값을 두 번씩 복제(n=100 중 서로 다른 값은 50개)하면 약 0.82
 y = np.repeat(rng.normal(50, 10, (20_000, 50)), 2, axis=1)
 assert 0.80 < cover(y, 50) < 0.86
-# 폭: n을 4배로 하면 s가 비슷할 때 절반 근처, 신뢰수준을 높이면 넓어진다
+# 폭: 독립 추출에서 s와 신뢰수준이 같으면 n을 4배로 할 때 절반, s > 0인 같은 표본에서 신뢰수준을 높이면 넓어진다
 w = lambda n, p: 2 * nd.inv_cdf(p) * 10 / np.sqrt(n)  # 같은 σ를 둔 폭
 assert w(400, 0.975) == w(100, 0.975) / 2 and w(100, 0.995) > w(100, 0.975)
 assert round(w(400, 0.995) / w(100, 0.975), 2) == 0.66  # Q4
-# 이론 1 흔한 오해: 구간 안에 든 관측값 비율은 95%가 아니라 훨씬 작다. x̄는 항상 구간의 중심이다
+# 이론 1 흔한 오해: 구간 안에 든 관측값 비율은 95%가 아니라 훨씬 작다. 대칭인 정규 근사 구간에서는 x̄가 중심이다
 z = rng.normal(50, 10, (1_000, 100))
 mm, hh = z.mean(axis=1), 1.96 * z.std(axis=1, ddof=1) / 10
 inside = ((z >= (mm - hh)[:, None]) & (z <= (mm + hh)[:, None])).mean()
 assert inside < 0.2 and np.all(mm - hh < mm) and np.all(mm < mm + hh)
+
+# 표본이 바뀌면 s도 바뀐다: n이 4배인데 구간이 더 넓다. s = 0이면 신뢰수준과 무관하게 구간이 점이다
+def width(v):
+    return 2 * 1.96 * np.std(v, ddof=1) / np.sqrt(len(v))
+
+
+assert width([0, 2, 0, 2, 0, 2, 0, 100]) > width([0, 2]) and width([5, 5, 5, 5]) == 0
+# 백분위수 부트스트랩 구간은 x̄가 중심이 아니다: [0,0,0,0,10]의 재표본 3125개를 모두 열거하면 평균 2, 구간 [0, 6]
+allm = [np.mean(r) for r in product([0, 0, 0, 0, 10], repeat=5)]
+assert np.mean([0, 0, 0, 0, 10]) == 2 and list(np.percentile(allm, [2.5, 97.5])) == [0, 6]
+# 소표본에서 백분위수 구간이 항상 낮게 덮는 것은 아니다: 공정 베르누이 n=6의 정확한 커버리지는 31/32(0.97)
+cov = F(0)
+for k in range(1, 6):  # k=0, 6은 구간이 한 점이라 0.5를 덮지 못한다(확률 2/64)
+    counts = [comb(6, j) * k**j * (6 - k) ** (6 - j) for j in range(7)]
+    lo_k, hi_k = np.percentile(np.repeat(np.arange(7) / 6, counts), [2.5, 97.5])
+    cov += F(comb(6, k), 64) * (lo_k <= 0.5 <= hi_k)
+assert cov == F(31, 32)
 
 # 이론 2: 반복하면 구간은 움직이고 모수는 고정. 계산된 구간 하나는 덮거나 못 덮는 둘 중 하나
 x = rng.normal(50, 10, (5_000, 100))
