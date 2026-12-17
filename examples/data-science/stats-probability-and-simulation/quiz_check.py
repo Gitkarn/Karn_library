@@ -81,7 +81,7 @@ assert F(1, 3) != F(1, 3) * F(2, 3)                 # P(X=1, Y=1) = 1/3, P(X=1)P
 bit = np.random.default_rng(1).random(10_000) < 0.5
 six = np.tile(bit[:, None], (1, 6))
 assert abs(six.mean() - 0.5) < 0.02 and six[six[:, :5].all(axis=1), 5].all()
-# 두 생성기가 같은 값을 내려면 호출 순서·인자가 같아야 한다
+# 같은 시드·호출 순서·인자면 같은 값. 호출 순서나 인자가 달라지면 달라질 수 있고 일치는 보장되지 않는다(예로 random()을 한 번 더 부르면 달라진다)
 g1, g2 = np.random.default_rng(5), np.random.default_rng(5)
 assert np.array_equal(g1.random(3), g2.random(3))
 g1.random()
