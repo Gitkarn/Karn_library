@@ -12,7 +12,7 @@ def mse(y, pred):  # 평균제곱오차(16강의 손실)
 
 # 가장 단순한 예측기: 회귀는 훈련 레이블의 평균, 분류는 가장 많은 레이블(다수결). 입력 특성은 보지 않는다.
 c = price.mean()
-print("평균 예측기 MSE", round(mse(price, c), 3), "분산", round(float(price.var()), 3))  # 자기 데이터에서는 같다
+print("평균 예측기 MSE", round(mse(price, c), 3), "분산", round(float(price.var()), 3))  # 자기 훈련 데이터에서 평균 예측기의 MSE는 분산이고 반올림한 두 값이 같다
 major = int(np.bincount(spam).argmax())  # 0과 1 중 많은 쪽(같으면 작은 쪽)
 print("다수결", major, "정확도", float((spam == major).mean()))  # 0.6: 모델이 넘어야 할 기준선
 

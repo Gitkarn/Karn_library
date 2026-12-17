@@ -4,7 +4,7 @@ from sklearn.linear_model import LinearRegression
 
 area = np.array([30.0, 35.0, 42.0, 50.0, 55.0, 63.0, 70.0, 78.0, 85.0, 95.0, 40.0, 60.0])  # 면적
 age = np.array([20.0, 8.0, 15.0, 5.0, 12.0, 3.0, 18.0, 10.0, 6.0, 2.0, 25.0, 9.0])  # 건물 연식
-tag = np.array([0.0, 3.0, 0.0, 0.0, 2.0, 1.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0])  # 가격과 상관없이 붙인 번호
+tag = np.array([0.0, 3.0, 0.0, 0.0, 2.0, 1.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0])  # 가격과 관계없이 붙인 번호
 price = np.array([1.2, 1.9, 1.7, 2.7, 2.6, 3.4, 2.9, 3.6, 4.3, 4.9, 1.5, 3.2])  # 레이블
 test = np.array([1, 4, 7, 10])  # 테스트 번호를 직접 정했다. 나머지 8개가 훈련
 train = np.array([i for i in range(12) if i not in test])
@@ -42,7 +42,7 @@ def metrics(yt, p):  # 평가하는 세트 자신의 평균을 기준으로 한 
 
 pt = model.predict(area[test, None])
 mse_t, r2_t = metrics(price[test], pt)
-print("테스트 MSE", round(mse_t, 3), "R²", round(r2_t, 3), "score와 같다", abs(r2_t - model.score(area[test, None], price[test])) < 1e-12)
+print("테스트 MSE", round(mse_t, 3), "R²", round(r2_t, 3), "score와 허용 오차 안에서 같다", abs(r2_t - model.score(area[test, None], price[test])) < 1e-12)
 print("훈련 평균 예측기의 테스트 R²", round(metrics(price[test], np.full(4, y.mean()))[1], 3))
 
 def run(*cols):  # 특성 열을 더 넣어 같은 분리로 훈련 R²와 테스트 R²를 본다
