@@ -72,7 +72,7 @@ with warnings.catch_warnings(record=True) as rec_w:
 assert [r.category.__name__ for r in rec_w] == ["UserWarning"]
 assert quiet(confusion_matrix, zero, zero, labels=[0, 1]).tolist() == [[100, 0], [0, 0]]
 
-# 임계값: 점수 >= t이면 양성. 점수와 레이블이 고정이면 t가 커질 때 양성 예측 집합이 줄어드니 TP가 늘지 않아 재현율은 늘지 않는다
+# 임계값: 점수 >= t이면 양성. 실제 양성이 있고 점수와 레이블이 고정이면 t가 커질 때 양성 예측 집합이 줄어드니 TP가 늘지 않아 재현율은 늘지 않는다
 labels = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])
 score = np.array([0.95, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1])
 grid = np.linspace(0.0, 1.0, 101)
@@ -92,13 +92,18 @@ assert prec_at[0.85] > prec_at[0.75] < prec_at[0.65]
 # 점수가 가장 높은 표본이 음성이면 높은 임계값의 정밀도가 오히려 낮을 수 있다
 l2, s2 = np.array([0, 1, 1, 0]), np.array([0.9, 0.8, 0.7, 0.1])
 assert metrics(l2, (s2 >= 0.85).astype(int))[1] == 0.0 and metrics(l2, (s2 >= 0.65).astype(int))[1] == 2 / 3
-# 반례(본문의 둘째 예): 점수 [.9,.8,.7,.6], 레이블 [0,1,1,1]에서 t를 .6, .7, .8, .9로 올리면 정밀도가 .75, 2/3, .5, 0으로 매번 내려가고 재현율은 늘지 않는다
+# 반례(본문의 둘째 예): 점수 [.9,.8,.7,.6], 레이블 [0,1,1,1]에서 t를 .6, .7, .8, .9로 올리면 정밀도가 .75, 2/3, .5, 0으로 매번 내려가고(실제 양성이 있어) 재현율은 늘지 않는다
 s3, l3 = np.array([0.9, 0.8, 0.7, 0.6]), np.array([0, 1, 1, 1])
 p3 = [metrics(l3, (s3 >= t).astype(int)) for t in (0.6, 0.7, 0.8, 0.9)]
 assert [q[1] for q in p3] == [0.75, 2 / 3, 0.5, 0.0] and all(a[1] > b[1] for a, b in zip(p3, p3[1:]))
 assert all(a[2] >= b[2] for a, b in zip(p3, p3[1:]))
-# 극단: t = 0이면 점수가 모두 0 이상이라 전부 양성(재현율 1, 정밀도는 양성 비율 0.4), t가 최대 점수보다 크면 양성 예측이 없어 정밀도는 정의되지 않는다
+# 극단: 점수가 모두 0 이상이면 t = 0에서 전부 양성이다. 첫 예는 정밀도 0.4(양성 비율)·재현율 1, 본문의 둘째 예는 정밀도 0.75·재현율 1이다
+# 실제 양성이 없으면(점수 [.9,.8], 레이블 [0,0]) 전부 양성이어도 재현율은 정의되지 않고(None) sklearn은 zero_division 값(np.nan이면 NaN)을 준다
+# t가 최대 점수보다 크면 양성 예측이 없어 정밀도는 정의되지 않는다
 assert metrics(labels, (score >= 0.0).astype(int))[1:3] == (0.4, 1.0)
+assert metrics(l3, (s3 >= 0.0).astype(int))[1:3] == (0.75, 1.0)
+yn, sn = np.array([0, 0]), np.array([0.9, 0.8])
+assert metrics(yn, (sn >= 0.0).astype(int))[2] is None and np.isnan(recall_score(yn, (sn >= 0.0).astype(int), zero_division=np.nan))
 assert metrics(labels, (score >= 1.01).astype(int))[1:3] == (None, 0.0)
 # t = 1.0이어도 반올림으로 p가 1.0이 된 표본은 양성이다(수학적으로 p < 1이어도)
 assert 1 / (1 + np.exp(-40.0)) >= 1.0
