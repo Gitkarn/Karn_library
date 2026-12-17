@@ -139,7 +139,7 @@ python3 examples/data-science/ml-metrics-and-leakage/demo.py
     - 분리 전에 전체 데이터로 표준화하거나 특성을 고른다.
     - 복사본이 훈련과 테스트에 나뉜 줄 모른다.
 
-다음 강의: 머신러닝 입문의 다음 강의(예정)
+다음 강의: [23. 결정 트리와 앙상블](ml-decision-trees-and-ensembles.md)
 
 ## 더 읽기
 
