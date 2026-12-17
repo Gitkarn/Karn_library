@@ -21,7 +21,7 @@ print("p' 검사 통과")
 def cube(x):
     return x * x * x  # x = 1에서 도함수의 참값은 3
 
-for h in (0.1, 0.01):  # f가 매끄럽고 h가 충분히 클 때: 전방 오차는 3h + h^2, 중심 오차는 h^2
+for h in (0.1, 0.01):  # h > 0이고 산술이 정확하면 (근삿값 - 참값)은 전방 3h + h^2, 중심 h^2: 여기서는 abs로 찍는다
     print(h, round(abs(forward(cube, 1.0, h) - 3), 4), round(abs(central(cube, 1.0, h) - 3), 4))
 for h in (1e-4, 1e-8, 1e-12):  # float64에서 h가 너무 작으면 f(x + h)와 f(x - h)의 뺄셈이 반올림 오차에 묻힌다
     print(f"{h:.0e}", f"{abs(central(cube, 1.0, h) - 3):.0e}")

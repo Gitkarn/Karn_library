@@ -1,5 +1,5 @@
 # 확인 퀴즈와 본문 문장을 실행으로 검증한다. 여기에 적은 assert만 검증되며, 본문 정답과의 일치는 작성자가 맞춘다.
-# 정수 입력은 ==, 실수는 allclose로 비교한다. 경고(RuntimeWarning)를 일으키는 영벡터 나눗셈은 노름이 0인지 먼저 검사한다.
+# 작은 값의 기본 정수 입력은 ==, 실수는 allclose로 비교한다(고정폭 정수는 넘칠 수 있어 반례를 따로 단언한다). 경고(RuntimeWarning)를 일으키는 영벡터 나눗셈은 노름이 0인지 먼저 검사한다.
 import itertools
 
 import numpy as np
@@ -74,7 +74,7 @@ assert (A @ x).tolist() == [A[i] @ x for i in range(2)] == (5 * A[:, 0] + 6 * A[
 T = np.arange(6).reshape(2, 3)
 assert (T @ np.array([1, 2, 3])).shape == (2,) and (T @ np.array([1, 2, 3])).tolist() == [8, 26]
 y = np.array([-1, 2])
-assert (A @ (x + y)).tolist() == (A @ x + A @ y).tolist() and (A @ (3 * x)).tolist() == (3 * (A @ x)).tolist()  # 선형성(정수는 정확)
+assert (A @ (x + y)).tolist() == (A @ x + A @ y).tolist() and (A @ (3 * x)).tolist() == (3 * (A @ x)).tolist()  # 선형성(이 예의 작은 정수에서는 정확)
 Af, xf, yf = rng.random((2, 2)), rng.random(2), rng.random(2)
 assert np.allclose(Af @ (xf + yf), Af @ xf + Af @ yf) and np.allclose(Af @ (0.3 * xf), 0.3 * (Af @ xf))  # 실수는 allclose
 R = np.array([[0, -1], [1, 0]])
@@ -120,10 +120,18 @@ mats = [np.array(t).reshape(2, 2) for t in itertools.product((0, 1), repeat=4)] 
 same = sum(np.array_equal(X @ Y, Y @ X) for X in mats for Y in mats)
 assert 0 < same < len(mats) ** 2  # 가환인 쌍도 아닌 쌍도 있다
 C = np.array([[2, 0], [1, 1]])
-assert np.array_equal((A @ B) @ C, A @ (B @ C))  # 결합법칙(정수는 정확)
+assert np.array_equal((A @ B) @ C, A @ (B @ C))  # 결합법칙(이 예의 작은 정수에서는 정확)
 f1, f2, f3 = np.array([[0.1]]), np.array([[0.2]]), np.array([[0.3]])
 assert ((f1 @ f2) @ f3).item() != (f1 @ (f2 @ f3)).item() and np.allclose((f1 @ f2) @ f3, f1 @ (f2 @ f3))  # 실수는 반올림 차이
 assert np.array_equal(A @ (B @ x), (A @ B) @ x) and not np.array_equal(A @ (B @ x), B @ (A @ x))  # 합성은 순서가 중요
+
+# 고정폭 정수는 넘칠 수 있다: 수학적 항등식과 배열 계산은 다르다
+i8 = np.array([8, 8], dtype=np.int8)
+assert i8 @ i8 == -128 and (i8 * i8).sum() == 128 and (i8 * i8).sum().dtype.kind == 'i'  # @는 int8로 넘치고 sum은 승격된다
+j8 = np.array([16, 0], dtype=np.int8)
+assert j8 @ j8 == 0 and int(j8[0]) ** 2 == 256  # 넘친 0을 직교·영벡터 판정에 쓰면 안 된다
+i1, i2, i3 = np.array([[100]], dtype=np.int8), np.array([[2]], dtype=np.int8), np.array([[1]], dtype=np.int16)
+assert ((i1 @ i2) @ i3).item() == -56 and (i1 @ (i2 @ i3)).item() == 200  # 결합법칙이 배열 계산에서는 어긋난다
 
 # 퀴즈 2: 영벡터와의 각도는 정의되지 않는다
 assert z @ v == 0 and np.linalg.norm(z) * np.linalg.norm(v) == 0
