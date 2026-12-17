@@ -15,7 +15,7 @@ print(df["qty"].tolist(), df[["item", "qty"]].columns.tolist())  # 열 하나는
 big = df[df["qty"] >= 10]  # 불리언 마스크로 행 거르기
 print(big.to_string())  # 인덱스 레이블 0, 2, 4가 그대로 남는다
 print(big.loc[2, "item"], big.iloc[1, 0])  # 레이블 2와 위치 1이 같은 행이다
-print(df.loc[1:2, "item"].tolist(), df.iloc[1:2, 0].tolist())  # loc은 끝 레이블의 행까지 포함, iloc은 끝 제외
+print(df.loc[1:2, "item"].tolist(), df.iloc[1:2, 0].tolist())  # 앞에서 뒤로 가는 loc은 끝 레이블까지 포함, iloc은 끝 제외
 
 mask = (df["qty"] >= 10) & (df["shop"] == "A")  # 비교마다 괄호를 치고 &로 잇는다
 print(df[mask]["item"].tolist(), df[~mask]["item"].tolist())  # ~는 마스크를 뒤집는다

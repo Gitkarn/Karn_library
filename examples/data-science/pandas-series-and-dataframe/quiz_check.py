@@ -33,6 +33,12 @@ wbuf, nbuf = io.StringIO(), io.StringIO()
 assert wide.info(buf=wbuf) is None and "non-null" not in wbuf.getvalue()  # 열이 101개면 열별 출력을 생략한다
 wide.iloc[:, :100].info(buf=nbuf)
 assert "non-null" in nbuf.getvalue()  # 100열까지는 열별로 찍는다
+small = df.head(3)
+obuf, sbuf = io.StringIO(), io.StringIO()
+with pd.option_context("display.max_info_rows", 2):  # 행 한도를 작게 바꿔 재현하고 옵션은 자동 복원된다
+    assert small.info(buf=obuf) is None and "non-null" not in obuf.getvalue() and "int64" in obuf.getvalue()  # 행이 많으면 개수만 생략
+    assert small.info(buf=sbuf, show_counts=True) is None and "non-null" in sbuf.getvalue()  # show_counts=True로 강제 표시
+assert pd.get_option("display.max_info_rows") == 1690785  # 복원 확인
 assert isinstance(df["qty"].to_numpy(), np.ndarray) and df["qty"].to_numpy().tolist() == [12, 7, 20, 9, 15]
 assert df.head().shape == df.head(10).shape == (5, 4) and df.head(3).shape == (3, 4)  # 기본 5행, 모자라면 있는 만큼
 assert pd.Series([5, 6, 7], index=["a", "b", "c"]).loc["b"] == 6
@@ -59,6 +65,7 @@ try:
     raise SystemExit("튜플은 KeyError여야 한다")
 except KeyError:
     pass
+assert df.loc[2:1].shape == (0, 4) and df.loc[1:2].index.tolist() == [1, 2] and df.iloc[1:2].index.tolist() == [1]  # 뒤에서 앞으로 가는 loc 슬라이스는 두 레이블이 있어도 빈 표
 assert len(df.loc[1:2]) == 2 and len(df.iloc[1:2]) == 1 and len(df.loc[1:3]) == 3 and len(df.iloc[1:3]) == 2  # Q2
 assert df.loc[1:2].index.tolist() == [1, 2] and df.iloc[1:3].index.tolist() == [1, 2]
 assert df.loc[1:2, "item":"qty"].columns.tolist() == ["item", "shop", "qty"]  # 열 슬라이스도 끝 포함
