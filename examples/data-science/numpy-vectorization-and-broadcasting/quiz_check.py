@@ -85,7 +85,7 @@ except TypeError as e:
     assert type(e).__name__ == "UFuncTypeError"
 
 assert (a * a).tolist() == [[1, 4, 9], [16, 25, 36]]     # *는 요소별 곱이다
-assert (a @ a.T).tolist() == [[14, 32], [32, 77]]       # 행렬 곱은 @ (다음 과정에서)
+assert (a @ a.T).tolist() == [[14, 32], [32, 77]]       # 행렬 곱은 @ (5강에서)
 assert [1, 2] + [3] == [1, 2, 3] and (np.array([1, 2]) + np.array([3, 3])).tolist() == [4, 5]
 m = np.array([[80, 90, 70], [60, 75, 80], [100, 90, 90]])
 wrong = m - m.mean(axis=1)
