@@ -62,7 +62,8 @@ assert pure.get_depth() == 0 and pure.get_n_leaves() == 1 and pure.predict([[100
 const = DecisionTreeClassifier(random_state=0).fit(np.ones((5, 2)), [0, 1, 1, 1, 0])
 assert const.get_depth() == 0 and const.predict([[1.0, 1.0]]).tolist() == [1]
 
-# 깊이와 정확도(시드 0, 연속 값이라 동점 없음): 훈련 정확도는 깊이를 늘리면서 줄지 않았고, 깊이 1에서는 검증 정확도가 훈련보다 높았다
+# 깊이와 정확도(시드 0의 고정 예): 훈련 정확도는 깊이를 늘리면서 줄지 않았고, 깊이 1에서는 검증 정확도가 훈련보다 높았다. 특성 값이 연속이어도 서로 다른 후보 질문의 분할 이득은 같을 수 있다(동점):
+# 이 데이터에 제한 없는 트리를 맞춘 노드 16(행 [9, 37, 52, 60])에서 특성 0과 특성 1의 최대 지니 이득이 모두 0.375다
 Xt, yt = noisy(0, 80)
 Xv, yv = noisy(1000, 400)
 tr, va = [], []
@@ -71,6 +72,10 @@ for d in (1, 2, 3, 5, None):
     tr.append(round(m.score(Xt, yt), 3))
     va.append(round(m.score(Xv, yv), 3))
 assert tr == [0.775, 0.812, 0.85, 0.912, 1.0] and va == [0.792, 0.775, 0.733, 0.725, 0.657] and va[0] > tr[0]
+full_ = DecisionTreeClassifier(random_state=0).fit(Xt, yt)
+n16 = np.where(full_.decision_path(Xt).toarray()[:, 16])[0]
+assert full_.tree_.n_node_samples[16] == 4 and n16.tolist() == [9, 37, 52, 60] and full_.tree_.feature[16] == 1
+assert abs(best_gain(Xt[n16], yt[n16], 0) - 0.375) < 1e-12 and abs(best_gain(Xt[n16], yt[n16], 1) - 0.375) < 1e-12
 # 20개 시드의 같은 비교: 시드 20개 모두에서 훈련 정확도가 줄지 않았고, 깊이 제한 없는 트리의 검증 정확도는 깊이 1보다 낮았다(이 설정의 관측)
 full_lt_one = rf_gt = rf_le = 0
 fr_train, fr_val, tr_val = [], [], []
