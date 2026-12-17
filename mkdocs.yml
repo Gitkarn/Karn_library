@@ -66,6 +66,8 @@ nav:
           - '07. 결측치와 그룹 집계': programming/data-science/pandas-missing-and-groupby.md
           - '08. 기술통계: 중심과 퍼짐': programming/data-science/stats-descriptive-statistics.md
           - '09. 확률 기초와 시뮬레이션': programming/data-science/stats-probability-and-simulation.md
+          - '10. 확률분포': programming/data-science/stats-probability-distributions.md
+          - '11. 표본분포와 중심극한정리': programming/data-science/stats-sampling-and-clt.md
       - Rust:
           - Overview: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md

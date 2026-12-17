@@ -140,7 +140,7 @@ python3 examples/data-science/stats-probability-and-simulation/demo.py
     - `P(A|B)`와 `P(B|A)`를 같다고 본다.
     - 연속된 결과 뒤에 반대 결과가 "나올 차례"라고 믿는다.
 
-다음 강의: **10. 표본과 추정** (예정)
+다음 강의: **10. 확률분포**
 
 ## 더 읽기
 
