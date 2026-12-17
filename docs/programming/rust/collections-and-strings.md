@@ -30,7 +30,7 @@ println!("{first}");
 
 원소는 `v[i]`로 읽습니다. 위치는 0부터인 `usize`이고, 길이 이상(범위 밖)이면 실행 중 패닉합니다(`index_out_of_bounds.rs`). 범위 밖일 수 있다면 `v.get(i)`를 쓰고, `Option<&T>`를 06강처럼 `match`나 `if let`으로 다룹니다. 순회는 `for x in &v`(읽기), `for x in &mut v`(각 `*x`를 고침), `for x in v`(벡터를 소비하므로 이후 `v`를 쓰면 `E0382`)입니다.
 
-예측 문제는 `first`가 벡터의 원소를 빌렸는데 `push`가 `&mut`를 요구해서 `E0502`입니다. `push`가 원소를 다른 자리로 옮길 수 있어서, 읽기 참조(`&v[i]`, `for x in &v`)를 `push` 뒤에도 쓰는 경로에서는 막습니다. `for x in &v`는 반복을 계속하는 동안 `v`를 빌리고 있어서 루프 안의 `v.push`도 같은 오류입니다(`push_in_for_loop.rs`). 반대로 `push` 직후 `break`로 루프를 끝내면 그 뒤에 빌림을 쓰지 않아 컴파일됩니다(`push_then_break.rs`, 04강의 마지막 사용 규칙). 
+예측 문제는 `first`가 벡터의 원소를 빌렸는데 `push`가 `&mut`를 요구해서 `E0502`입니다. `push`가 원소를 다른 자리로 옮길 수 있어서, 읽기 참조(`&v[i]`, `for x in &v`)를 `push` 뒤에도 쓰는 경로에서는 막습니다. `for x in &v`는 반복을 계속하는 동안 `v`를 빌리고 있어서 루프 안의 `v.push`도 같은 오류입니다(`push_in_for_loop.rs`). 반대로 `push` 직후 `break`로 루프를 끝내면 그 뒤에 빌림을 쓰지 않아 컴파일됩니다(`push_then_break.rs`, 04강의 마지막 사용 규칙).
 
 !!! warning "흔한 오해"
     읽기 참조라서 `push`와 상관없다고 여기기 쉽습니다. 막히는 것은 `push` 뒤에도 그 참조를 쓰기 때문이고, `i32`처럼 `Copy`인 원소를 `let first = v[0];`으로 복사해 두면 빌림이 아니라서 `push`할 수 있습니다.
