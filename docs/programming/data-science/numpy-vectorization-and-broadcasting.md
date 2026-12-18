@@ -56,7 +56,7 @@ b         (3,)  ->  (1, 3)
 
 ## 이론 3. 집계와 axis
 
-`sum`, `mean`, `min`, `max`는 `a.sum()`이나 `np.sum(a)`로 부릅니다. `axis`가 없으면 모든 원소를 하나로 줄여 값 하나를 돌려줍니다. `axis=k`는 `k`번 축을 따라 합쳐 그 축을 없애므로 결과 `shape`는 원래 모양에서 `k`번 축을 뺀 것입니다. 2행 3열 `a`에서 `a.sum(axis=0)`은 행들을 위에서 아래로 합쳐 열마다 하나(`shape` `(3,)`), `a.sum(axis=1)`은 행마다 하나(`(2,)`)입니다. 없는 축은 `AxisError`(`ValueError`의 한 종류)입니다. 정수 배열의 `mean`은 `float64`입니다.
+`sum`, `mean`, `min`, `max`는 `a.sum()`이나 `np.sum(a)`로 부릅니다. `axis`가 없으면 모든 원소를 하나로 줄여 값 하나를 돌려줍니다(빈 배열의 `min`·`max`는 `initial` 없이는 `ValueError`). `axis=k`는 `k`번 축을 따라 합쳐 그 축을 없애므로 결과 `shape`는 원래 모양에서 `k`번 축을 뺀 것입니다. 2행 3열 `a`에서 `a.sum(axis=0)`은 행들을 위에서 아래로 합쳐 열마다 하나(`shape` `(3,)`), `a.sum(axis=1)`은 행마다 하나(`(2,)`)입니다. 없는 축은 `AxisError`(`ValueError`의 한 종류)입니다. 정수 배열의 `mean`은 `float64`입니다.
 
 합치면 축이 사라져 브로드캐스팅에 바로 쓰기 어렵습니다. `keepdims=True`는 합친 축을 길이 1로 남깁니다. `a / a.sum(axis=1, keepdims=True)`는 `(2, 3)`을 `(2, 1)`로 나눠 각 행을 그 행의 합으로 나눕니다. `nan`이 하나라도 있으면 `sum`과 `mean`은 `nan`이고, 무시하려면 `np.nanmean`을 씁니다.
 
