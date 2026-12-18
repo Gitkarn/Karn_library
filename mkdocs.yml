@@ -104,7 +104,11 @@ nav:
           - '07. 컬렉션과 문자열': programming/rust/collections-and-strings.md
           - '08. 오류 처리와 Result': programming/rust/error-handling-with-result.md
           - '09. 모듈, 패키지, cargo test': programming/rust/modules-packages-and-tests.md
-      - C:
+      - C 입문:
+          - 개요: programming/c-basics/index.md
+          - '00. 컴파일러 설치와 첫 실행': programming/c-basics/install-and-first-run.md
+          - '01. 변수, 기본 자료형, 입출력': programming/c-basics/variables-and-io.md
+      - C (심화):
           - 개요: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
           - '02. 연산자와 변환': programming/c/operators-and-conversions.md

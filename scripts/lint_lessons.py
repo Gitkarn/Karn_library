@@ -22,8 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 새 템플릿을 쓰는 트랙: 강의 폴더 -> 예제 폴더. 여기에 없으면 검사하지 않는다.
 TRACKS = {"python": (ROOT / "docs/programming/python", ROOT / "examples/python"),
           "rust": (ROOT / "docs/programming/rust", ROOT / "examples/rust"),
-          "data-science": (ROOT / "docs/programming/data-science", ROOT / "examples/data-science")}
-SOURCE_EXT = {"python": "py", "rust": "rs", "data-science": "py"}  # 트랙의 예제 소스 확장자
+          "data-science": (ROOT / "docs/programming/data-science", ROOT / "examples/data-science"),
+          "c-basics": (ROOT / "docs/programming/c-basics", ROOT / "examples/c-basics")}
+SOURCE_EXT = {"python": "py", "rust": "rs", "data-science": "py", "c-basics": "c"}  # 트랙의 예제 소스 확장자
 MIN_KB, MAX_KB = 5, 10
 MAX_READ_BYTES = 200 * 1024  # 이보다 큰 파일은 읽지 않고 크기 오류만 보고한다
 MAX_INLINE_LINES = 8  # 파일 포함 없이 본문에 직접 쓸 수 있는 코드 블록의 최대 줄 수
