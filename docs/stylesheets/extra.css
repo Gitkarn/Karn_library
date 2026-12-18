@@ -10,7 +10,28 @@
 .md-typeset h2 { border-bottom: 1px solid var(--md-default-fg-color--lightest); padding-bottom: .35em; }
 .md-typeset pre { border-radius: .5rem; }
 .md-typeset .mermaid { overflow-x: auto; }
+.md-typeset .mermaid-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.md-typeset .mermaid-scroll > .mermaid {
+  min-width: 600px;
+  overflow-x: visible;
+}
 .md-typeset .grid.cards > ul > li { border-radius: .6rem; }
+
+/* 본문 링크 밑줄(WCAG 1.4.1): 색만으로 구분하지 않도록 본문 텍스트 링크에 밑줄을 넣는다.
+   카드(.grid.cards), 버튼(.md-button), 제목 고정 링크(.headerlink), 코드 주석(.md-annotation__index),
+   내비게이션·헤더·푸터·목차(.md-typeset 바깥)는 제외한다. */
+.md-typeset a:where(:not(.headerlink, .md-button, .md-content__button, .md-annotation__index)) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  text-decoration-thickness: from-font;
+}
+.md-typeset .grid.cards a {
+  text-decoration: none;
+}
 
 /* 한글은 어절 단위로 줄을 바꾸고, 한 줄보다 긴 토큰만 넘칠 때 끊는다. Material이 링크·인라인 코드·표 링크에 따로 건
    word-break(break-word·normal)도 같이 덮는다. 코드 블록(pre > code)은 Material 기본(가로 스크롤)을 따른다. */
