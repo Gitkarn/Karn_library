@@ -1,16 +1,22 @@
-{#- Open Graph 태그(이미지 없음). 404.html도 이 파일을 상속한다. -#}
+{#- Open Graph 태그(이미지 없음). 404.html도 이 파일을 상속한다. 값은 striptags·trim 뒤에 판단해 공백뿐이면 폴백하고 폴백도 비면 태그를 내지 않는다. -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
-  {%- set og_desc = (page.meta.description if page and page.meta and page.meta.description else config.site_description) -%}
-  <meta property="og:title" content="{% block og_title %}{{ (page.meta.title if page and page.meta and page.meta.title else (page.title if page and page.title and not page.is_homepage else config.site_name)) | striptags | e }}{% endblock %}">
-  {%- if og_desc %}
-  <meta property="og:description" content="{{ og_desc | striptags | e }}">
+  {%- set og_page_title %}{% block og_title %}{{ page.meta.title if page and page.meta and page.meta.title else "" }}{% endblock %}{% endset -%}
+  {%- set og_t = (og_page_title | striptags | trim) or ((page.title if page and page.title and not page.is_homepage else "") | string | striptags | trim) or (config.site_name | string | striptags | trim) -%}
+  {%- set og_d = ((page.meta.description if page and page.meta and page.meta.description else "") | string | striptags | trim) or (config.site_description | string | striptags | trim) -%}
+  {%- if og_t %}
+  <meta property="og:title" content="{{ og_t | e }}">
+  {%- endif %}
+  {%- if og_d %}
+  <meta property="og:description" content="{{ og_d | e }}">
   {%- endif %}
   <meta property="og:type" content="website">
   {%- if page and page.canonical_url %}
   <meta property="og:url" content="{{ page.canonical_url | e }}">
   {%- endif %}
   <meta property="og:locale" content="ko_KR">
+  {%- if config.site_name %}
   <meta property="og:site_name" content="{{ config.site_name | e }}">
+  {%- endif %}
 {% endblock %}
