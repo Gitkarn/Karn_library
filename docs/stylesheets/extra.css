@@ -157,6 +157,35 @@
   color: var(--md-accent-fg-color);
 }
 
+/* 대비 보정(WCAG 1.4.3, 4.5:1). 해당 요소의 색만 같은 색상에서 밝기만 조금 옮겼다. 다른 색은 건드리지 않는다.
+   - 다크 헤더의 저장소 사실(버전·별·포크): 흰 글자에 Material이 준 opacity .75를 .85로 올린다(헤더 #4051b5 위 4.66:1 → 5.47:1).
+     가져온 직후 .4s 페이드인 동안은 투명도 때문에 대비가 잠시 낮게 측정된다.
+   - 다크 코드 토큰 두 종류만: 숫자 .mi(#e6695b, 코드 배경 #272a35 위 4.45:1 → #e76e60, 4.63:1), 내장 이름 .nb(#9383e2, 4.48:1 → #9686e3, 4.64:1).
+     같은 Material 변수를 쓰는 .m .mb .mf .mh .mo .il(숫자)과 .bp .no(상수)는 건드리지 않아 같은 대비 부족(4.45·4.48:1)이 남는다. 후속으로 변수 값(--md-code-hl-number-color, --md-code-hl-constant-color)을 옮기면 한 번에 고쳐진다.
+   - 검색 결과의 일치 단어(mark)와 결과 개수 문구: 라이트 mark #526cfe → #3b58fe(흰 배경 5.23:1, 선택 항목 #eef0ff 위 4.62:1), 다크 mark → #7489fe(#1e2129 위 5.17:1, 선택 항목 #23293e 위 4.63:1),
+     개수 문구 라이트 #6d6d6d → #6a6a6a(#ededed 위 4.62:1), 다크 #96989f → #a1a3a9(#363840 위 4.64:1). */
+[data-md-color-scheme="slate"] .highlight .mi {
+  color: #e76e60;
+}
+[data-md-color-scheme="slate"] .highlight .nb {
+  color: #9686e3;
+}
+[data-md-color-scheme="slate"] .md-source__facts {
+  opacity: .85;
+}
+[data-md-color-scheme="default"] .md-search-result mark {
+  color: #3b58fe;
+}
+[data-md-color-scheme="slate"] .md-search-result mark {
+  color: #7489fe;
+}
+[data-md-color-scheme="default"] .md-search-result__meta {
+  color: #6a6a6a;
+}
+[data-md-color-scheme="slate"] .md-search-result__meta {
+  color: #a1a3a9;
+}
+
 /* 960px 미만 서랍(Material이 쓰는 폭과 같은 규칙): 닫힌 서랍은 화면 밖(left:-12.1rem)에 있어도 링크가 탭 순서에 남아 포커스가 보이지 않는 곳으로 들어간다.
    닫힌 상태를 visibility:hidden으로 하되, 닫히는 애니메이션(.25s)이 끝난 뒤에 적용하고 열 때는 바로 보이게 해서 슬라이드가 그대로 보이게 한다.
    transition 목록은 Material의 것(transform·box-shadow)에 visibility만 더한 것이다. 960px 이상(태블릿 상시 트리·데스크톱)은 이 블록 밖이라 영향이 없다. */
@@ -170,4 +199,3 @@
     transition-delay: 0s;
   }
 }
-
