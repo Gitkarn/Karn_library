@@ -52,6 +52,7 @@ extra_css:
 extra_javascript:
   - javascripts/tree-scroll.js
   - javascripts/mermaid-scroll.js
+  - javascripts/a11y.js
 nav:
   - 홈: index.md
   - 프로그래밍:

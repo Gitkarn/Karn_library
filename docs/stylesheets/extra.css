@@ -152,3 +152,17 @@
 .md-typeset label.open-search:hover {
   color: var(--md-accent-fg-color);
 }
+
+/* 960px 미만 서랍(Material이 쓰는 폭과 같은 규칙): 닫힌 서랍은 화면 밖(left:-12.1rem)에 있어도 링크가 탭 순서에 남아 포커스가 보이지 않는 곳으로 들어간다.
+   닫힌 상태를 visibility:hidden으로 하되, 닫히는 애니메이션(.25s)이 끝난 뒤에 적용하고 열 때는 바로 보이게 해서 슬라이드가 그대로 보이게 한다.
+   transition 목록은 Material의 것(transform·box-shadow)에 visibility만 더한 것이다. 960px 이상(태블릿 상시 트리·데스크톱)은 이 블록 밖이라 영향이 없다. */
+@media screen and (max-width: 59.984375em) {
+  .md-sidebar--primary {
+    visibility: hidden;
+    transition: transform .25s cubic-bezier(.4, 0, .2, 1), box-shadow .25s, visibility 0s .25s;
+  }
+  [data-md-toggle=drawer]:checked ~ .md-container .md-sidebar--primary {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
