@@ -168,7 +168,7 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/variables-and-io/demo.cpp -o ta
     - `auto s = "Hello";`가 `std::string`이라고 착각한다.
     - 초기화하지 않은 `int`/`double` 지역 변수를 읽거나 입력 실패를 검사하지 않는다.
 
-다음 강의: **02. 조건문과 반복문** (예정)
+다음 강의: [02. 조건문과 반복문 (C++)](conditionals-and-loops.md)
 
 ## 더 읽기
 

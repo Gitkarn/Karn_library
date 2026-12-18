@@ -140,6 +140,8 @@ nav:
           - 개요: programming/cpp-basics/index.md
           - '00. 컴파일러 설치와 첫 실행 (C++)': programming/cpp-basics/install-and-first-run.md
           - '01. 변수, auto, 문자열과 입출력': programming/cpp-basics/variables-and-io.md
+          - '02. 조건문과 반복문 (C++)': programming/cpp-basics/conditionals-and-loops.md
+          - '03. 함수와 참조 기초': programming/cpp-basics/functions-and-references.md
       - C++ (심화):
           - 개요: programming/cpp/index.md
           - '01. 타입과 초기화': programming/cpp/types-and-initialization.md
