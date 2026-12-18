@@ -1,0 +1,4 @@
+점수 개수: 4, 합계: 340
+문자열: Hello (strlen=5, sizeof=6)
+greeting은 "Hello"와 같습니다.
+버퍼 결과: Hello, C17!

@@ -164,7 +164,7 @@ cc -Wall -Wextra -std=c17 examples/c-basics/functions-and-headers/demo.c -o targ
     - 일반 함수 정의를 헤더(`.h`)에 넣어 여러 `.c` 파일 링크 시 중복 정의 오류를 만든다.
     - 비-`void` 함수의 일부 분기에서 `return`을 빠뜨린다.
 
-다음 강의: **04. 배열과 문자열**
+다음 강의: [04. 배열과 문자열 기초](arrays-and-strings.md)
 
 ## 더 읽기
 

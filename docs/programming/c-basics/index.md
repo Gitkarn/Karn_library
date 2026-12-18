@@ -16,8 +16,8 @@ title: C 입문 개요
 | [01. 변수, 기본 자료형, 입출력](variables-and-io.md) | `int`·`double`·`char`, `printf`/`scanf` 기초와 흔한 실수 | 공개 |
 | [02. 조건문과 반복문](conditionals-and-loops.md) | `if`/`else`, `switch`와 fall-through, `for`·`while`·`do-while`, `break`/`continue` | 공개 |
 | [03. 함수와 프로그램 나누기](functions-and-headers.md) | 값 전달, 반환값, 함수 선언·정의, 헤더와 소스 파일 분리 기초 | 공개 |
-| 04. 배열과 문자열 | 고정 크기 배열, 널 종료 문자열(`\0`), 경계 주의 | 예정 |
-| 05. 포인터 기초 | 주소(`&`)와 역참조(`*`), 함수 인자와 배열 연결 | 예정 |
+| [04. 배열과 문자열 기초](arrays-and-strings.md) | 고정 크기 배열, 경계 밖 접근 UB, 널 종료 문자열(`\0`), `strlen`/`strcmp`/`snprintf` | 공개 |
+| [05. 포인터 첫걸음](pointers-basics.md) | 주소(`&`)와 역참조(`*`), `NULL` 검사, 함수 주소 전달, 배열과 포인터 구분 | 공개 |
 | 06. 구조체와 파일 입출력 | `struct`, `fopen`/`fclose`, 입문 마무리 | 예정 |
 
 ## 기존 C 심화 시리즈와의 연결
