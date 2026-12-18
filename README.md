@@ -21,7 +21,7 @@ C·C++는 입문이 아니라 심화 시리즈이며, 입문 수준의 C·C++ �
 Ubuntu/WSL GCC 환경 기준이다. 자세한 내용은 [엔지니어링 워크플로](docs/engineering-workflow.md)를 참고한다.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-data.txt
 python scripts/test_examples.py
 python scripts/test_examples.py --sanitize
 mkdocs build --strict
@@ -30,7 +30,7 @@ mkdocs serve
 
 Rust 예제를 검증하려면 `rustc` 1.85 이상(에디션 2024)이 필요하다. 없으면 `test_examples.py`가 실패하며, Rust 없이 나머지만 확인할 때는 `--track python`처럼 트랙을 지정한다(`--track`은 반복할 수 있다).
 
-데이터 사이언스 트랙의 NumPy·pandas·scikit-learn 예제는 `pip install -r requirements-data.txt`로 고정한 버전이 설치되어 있어야 하며, 없거나 다르면 `test_examples.py`가 실패한다. NumPy·pandas·scikit-learn 없이 다른 트랙만 확인할 때도 `--track python`처럼 지정한다.
+데이터 사이언스 트랙의 NumPy·pandas·scikit-learn 예제는 위 명령의 `requirements-data.txt`로 고정한 버전이 설치되어 있어야 하며, 없거나 다르면 `test_examples.py`가 실패한다. 사이트만 빌드할 때는 `requirements.txt`만 설치해도 되고, NumPy·pandas·scikit-learn 없이 다른 트랙의 예제만 확인할 때도 `--track python`처럼 지정한다.
 
 ## 기여와 공개 정책
 
