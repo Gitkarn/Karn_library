@@ -95,7 +95,7 @@ def check_output(lang, source, stdout):
 
 
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
-MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic", ".main_err")}
+MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic", ".main_err"), "c-basics": (".expected",)}
 COMPANIONS = {"rust": (".test",)}  # allowed only next to .expected
 ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err", ".test", ".stdin")
 
@@ -262,6 +262,40 @@ def run_rust_tests(source, name, tmp):
         raise AssertionError(f"{name} tests must exit {status} with empty stderr and stdout containing {want}, got exit {result.returncode}: {_clip(result.stdout.strip())} {_clip(result.stderr.strip())}")
 
 
+def run_c_basics(source, tmp, sanitize):
+    name = source.relative_to(ROOT / "examples").as_posix()
+    exe = Path(tmp) / "example"
+    exe.unlink(missing_ok=True)
+    flags = ["-Wall", "-Wextra", "-Werror", "-O2"]
+    if sanitize:
+        flags += ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", "-no-pie"]
+    build = ["cc", "-std=c17", *flags, str(source), "-o", str(exe)]
+    try:
+        built = subprocess.run(build, timeout=60, capture_output=True, encoding="utf-8", cwd=ROOT)
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"{name} did not build within 60 seconds") from None
+    if built.returncode:
+        raise AssertionError(f"{name} did not compile: {_clip(built.stderr.strip())}")
+    if built.stderr:
+        raise AssertionError(f"{name} compiled with output on stderr: {_clip(built.stderr)!r}")
+    stdin_file = source.with_suffix(".stdin")
+    stdin_text = stdin_file.read_text(encoding="utf-8") if stdin_file.exists() else ""
+    env = {**os.environ, "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1", "UBSAN_OPTIONS": "halt_on_error=1"}
+    try:
+        result = subprocess.run([str(exe)], input=stdin_text, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT, env=env)
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"{name} timed out after 10 seconds") from None
+    if result.returncode:
+        raise AssertionError(f"{name} exited {result.returncode}: {_clip(result.stderr.strip())}")
+    if result.stderr:
+        raise AssertionError(f"{name} wrote to stderr: {_clip(result.stderr)!r}")
+    if not source.stem.endswith("_starter"):
+        expected = source.with_suffix(".expected").read_text(encoding="utf-8")
+        if result.stdout != expected:
+            raise AssertionError(f"{name} output {_clip(result.stdout)!r} != expected {_clip(expected)!r}")
+    return name, ""
+
+
 # track name -> (collect() -> sources, run(source, tmp, sanitize) -> (name, stdout to show)).
 TRACKS = {
     lang: (lambda lang=lang, ext=ext: collect(lang, ext),
@@ -271,6 +305,7 @@ TRACKS = {
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
 TRACKS["data-science"] = (collect_data_science, run_python)
 TRACKS["rust"] = (collect_rust, run_rust)
+TRACKS["c-basics"] = (lambda: collect_lessons("c-basics", "c"), run_c_basics)
 
 
 def main():
