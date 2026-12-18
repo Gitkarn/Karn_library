@@ -47,6 +47,8 @@ markdown_extensions:
 extra_css:
   - stylesheets/extra.css
   - stylesheets/nav-tablet.css
+extra_javascript:
+  - javascripts/tree-scroll.js
 nav:
   - Home: index.md
   - Programming:
