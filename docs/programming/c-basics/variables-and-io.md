@@ -163,7 +163,7 @@ cc -Wall -Wextra -std=c17 examples/c-basics/variables-and-io/demo.c -o target/de
     - `"%d%c"`처럼 써서 직전 입력의 줄바꿈(`\n`)이 `%c`에 들어간다.
     - 초기화하지 않은 지역 변수를 읽거나 `scanf` 반환값을 확인하지 않는다.
 
-다음 강의: **02. 연산자와 조건문**
+다음 강의: [02. 조건문과 반복문](conditionals-and-loops.md)
 
 ## 더 읽기
 

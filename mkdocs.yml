@@ -108,6 +108,8 @@ nav:
           - 개요: programming/c-basics/index.md
           - '00. 컴파일러 설치와 첫 실행': programming/c-basics/install-and-first-run.md
           - '01. 변수, 기본 자료형, 입출력': programming/c-basics/variables-and-io.md
+          - '02. 조건문과 반복문': programming/c-basics/conditionals-and-loops.md
+          - '03. 함수와 프로그램 나누기': programming/c-basics/functions-and-headers.md
       - C (심화):
           - 개요: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
