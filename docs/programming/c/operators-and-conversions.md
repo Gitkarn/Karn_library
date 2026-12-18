@@ -6,7 +6,7 @@
 
 ## 핵심 개념
 
-정수 승격 후 usual arithmetic conversions가 적용된다. signed overflow는 정의되지 않은 동작이고 unsigned 연산은 모듈러 연산이다.
+정수 승격 후 usual arithmetic conversions가 적용된다. signed overflow는 정의되지 않은 동작이다. 변환 후 결과 타입이 unsigned인 덧셈·뺄셈·곱셈은 그 타입의 범위로 모듈러 연산이다. 그러나 `uint16_t`처럼 int보다 좁은 unsigned 타입은 int로 승격되므로 곱셈이 signed overflow(정의되지 않은 동작)가 될 수 있다.
 
 ## 실행 예제
 
