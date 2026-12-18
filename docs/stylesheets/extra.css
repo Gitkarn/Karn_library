@@ -29,11 +29,19 @@
 .md-typeset :is(.admonition, details, table:not([class])) pre > code {
   font-size: inherit;
 }
+/* 줄 번호 열(.linenos)도 같은 크기·줄 높이여야 번호와 코드 줄이 맞는다. 위 .9em 규칙이 번호 열 pre에만 한 번 더 걸려 어긋나므로 되돌린다. */
+.md-typeset :is(.admonition, details) .highlighttable .linenos {
+  font-size: .9em;
+}
+.md-typeset .highlighttable .linenodiv pre {
+  font-size: inherit;
+}
 
 /* 코드 복사 버튼: 터치 대상 24px 이상, 호버가 없는 터치 화면에서도 아이콘이 보이도록 기본색을 진하게(기본값은 7% 불투명).
    버튼은 블록 오른쪽 위 구석(위 4~34px, 오른쪽 4~34px)에 그려지므로 코드의 위쪽 안쪽 여백을 1.8rem(36px)으로 넓혀
    첫 줄이 버튼 아래에서 시작하게 한다. 가로 여백은 건드리지 않아 가로 스크롤이 새로 생기지 않고,
-   스크롤 끝에서도 글자가 버튼에 가려지지 않는다. 버튼 틀의 안쪽 여백은 0으로 줄여 차지하는 높이를 줄였다. */
+   스크롤 끝에서도 글자가 버튼에 가려지지 않는다. 버튼 틀의 안쪽 여백은 0으로 줄여 차지하는 높이를 줄였다.
+   줄 번호(linenums) 블록은 Material이 번호 열(.highlighttable .linenos)을 따로 만들므로 같은 위쪽 여백을 줘서 번호와 코드 줄이 어긋나지 않게 한다. */
 .md-typeset .md-code__nav {
   padding: 0;
 }
@@ -46,7 +54,8 @@
 .md-typeset .md-code__button.focus-visible {
   color: var(--md-accent-fg-color);
 }
-.md-typeset pre > code {
+.md-typeset pre > code,
+.md-typeset .highlighttable .linenos {
   padding-top: 1.8rem;
 }
 
