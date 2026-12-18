@@ -51,6 +51,7 @@ extra_css:
   - stylesheets/nav-tablet.css
 extra_javascript:
   - javascripts/tree-scroll.js
+  - javascripts/mermaid-scroll.js
 nav:
   - 홈: index.md
   - 프로그래밍:
@@ -59,7 +60,7 @@ nav:
           - '01. 값과 이름': programming/python/values-and-names.md
           - '02. 문자열과 입출력': programming/python/strings-and-io.md
           - '03. 조건문과 불리언': programming/python/conditions-and-booleans.md
-          - '04. 반복문': programming/python/loops.md
+          - '04. 반복문 (Python)': programming/python/loops.md
           - '05. 리스트와 튜플': programming/python/lists-and-tuples.md
           - '06. 딕셔너리와 집합': programming/python/dicts-and-sets.md
           - '07. 함수': programming/python/functions.md
@@ -107,7 +108,7 @@ nav:
           - '01. 자료형과 변수': programming/c/types-and-variables.md
           - '02. 연산자와 변환': programming/c/operators-and-conversions.md
           - '03. 조건문': programming/c/conditionals.md
-          - '04. 반복문': programming/c/loops.md
+          - '04. 반복문 (C)': programming/c/loops.md
           - '05. 함수': programming/c/functions.md
           - '06. 배열': programming/c/arrays.md
           - '07. 포인터': programming/c/pointers.md
