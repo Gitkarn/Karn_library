@@ -1,4 +1,4 @@
-// 접근성 보정. 외부 요청 없음. Material은 960px 미만의 메뉴(서랍) 버튼에 키보드 조작을 주지 않는다(서랍을 열 수 없고, 닫힌 서랍의 링크로 보이지 않게 포커스가 간다).
+// 접근성 보정. 외부 요청 없음. Material은 960px 미만의 메뉴(서랍) 버튼과 코드 복사 알림에 키보드·스크린리더 처리를 하지 않는다.
 document$.subscribe(() => {
   const drawer = document.getElementById("__drawer");
   const menu = document.querySelector("label.md-header__button[for=__drawer]");
@@ -34,5 +34,11 @@ document$.subscribe(() => {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && drawer.checked && narrow.matches && !document.getElementById("__search")?.checked) drawer.click();
     });
+  }
+  // 코드 복사 알림(.md-dialog)은 opacity로만 숨겨져 접근성 트리에 남으므로 live region 속성만 주면 문구가 바뀔 때 읽힌다.
+  const dialog = document.querySelector("[data-md-component=dialog]");
+  if (dialog) {
+    dialog.setAttribute("role", "status");
+    dialog.setAttribute("aria-live", "polite");
   }
 });
