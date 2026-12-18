@@ -51,6 +51,9 @@ extra_css:
   - stylesheets/nav-tablet.css
 extra_javascript:
   - javascripts/tree-scroll.js
+# 집필 가이드는 탭과 트리에서 숨기고 링크와 검색으로만 연다.
+not_in_nav: |
+  /meta/lesson-template.md
 nav:
   - 홈: index.md
   - 프로그래밍:
@@ -156,6 +159,5 @@ nav:
           - '28. 메모리 모델 (초안)': programming/cpp/memory-model.md
           - '29. 최적화 (초안)': programming/cpp/optimization.md
           - '30. 프로파일링 (초안)': programming/cpp/profiling.md
-  - 집필 가이드: meta/lesson-template.md
   - 엔지니어링 워크플로: engineering-workflow.md
   - 로드맵: roadmap.md
