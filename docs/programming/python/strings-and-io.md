@@ -161,7 +161,7 @@ python3 examples/python/strings-and-io/demo.py
     1. 문자열은 문자의 나열이고 만든 뒤에는 바뀌지 않는다(불변).
     2. 인덱스는 0부터이고 음수는 뒤에서부터다. 슬라이스 `s[a:b]`는 b를 뺀다.
     3. 메서드는 원본을 바꾸지 않는다. `strip`·`upper`·`replace` 같은 변환 메서드의 새 문자열은 이름에 붙여야 쓸 수 있다.
-    4. `input()`은 항상 `str`이다. 계산하려면 `int()`나 `float()`로 바꾼다.
+    4. `input()`은 `str`을 주고 입력이 끝나면 `EOFError`다. 계산하려면 `int()`나 `float()`로 바꾼다.
     5. f-string의 `{값:서식}`으로 출력을 다듬고, `len`은 바이트가 아니라 문자 수를 센다.
 
 !!! failure "가장 흔한 실수 3가지"
