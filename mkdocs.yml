@@ -1,5 +1,6 @@
 site_name: Karn Library
 site_url: https://gitkarn.github.io/Karn_library/
+site_description: 일반 교과서 수준의 공개 지식을 한국어로 정리한 프로그래밍 강의 저장소입니다. Python, 데이터 사이언스, Rust, C, C++ 강의와 CI가 실행해 검사하는 예제 코드를 제공합니다.
 repo_url: https://github.com/Gitkarn/Karn_library
 theme:
   name: material
@@ -51,10 +52,10 @@ extra_css:
 extra_javascript:
   - javascripts/tree-scroll.js
 nav:
-  - Home: index.md
-  - Programming:
+  - 홈: index.md
+  - 프로그래밍:
       - Python:
-          - Overview: programming/python/index.md
+          - 개요: programming/python/index.md
           - '01. 값과 이름': programming/python/values-and-names.md
           - '02. 문자열과 입출력': programming/python/strings-and-io.md
           - '03. 조건문과 불리언': programming/python/conditions-and-booleans.md
@@ -64,7 +65,7 @@ nav:
           - '07. 함수': programming/python/functions.md
           - '08. 모듈, 예외, 텍스트 파일': programming/python/modules-exceptions-and-files.md
       - 데이터 사이언스 (NumPy·pandas·통계·수학·머신러닝):
-          - Overview: programming/data-science/index.md
+          - 개요: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md
           - '02. 인덱싱, 슬라이싱, 불리언 마스크': programming/data-science/numpy-indexing-and-masks.md
           - '03. 벡터 연산과 브로드캐스팅': programming/data-science/numpy-vectorization-and-broadcasting.md
@@ -90,7 +91,7 @@ nav:
           - '24. 과적합과 교차검증': programming/data-science/ml-overfitting-and-cross-validation.md
           - '25. 미니 프로젝트': programming/data-science/ml-mini-project.md
       - Rust:
-          - Overview: programming/rust/index.md
+          - 개요: programming/rust/index.md
           - '00. 설치와 cargo 첫 실행': programming/rust/install-and-cargo.md
           - '01. 값, 변수, 타입': programming/rust/variables-and-types.md
           - '02. 함수와 제어 흐름': programming/rust/functions-and-control-flow.md
@@ -102,7 +103,7 @@ nav:
           - '08. 오류 처리와 Result': programming/rust/error-handling-with-result.md
           - '09. 모듈, 패키지, cargo test': programming/rust/modules-packages-and-tests.md
       - C:
-          - Overview: programming/c/index.md
+          - 개요: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
           - '02. 연산자와 변환': programming/c/operators-and-conversions.md
           - '03. 조건문': programming/c/conditionals.md
@@ -124,7 +125,7 @@ nav:
           - '19. 캐시와 지역성': programming/c/cache-and-locality.md
           - '20. 성능 측정': programming/c/performance-measurement.md
       - C++:
-          - Overview: programming/cpp/index.md
+          - 개요: programming/cpp/index.md
           - '01. 타입과 초기화': programming/cpp/types-and-initialization.md
           - '02. const와 constexpr': programming/cpp/const-and-constexpr.md
           - '03. 함수': programming/cpp/functions.md
@@ -156,5 +157,5 @@ nav:
           - '29. 최적화 (초안)': programming/cpp/optimization.md
           - '30. 프로파일링 (초안)': programming/cpp/profiling.md
   - 집필 가이드: meta/lesson-template.md
-  - Engineering workflow: engineering-workflow.md
-  - Roadmap: roadmap.md
+  - 엔지니어링 워크플로: engineering-workflow.md
+  - 로드맵: roadmap.md
