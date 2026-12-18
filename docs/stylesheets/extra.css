@@ -120,3 +120,14 @@
 .md-typeset details.question > summary::after {
   color: var(--quiz-question);
 }
+
+/* 404 페이지의 "검색 열기"는 헤더의 검색 아이콘과 같은 라벨(for="__search")이다. 링크 색을 그대로 써서 다크에서도 대비가 유지된다.
+   키보드는 헤더 검색창(Tab)과 `/` 키로 같은 일을 한다. */
+.md-typeset label.open-search {
+  color: var(--md-typeset-a-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.md-typeset label.open-search:hover {
+  color: var(--md-accent-fg-color);
+}
