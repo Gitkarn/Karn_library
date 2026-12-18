@@ -1,0 +1,5 @@
+line: C++20
+line: RAII
+div: 5
+caught: divisor must not be zero
+p_null: yes, *q: 42
