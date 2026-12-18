@@ -199,3 +199,14 @@
     transition-delay: 0s;
   }
 }
+
+/* 인쇄: 퀴즈 정답·해설(닫힌 details)을 펼쳐 찍고, 화면에서만 쓰는 코드 복사 버튼 틀은 숨긴다. Material은 인쇄 때 details를 JS로 여는데(beforeprint),
+   JS 없이 인쇄하거나 인쇄 미디어를 흉내 내는 도구(PDF 변환 등)에서도 펼쳐지도록 CSS로 한 번 더 한다. 화면 표시는 그대로다. */
+@media print {
+  .md-typeset details::details-content {
+    content-visibility: visible;
+  }
+  .md-typeset .md-code__nav {
+    display: none;
+  }
+}
