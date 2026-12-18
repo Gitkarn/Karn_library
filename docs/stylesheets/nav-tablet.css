@@ -1,0 +1,103 @@
+/* 가로 태블릿(960~1219px)에서도 좌측 트리를 항상 보이게 한다.
+   Material 9.8.2는 1220px 미만에서 좌측 트리를 햄버거 서랍으로 바꾼다. 이 파일은 그 폭 구간에서만 데스크톱 배치(탭, 고정 좌측 트리, 접이식 항목)를
+   되살린다. 아래 "서랍 규칙 되돌리기"는 Material의 (max-width: 76.234375em) 규칙을 한 줄씩 되돌리고, "데스크톱 규칙"은 같은 버전의
+   (min-width: 76.25em) 규칙을 옮긴 것이다. Material을 올리면 이 파일을 다시 대조해야 한다(requirements.txt의 mkdocs-material 버전과 함께 본다).
+   960px 미만(모바일·세로 태블릿)은 기존 서랍을 그대로 쓴다. 좌측 트리의 높이를 맞추는 Material JS는 1220px 이상에서만 돌기 때문에
+   이 구간의 스크롤 영역 높이는 CSS(max-height)로 대신한다(맨 위에서 트리가 시작하는 y=150px을 뺀 값이라 처음 화면에서 잘리지 않고, 스크롤해 붙은 뒤에는 아래에 약 78px이 남는다). */
+@media screen and (min-width: 60em) and (max-width: 76.234375em) {
+  /* 헤더: 햄버거를 숨기고 로고와 탭을 보인다. 탭의 [hidden]은 숨김 상태에서 JS가 처음 계산한 값이라 되돌린다. */
+  .md-header__button[for=__drawer] { display: none; }
+  .md-header__button.md-logo { display: block; }
+  [dir=ltr] .md-header__source { margin-left: 1.4rem; }
+  .md-tabs { display: block; }
+  .md-tabs[hidden] .md-tabs__link { opacity: 1; transform: none; transition: none; }
+  .md-path { margin: 0 1.2rem; }
+  [dir=ltr] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner { margin-left: 1.2rem; }
+  [dir=ltr] .md-sidebar--secondary:not([hidden]) ~ .md-content > .md-content__inner { margin-right: 1.2rem; }
+
+  /* 서랍 규칙 되돌리기: 좌측 사이드바 */
+  [dir=ltr] .md-sidebar--primary { left: auto; }
+  .md-sidebar--primary {
+    position: sticky; top: 2.4rem; z-index: auto; height: 0;
+    background-color: transparent; transition: none; transform: none;
+  }
+  [data-md-toggle=drawer]:checked ~ .md-container .md-sidebar--primary { box-shadow: none; transform: none; }
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    position: static; margin: 0 .2rem; overflow-y: auto; scroll-snap-type: none;
+    max-height: calc(100vh - 7.5rem);
+  }
+  [data-md-toggle=drawer]:checked ~ .md-overlay { display: none; }
+
+  /* 서랍 규칙 되돌리기: 트리 */
+  .md-nav--primary, .md-nav--primary .md-nav {
+    position: static; z-index: auto; display: block; height: auto; background-color: transparent;
+  }
+  .md-nav--primary .md-nav__item, .md-nav--primary .md-nav__title { font-size: inherit; line-height: inherit; }
+  .md-nav--primary .md-nav__title {
+    position: static; height: auto; padding: 0 .6rem; color: var(--md-default-fg-color--light);
+    white-space: normal; cursor: default; background-color: transparent;
+  }
+  .md-nav--primary .md-nav__title[for=__drawer] { color: var(--md-default-fg-color--light); background-color: transparent; font-weight: 700; }
+  .md-nav--primary .md-nav__title ~ .md-nav__list {
+    overflow-y: visible; touch-action: auto; scroll-snap-type: none; background-color: transparent; box-shadow: none;
+  }
+  .md-nav--primary .md-nav__item { border-top: 0; }
+  .md-nav--primary .md-nav__link { padding: 0; margin-top: .625em; }
+  .md-nav--primary .md-nav__link .md-nav__icon { margin-right: 0; width: .9rem; height: .9rem; font-size: inherit; }
+  .md-nav--primary .md-nav__link .md-nav__icon:after { display: inline-block; }
+  .md-nav__toggle ~ .md-nav, .md-nav__toggle:checked ~ .md-nav { transform: none; }
+
+  /* 데스크톱 규칙(Material 9.8.2의 min-width: 76.25em 블록) */
+  .md-nav { margin-bottom: -.4rem; transition: max-height .25s cubic-bezier(.86,0,.07,1); }
+  .md-nav--primary .md-nav__title { position: sticky; top: 0; z-index: 1; background: var(--md-default-bg-color); box-shadow: 0 0 .4rem .4rem var(--md-default-bg-color); }
+  .md-nav--primary .md-nav__title[for=__drawer] { scroll-snap-align: start; }
+  .md-nav--primary .md-nav__title .md-nav__icon { display: none; }
+  [dir=ltr] .md-nav--primary .md-nav__list { padding-left: .6rem; }
+  .md-nav--primary .md-nav__list { padding-bottom: .4rem; }
+  [dir=ltr] .md-nav--primary .md-nav__item > .md-nav__link { margin-right: .4rem; }
+  .md-nav__toggle ~ .md-nav {
+    display: grid; grid-template-rows: minmax(.4rem, 0fr); visibility: collapse; opacity: 0;
+    transition: grid-template-rows .25s cubic-bezier(.86,0,.07,1), opacity .25s, visibility 0s .25s;
+  }
+  .md-nav__toggle ~ .md-nav > .md-nav__list { overflow: hidden; }
+  .md-nav__toggle.md-toggle--indeterminate ~ .md-nav, .md-nav__toggle:checked ~ .md-nav {
+    grid-template-rows: minmax(.4rem, 1fr); visibility: visible; opacity: 1;
+    transition: grid-template-rows .25s cubic-bezier(.86,0,.07,1), opacity .15s .1s, visibility;
+  }
+  .md-nav__toggle.md-toggle--indeterminate ~ .md-nav { transition: none; }
+  .md-nav__item--nested > .md-nav > .md-nav__title { display: none; }
+  .md-nav__item--section { display: block; margin: 1.25em 0; }
+  .md-nav__item--section:last-child { margin-bottom: 0; }
+  .md-nav__item--section > .md-nav__link { font-weight: 700; }
+  .md-nav--lifted > .md-nav__list > .md-nav__item > [for], .md-nav__item--section > .md-nav__link[for] { color: var(--md-default-fg-color--light); }
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link:not(.md-nav__container), .md-nav__item--section > .md-nav__link:not(.md-nav__container) { pointer-events: none; }
+  .md-nav__item--section > .md-nav__link .md-icon, .md-nav__item--section > .md-nav__link > [for] { display: none; }
+  [dir=ltr] .md-nav__item--section > .md-nav { margin-left: -.6rem; }
+  .md-nav__item--section > .md-nav { display: block; visibility: visible; opacity: 1; }
+  .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item { padding: 0; }
+  .md-nav__icon { width: .9rem; height: .9rem; border-radius: 100%; transition: background-color .25s; }
+  .md-nav__icon:hover { background-color: var(--md-accent-fg-color--transparent); }
+  .md-nav__icon:after {
+    display: inline-block; width: 100%; height: 100%; vertical-align: -.1rem; content: ""; background-color: currentcolor; border-radius: 100%;
+    -webkit-mask-image: var(--md-nav-icon--next); mask-image: var(--md-nav-icon--next);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: contain; mask-size: contain; transition: transform .25s;
+  }
+  .md-nav__item--nested .md-nav__toggle:checked ~ .md-nav__link .md-nav__icon:after,
+  .md-nav__item--nested .md-toggle--indeterminate ~ .md-nav__link .md-nav__icon:after { transform: rotate(90deg); }
+  .md-nav--lifted > .md-nav__list > .md-nav__item, .md-nav--lifted > .md-nav__title { display: none; }
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active { display: block; }
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
+    position: sticky; top: 0; z-index: 1; margin-top: 0; background: var(--md-default-bg-color); box-shadow: 0 0 .4rem .4rem var(--md-default-bg-color);
+  }
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active.md-nav__item--section { margin: 0; }
+  [dir=ltr] .md-nav--lifted > .md-nav__list > .md-nav__item > .md-nav:not(.md-nav--secondary) { margin-left: -.6rem; }
+  .md-nav--lifted .md-nav[data-md-level="1"] { grid-template-rows: minmax(.4rem, 1fr); visibility: visible; opacity: 1; }
+}
+
+/* 좌측 트리(12.1rem)와 목차(12.1rem)를 함께 두면 960~1159px에서 본문이 428~675px로 줄어(데스크톱 본문은 688px) 한 줄이 20자대가 된다.
+   이 구간에서는 목차를 숨기고 본문 폭을 데스크톱과 같게(34.4rem) 둔다. 1160px 이상에서는 둘 다 보인다. */
+@media screen and (min-width: 60em) and (max-width: 72.4375em) {
+  .md-sidebar--secondary:not([hidden]) { display: none; }
+  .md-content__inner { max-width: 34.4rem; }
+}

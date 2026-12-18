@@ -46,6 +46,7 @@ markdown_extensions:
           case: lower
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/nav-tablet.css
 nav:
   - Home: index.md
   - Programming:
