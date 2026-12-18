@@ -22,6 +22,12 @@ repos:
         # 기본 types(file)는 심볼릭 링크를 훅에 넘기지 않아 링크 검사가 조용히 무력화된다. 모든 종류를 넘긴다.
         types: []
         require_serial: true # 한 번에 실행해 정책 문구가 한 번만 나온다
+      - id: pii-patterns
+        name: 이메일·내부 주소·전화번호 형태 검사
+        # gitleaks와 별개인 독립 검사(경로·줄 단위 억제 없음). 실패하면 파일:줄과 종류만 출력한다. 전체 검사: python3 scripts/check_pii_patterns.py
+        entry: scripts/check_pii_patterns.py
+        language: script
+        types: [] # 모든 종류를 넘긴다(이진 파일은 스크립트가 NUL로 건너뛴다)
       - id: denylist
         name: 금칙어 검사 (로컬 전용)
         entry: scripts/check_denylist.sh
