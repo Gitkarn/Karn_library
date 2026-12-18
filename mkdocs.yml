@@ -8,7 +8,6 @@ theme:
   features:
     - navigation.tabs
     - navigation.top
-    - navigation.sections
     - navigation.footer
     - navigation.path
     - toc.follow
