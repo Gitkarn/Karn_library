@@ -4,6 +4,7 @@ repo_url: https://github.com/Gitkarn/Karn_library
 theme:
   name: material
   language: ko
+  font: false
   features:
     - navigation.tabs
     - navigation.top

@@ -1,3 +1,10 @@
+/* 글꼴: mkdocs.yml의 theme.font: false로 Google Fonts(Roboto) 요청을 없애고, 기기에 있는 글꼴을 쓴다. 한글은 맑은 고딕(Windows)·
+   Apple SD Gothic Neo(macOS·iOS)·Noto Sans KR(Android·Linux) 순이고, 코드는 기기의 고정폭 글꼴이다.
+   Material은 --md-text-font·--md-code-font 뒤에 자체 대체 글꼴을 이어 붙이므로 여기서는 두 변수만 지정한다. */
+:root {
+  --md-text-font: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --md-code-font: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+}
 .md-typeset { line-height: 1.75; }
 .md-typeset h1 { font-weight: 700; letter-spacing: -.025em; }
 .md-typeset h2 { border-bottom: 1px solid var(--md-default-fg-color--lightest); padding-bottom: .35em; }
@@ -35,6 +42,11 @@
 }
 .md-typeset .highlighttable .linenodiv pre {
   font-size: inherit;
+}
+/* 코드 주석 표시(번호 원)는 기본값이 text-bottom 정렬이라 글꼴에 따라(Consolas 등) 줄 상자를 1~2px 키워 줄 번호 열과 어긋난다.
+   줄 맨 위에 붙이면 줄 높이(1.4)보다 낮아 줄을 키우지 못한다. */
+.md-typeset .md-annotation:not([hidden]) {
+  vertical-align: top;
 }
 
 /* 코드 복사 버튼: 터치 대상 24px 이상, 호버가 없는 터치 화면에서도 아이콘이 보이도록 기본색을 진하게(기본값은 7% 불투명).
