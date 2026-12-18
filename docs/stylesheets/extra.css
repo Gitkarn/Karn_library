@@ -30,7 +30,13 @@
   font-size: inherit;
 }
 
-/* 코드 복사 버튼: 터치 대상 24px 이상, 호버가 없는 터치 화면에서도 아이콘이 보이도록 기본색을 진하게(기본값은 7% 불투명). */
+/* 코드 복사 버튼: 터치 대상 24px 이상, 호버가 없는 터치 화면에서도 아이콘이 보이도록 기본색을 진하게(기본값은 7% 불투명).
+   버튼은 블록 오른쪽 위 구석(위 4~34px, 오른쪽 4~34px)에 그려지므로 코드의 위쪽 안쪽 여백을 1.8rem(36px)으로 넓혀
+   첫 줄이 버튼 아래에서 시작하게 한다. 가로 여백은 건드리지 않아 가로 스크롤이 새로 생기지 않고,
+   스크롤 끝에서도 글자가 버튼에 가려지지 않는다. 버튼 틀의 안쪽 여백은 0으로 줄여 차지하는 높이를 줄였다. */
+.md-typeset .md-code__nav {
+  padding: 0;
+}
 .md-typeset .md-code__button {
   width: 1.5rem;
   height: 1.5rem;
@@ -39,6 +45,9 @@
 .md-typeset .md-code__button:hover,
 .md-typeset .md-code__button.focus-visible {
   color: var(--md-accent-fg-color);
+}
+.md-typeset pre > code {
+  padding-top: 1.8rem;
 }
 
 /* 가로로 스크롤되는 코드 블록: 넘치는 쪽 가장자리에 그림자로 단서를 준다(넘치지 않는 블록에는 보이지 않는다). */
