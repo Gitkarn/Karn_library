@@ -1,4 +1,4 @@
-// 접근성 보정. 외부 요청 없음. Material은 960px 미만의 메뉴(서랍) 버튼과 코드 복사 알림에 키보드·스크린리더 처리를 하지 않는다.
+// 접근성 보정. 외부 요청 없음. Material은 960px 미만의 메뉴(서랍) 버튼과 코드 복사 알림에 키보드·스크린리더 처리를 하지 않는다. 404의 "검색 열기" 버튼도 여기서 연결한다.
 document$.subscribe(() => {
   const drawer = document.getElementById("__drawer");
   const menu = document.querySelector("label.md-header__button[for=__drawer]");
@@ -35,6 +35,12 @@ document$.subscribe(() => {
       if (e.key === "Escape" && drawer.checked && narrow.matches && !document.getElementById("__search")?.checked) drawer.click();
     });
   }
+  // 404의 "검색 열기": 헤더 검색 아이콘처럼 검색을 열고 입력창에 포커스를 둔다(라벨 클릭은 포커스를 옮기지 않았다).
+  document.querySelector("button.open-search")?.addEventListener("click", () => {
+    const search = document.getElementById("__search");
+    if (!search.checked) search.click();
+    document.querySelector(".md-search__input").focus();
+  });
   // 코드 복사 알림(.md-dialog)은 opacity로만 숨겨져 접근성 트리에 남으므로 live region 속성만 주면 문구가 바뀔 때 읽힌다.
   const dialog = document.querySelector("[data-md-component=dialog]");
   if (dialog) {
