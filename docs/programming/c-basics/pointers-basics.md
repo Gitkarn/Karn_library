@@ -185,7 +185,7 @@ cc -Wall -Wextra -std=c17 examples/c-basics/pointers-basics/demo.c -o target/dem
     - 함수에 `swap_ints(left, right)`처럼 주소(`&`) 대신 값 자체를 넘겨 컴파일 오류를 만든다.
     - "배열은 포인터와 완전히 같다"고 오해해 함수 매개변수 포인터에 `sizeof`로 배열 길이를 구하려 한다.
 
-다음 강의: **06. 구조체와 파일 입출력**
+다음 강의: [06. 구조체와 파일 입출력](structs-and-files.md)
 
 ## 더 읽기
 
