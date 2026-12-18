@@ -1,18 +1,24 @@
 # Karn Library
 
-공개 기술 학습 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
+한국어로 쓴 공개 프로그래밍 강의 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
 
-C/C++ 심화 시리즈: C17 20강, C++20 30강(11~30강은 초안). 입문 수준의 C·C++ 과정은 후속으로 신설할 예정이다.
+현재 버전은 v0.3.18이다. 이 표기는 직접 고쳐 쓰는 값이며 Git 태그나 릴리스와 연동되지 않는다.
 
 ## 강의 목차
 
-- [C17 강의](docs/programming/c/index.md)
-- [C++20 강의](docs/programming/cpp/index.md)
-- [Roadmap](docs/roadmap.md)
+| 트랙 | 강의 | 비고 |
+|---|---|---|
+| [Python 입문](docs/programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
+| [데이터 사이언스 입문](docs/programming/data-science/index.md) | 24강 | NumPy·pandas·통계·수학·머신러닝 입문. 18강(표 합치기와 피벗)은 예정 |
+| [Rust 입문](docs/programming/rust/index.md) | 10강 | 00~09강 |
+| [C17 강의](docs/programming/c/index.md) | 20강 | 심화 시리즈 |
+| [C++20 강의](docs/programming/cpp/index.md) | 30강 | 심화 시리즈. 11~30강은 초안 |
+
+C·C++는 입문이 아니라 심화 시리즈이며, 입문 수준의 C·C++ 과정은 나중에 신설할 예정이다. 앞으로의 계획은 [로드맵](docs/roadmap.md)에 있다. 실습 코드는 노트북 없이 `.py` 파일로 쓴다.
 
 ## 로컬 빌드와 검증
 
-Ubuntu/WSL GCC 환경 기준이다. 자세한 내용은 [Engineering workflow](docs/engineering-workflow.md)를 참고한다.
+Ubuntu/WSL GCC 환경 기준이다. 자세한 내용은 [엔지니어링 워크플로](docs/engineering-workflow.md)를 참고한다.
 
 ```bash
 pip install -r requirements.txt
