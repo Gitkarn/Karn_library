@@ -1,0 +1,11 @@
+{#- Material 9.8.2 partials/tabs.html 복사본. 집필 가이드만 상단 탭에서 건너뛰고, 좌측 트리·드로어·이전/다음 탐색은 nav 그대로 둔다. -#}
+{% import "partials/tabs-item.html" as item with context %}
+<nav class="md-tabs" aria-label="{{ lang.t('tabs') }}" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      {% for nav_item in nav.items if nav_item.url != "meta/lesson-template/" %}
+        {{ item.render(nav_item) }}
+      {% endfor %}
+    </ul>
+  </div>
+</nav>
