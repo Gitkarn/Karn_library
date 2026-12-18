@@ -1,0 +1,20 @@
+{#- GitHub Pages는 사이트 루트의 404.html만 없는 주소에 보여 준다. docs/404.md는 /404/로 빌드되므로(주소 구조를 바꾸지 않는다) 테마 템플릿을 덮어쓴다.
+    링크는 어느 깊이의 주소에서도 열리도록 url 필터(사이트 주소 기준 절대 경로)를 쓴다. JS와 외부 요청은 없다. -#}
+{% extends "main.html" %}
+{% block htmltitle %}<title>페이지를 찾을 수 없습니다 - {{ config.site_name }}</title>{% endblock %}
+{% block content %}
+  <h1>페이지를 찾을 수 없습니다</h1>
+  <p>주소가 바뀌었거나 잘못 입력했을 수 있습니다. 아래에서 원하는 곳으로 이동하세요.</p>
+  <ul>
+    <li><a href="{{ 'index.html'|url }}">홈으로 가기</a></li>
+    <li>검색: 화면 위쪽 검색창에 단어를 입력하거나 키보드의 <code>/</code> 키를 누르세요. <label for="__search" class="open-search">검색 열기</label></li>
+  </ul>
+  <h2>전체 강의</h2>
+  <ul>
+    <li><a href="{{ 'programming/python/'|url }}">Python 입문</a></li>
+    <li><a href="{{ 'programming/data-science/'|url }}">데이터 사이언스 입문</a></li>
+    <li><a href="{{ 'programming/rust/'|url }}">Rust 입문</a></li>
+    <li><a href="{{ 'programming/c/'|url }}">C17 강의</a> · 심화 시리즈</li>
+    <li><a href="{{ 'programming/cpp/'|url }}">C++20 강의</a> · 심화 시리즈</li>
+  </ul>
+{% endblock %}
