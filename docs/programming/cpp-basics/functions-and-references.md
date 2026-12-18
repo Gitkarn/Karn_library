@@ -158,7 +158,7 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/functions-and-references/demo.c
     - 큰 `std::string`/`std::vector`를 습관적으로 값 전달해 불필요한 복사를 만든다.
     - 반환 타입만 다른 오버로딩을 시도하거나 지역 변수의 참조를 반환한다.
 
-다음 강의: **04. `std::vector`와 `std::array`** (예정)
+다음 강의: [04. `std::vector`와 표준 컨테이너 첫걸음](vectors-and-containers.md)
 
 ## 더 읽기
 
