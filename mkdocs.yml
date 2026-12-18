@@ -136,7 +136,11 @@ nav:
           - '18. 정의되지 않은 동작': programming/c/undefined-behavior.md
           - '19. 캐시와 지역성': programming/c/cache-and-locality.md
           - '20. 성능 측정': programming/c/performance-measurement.md
-      - C++:
+      - C++ 입문:
+          - 개요: programming/cpp-basics/index.md
+          - '00. 컴파일러 설치와 첫 실행 (C++)': programming/cpp-basics/install-and-first-run.md
+          - '01. 변수, auto, 문자열과 입출력': programming/cpp-basics/variables-and-io.md
+      - C++ (심화):
           - 개요: programming/cpp/index.md
           - '01. 타입과 초기화': programming/cpp/types-and-initialization.md
           - '02. const와 constexpr': programming/cpp/const-and-constexpr.md

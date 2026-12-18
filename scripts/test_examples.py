@@ -95,7 +95,7 @@ def check_output(lang, source, stdout):
 
 
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
-MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic", ".main_err"), "c-basics": (".expected",)}
+MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic", ".main_err"), "c-basics": (".expected",), "cpp-basics": (".expected",)}
 COMPANIONS = {"rust": (".test",)}  # allowed only next to .expected
 ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err", ".test", ".stdin")
 
@@ -262,14 +262,14 @@ def run_rust_tests(source, name, tmp):
         raise AssertionError(f"{name} tests must exit {status} with empty stderr and stdout containing {want}, got exit {result.returncode}: {_clip(result.stdout.strip())} {_clip(result.stderr.strip())}")
 
 
-def run_c_basics(source, tmp, sanitize):
+def run_compiled_basics(compiler, std, source, tmp, sanitize):
     name = source.relative_to(ROOT / "examples").as_posix()
     exe = Path(tmp) / "example"
     exe.unlink(missing_ok=True)
     flags = ["-Wall", "-Wextra", "-Werror", "-O2"]
     if sanitize:
         flags += ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", "-no-pie"]
-    build = ["cc", "-std=c17", *flags, str(source), "-o", str(exe)]
+    build = [compiler, f"-std={std}", *flags, str(source), "-o", str(exe)]
     try:
         built = subprocess.run(build, timeout=60, capture_output=True, encoding="utf-8", cwd=ROOT)
     except subprocess.TimeoutExpired:
@@ -305,7 +305,8 @@ TRACKS = {
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
 TRACKS["data-science"] = (collect_data_science, run_python)
 TRACKS["rust"] = (collect_rust, run_rust)
-TRACKS["c-basics"] = (lambda: collect_lessons("c-basics", "c"), run_c_basics)
+TRACKS["c-basics"] = (lambda: collect_lessons("c-basics", "c"), lambda source, tmp, sanitize: run_compiled_basics("cc", "c17", source, tmp, sanitize))
+TRACKS["cpp-basics"] = (lambda: collect_lessons("cpp-basics", "cpp"), lambda source, tmp, sanitize: run_compiled_basics("c++", "c++20", source, tmp, sanitize))
 
 
 def main():
