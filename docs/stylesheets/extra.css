@@ -93,3 +93,30 @@
 .md-copyright {
   color: var(--md-footer-fg-color--light);
 }
+
+/* 퀴즈 문제(??? question, 기본 연두)와 그 안의 정답(??? success, 초록)이 같은 초록 계열이라 색으로 구분되지 않았다.
+   문제만 테마 주색 계열(남색)로 바꾸고 정답은 기본 초록을 그대로 둔다. 문제는 "Q1." 라벨과 물음표 아이콘, 정답은 "정답과 해설" 라벨과
+   체크 아이콘을 그대로 가지므로 색만으로 구분하지 않는다. 테두리·아이콘 대비는 라이트 6.9:1·5.9:1, 다크 7.0:1·5.8:1이다(기존 연두는 1.8:1·1.7:1, 다크 9.1:1·7.5:1). */
+[data-md-color-scheme="default"] {
+  --quiz-question: #3f51b5;
+  --quiz-question-tint: #3f51b51a;
+}
+[data-md-color-scheme="slate"] {
+  --quiz-question: #9fa8da;
+  --quiz-question-tint: #9fa8da1a;
+}
+.md-typeset details.question {
+  border-color: var(--quiz-question);
+}
+.md-typeset details.question:focus-within {
+  box-shadow: 0 0 0 .2rem var(--quiz-question-tint);
+}
+.md-typeset details.question > summary {
+  background-color: var(--quiz-question-tint);
+}
+.md-typeset details.question > summary::before {
+  background-color: var(--quiz-question);
+}
+.md-typeset details.question > summary::after {
+  color: var(--quiz-question);
+}
