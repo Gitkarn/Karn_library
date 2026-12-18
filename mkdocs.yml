@@ -110,6 +110,8 @@ nav:
           - '01. 변수, 기본 자료형, 입출력': programming/c-basics/variables-and-io.md
           - '02. 조건문과 반복문': programming/c-basics/conditionals-and-loops.md
           - '03. 함수와 프로그램 나누기': programming/c-basics/functions-and-headers.md
+          - '04. 배열과 문자열 기초': programming/c-basics/arrays-and-strings.md
+          - '05. 포인터 첫걸음': programming/c-basics/pointers-basics.md
       - C (심화):
           - 개요: programming/c/index.md
           - '01. 자료형과 변수': programming/c/types-and-variables.md
