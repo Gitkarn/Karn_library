@@ -161,7 +161,7 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/classes-and-objects/demo.cpp -o
     - 멤버 초기화 리스트를 선언 순서와 다르게 적어 초기화되지 않은 멤버를 참조한다.
     - 모든 멤버 변수를 `public`으로 열어 두어 객체 불변식이 깨지게 만든다.
 
-다음 강의: **06. 파일 입출력과 오류 처리** (예정)
+다음 강의: [06. 표준 알고리즘과 람다 맛보기](algorithms-and-lambdas.md)
 
 ## 더 읽기
 
