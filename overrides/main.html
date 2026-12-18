@@ -3,8 +3,8 @@
 
 {% block extrahead %}
   {%- set og_page_title %}{% block og_title %}{{ page.meta.title if page and page.meta and page.meta.title else "" }}{% endblock %}{% endset -%}
-  {%- set og_t = (og_page_title | striptags | trim) or ((page.title if page and page.title and not page.is_homepage else "") | string | striptags | trim) or (config.site_name | string | striptags | trim) -%}
-  {%- set og_d = ((page.meta.description if page and page.meta and page.meta.description else "") | string | striptags | trim) or (config.site_description | string | striptags | trim) -%}
+  {%- set og_t = (og_page_title | striptags | trim) or ((page.title if page and page.title and not page.is_homepage else "") | string | striptags | trim) or ((config.site_name or "") | string | striptags | trim) -%}
+  {%- set og_d = ((page.meta.description if page and page.meta and page.meta.description else "") | string | striptags | trim) or ((config.site_description or "") | string | striptags | trim) -%}
   {%- if og_t %}
   <meta property="og:title" content="{{ og_t | e }}">
   {%- endif %}
