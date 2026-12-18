@@ -65,7 +65,7 @@ int area(int width, int height) { return width * height; }
 ```
 
 !!! warning "흔한 오해"
-    반환 타입만 다르게 함수를 오버로딩할 수 있다고 생각하기 쉽습니다. C++20 표준에서는 **반환 타입만 다른 오버로딩은 컴파일 오류**입니다(`int f(); double f();` 불가). 또한 `void g(int); void g(double);`에 `g(3.5f)`나 `g(1L)`처럼 여러 후보로 암시적 변환이 동등하게 가능한 인자를 넘기면 **모호한 호출(ambiguous call)** 오류가 발생합니다.
+    반환 타입만 다르게 함수를 오버로딩할 수 있다고 생각하기 쉽습니다. C++20 표준에서는 **반환 타입만 다른 오버로딩은 컴파일 오류**입니다(`int f(); double f();` 불가). 또한 `void g(int); void g(double);`에 `g(3.5L)`이나 `g(1L)`처럼 여러 후보로 암시적 변환이 동등하게 가능한 인자를 넘기면 **모호한 호출(ambiguous call)** 오류가 발생합니다.
 
 ## 예시 따라가기
 
