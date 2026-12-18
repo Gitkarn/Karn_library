@@ -82,7 +82,7 @@ error[E0597]: `x` does not live long enough
 
 `word`가 `s`를 빌렸는데 `s.clear()` 뒤에 `word`를 읽으므로 `E0502`입니다.
 
-`String`과 `&str`은 UTF-8이고 위치는 글자 수가 아니라 **바이트** 단위입니다. 한글 한 글자는 3바이트라서 `"안녕 하세요".len()`은 `6`이 아니라 `16`이고, 글자의 중간에서 자르면 실행 중 패닉합니다.
+`String`과 `&str`은 UTF-8이고 위치는 글자 수가 아니라 **바이트** 단위입니다. 완성형 한글은 3바이트라서 `"안녕 하세요".len()`은 `6`이 아니라 `16`이고, 글자의 중간에서 자르면 실행 중 패닉합니다.
 
 ```rust
 --8<-- "examples/rust/references-and-borrowing/char_boundary_panic.rs"
@@ -93,7 +93,7 @@ byte index 1 is not a char boundary
 ```
 
 !!! warning "흔한 오해"
-    `len()`이 글자 수라고 생각하기 쉽습니다. `len()`은 바이트 수이고 글자 수는 `chars().count()`입니다. 영문자만 있으면 같아 보입니다.
+    `len()`이 글자 수라고 생각하기 쉽습니다. `len()`은 바이트 수이고 `chars().count()`는 스칼라 값 수(결합 문자는 따로)입니다. 영문자만 있으면 같아 보입니다.
 
 ## 예시 따라가기
 
@@ -163,7 +163,7 @@ rustc --edition 2024 --out-dir target examples/rust/references-and-borrowing/dem
     A) 6  B) 16  C) 10  D) 컴파일 오류
 
     ??? success "정답과 해설"
-        **B**. `len()`은 바이트 수입니다. 한글 5글자가 15바이트이고 공백이 1바이트입니다. 글자 수는 `chars().count()`로 6입니다.
+        **B**. `len()`은 바이트 수입니다. 완성형 음절 5개가 15바이트이고 공백이 1바이트입니다. `chars().count()`는 6입니다.
 
 ??? question "Q5. 함수의 매개변수를 `&String` 대신 `&str`로 받으면 좋은 점은?"
     ??? success "정답과 해설"
