@@ -95,9 +95,18 @@
   .md-nav--lifted .md-nav[data-md-level="1"] { grid-template-rows: minmax(.4rem, 1fr); visibility: visible; opacity: 1; }
 }
 
-/* 좌측 트리(12.1rem)와 목차(12.1rem)를 함께 두면 960~1159px에서 본문이 428~675px로 줄어(데스크톱 본문은 688px) 한 줄이 20자대가 된다.
-   이 구간에서는 목차를 숨기고 본문 폭을 데스크톱과 같게(34.4rem) 둔다. 1160px 이상에서는 둘 다 보인다. */
+/* 좌측 트리(12.1rem)와 오른쪽 목차(12.1rem)를 함께 두면 960~1159px에서 본문이 428~675px로 줄어(데스크톱 본문은 688px) 한 줄이 20자대가 된다.
+   이 구간에서는 오른쪽 목차를 숨기고 본문 폭을 데스크톱과 같게(34.4rem) 둔다. 1160px 이상에서는 둘 다 보인다.
+   목차를 없애지 않도록, 마크업에 이미 들어 있는 현재 강 아래의 목차(.md-nav--secondary)를 트리 안에 항상 펼쳐 보인다.
+   Material의 toc.integrate와 같은 모양이며 링크만 쓰므로 JS 없이 마우스·터치·키보드(Tab)로 절 이동이 된다. */
 @media screen and (min-width: 60em) and (max-width: 72.4375em) {
   .md-sidebar--secondary:not([hidden]) { display: none; }
   .md-content__inner { max-width: 34.4rem; }
+  /* 기본 규칙 `.md-nav--primary .md-nav__link[for=__toc] ~ .md-nav`(display:none)보다 구체적이어야 해서 같은 라벨 선택자를 포함한다. */
+  .md-nav--primary .md-nav__item--active > .md-nav__link[for=__toc] ~ .md-nav--secondary {
+    display: block; visibility: visible; opacity: 1; margin-bottom: 1.25em;
+  }
+  [dir=ltr] .md-nav--primary .md-nav__item--active > .md-nav__link[for=__toc] ~ .md-nav--secondary { border-left: .05rem solid var(--md-primary-fg-color); }
+  .md-nav--primary .md-nav__item--active > .md-nav__link[for=__toc] ~ .md-nav--secondary > .md-nav__list { padding-bottom: 0; overflow: visible; }
+  .md-nav--primary .md-nav__item--active > .md-nav__link[for=__toc] ~ .md-nav--secondary > .md-nav__title { display: none; }
 }
