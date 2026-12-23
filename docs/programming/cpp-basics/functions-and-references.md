@@ -162,9 +162,9 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/functions-and-references/demo.c
 
 ## 더 읽기
 
-함수·오버로딩·참조의 더 깊은 규칙(값 카테고리, 오버로드 해석 순위, 우측값 참조 등)은 기존 **C++ (심화)** 시리즈의 다음 강의로 이어서 볼 수 있습니다.
+값 카테고리, 오버로드 해석 순위, 우측값 참조는 핵심 언어 단계에서 이어서 학습합니다.
 
-- [03. 함수 (C++ 심화)](../cpp/functions.md) · [04. 오버로딩 (C++ 심화)](../cpp/overloading.md) · [05. 참조 (C++ 심화)](../cpp/references.md)
+- [2단계 03. 함수](../cpp/functions.md) · [2단계 04. 오버로딩](../cpp/overloading.md) · [2단계 05. 참조](../cpp/references.md)
 - [cppreference: 참조 선언 (Reference declaration)](https://en.cppreference.com/w/cpp/language/reference)
 - [cppreference: 기본 인자 (Default arguments)](https://en.cppreference.com/w/cpp/language/default_arguments)
 - [cppreference: 함수 오버로딩 (Function overloading)](https://en.cppreference.com/w/cpp/language/overload_resolution)

@@ -45,7 +45,7 @@ p->score += 3;     /* 구조체 포인터의 멤버 접근: -> ((*p).score와 �
 - 함수에 구조체를 값으로 넘기면 전체가 복사되므로, 원본을 수정하거나 복사를 줄이려면 `Student *` 또는 읽기 전용 `const Student *`로 주소를 넘깁니다.
 
 !!! warning "흔한 오해"
-    `sizeof(Student)`가 멤버 크기의 단순 합과 항상 같다고 생각하기 쉽습니다. 컴파일러는 메모리 정렬(alignment)을 위해 멤버 사이·끝에 패딩(padding) 바이트를 넣을 수 있으므로, 구조체 크기는 `sizeof`로 직접 확인해야 합니다. 자세한 내용은 [C (심화) 09. 구조체](../c/structs.md)와 [16. 정렬과 패딩](../c/alignment-and-padding.md)에서 다룹니다.
+    `sizeof(Student)`가 멤버 크기의 단순 합과 항상 같다고 생각하기 쉽습니다. 컴파일러는 메모리 정렬(alignment)을 위해 멤버 사이·끝에 패딩(padding) 바이트를 넣을 수 있으므로, 구조체 크기는 `sizeof`로 직접 확인해야 합니다. 자세한 내용은 [2단계 09. 구조체](../c/structs.md)와 [3단계 16. 정렬과 패딩](../c/alignment-and-padding.md)에서 다룹니다.
 
 ## 이론 2. 파일 열기와 쓰기 (`fopen`, `fprintf`, `fclose`)
 
@@ -178,6 +178,6 @@ cc -Wall -Wextra -std=c17 examples/c-basics/structs-and-files/demo.c -o target/d
 
 ## 더 읽기
 
-- [C (심화) 09. 구조체](../c/structs.md)
-- [C (심화) 16. 정렬과 패딩](../c/alignment-and-padding.md)
+- [2단계 09. 구조체](../c/structs.md)
+- [3단계 16. 정렬과 패딩](../c/alignment-and-padding.md)
 - [cppreference: `fopen`](https://en.cppreference.com/w/c/io/fopen)

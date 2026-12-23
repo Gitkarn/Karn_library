@@ -155,9 +155,9 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/vectors-and-containers/demo.cpp
 
 ## 더 읽기
 
-컨테이너의 내부 자료구조, 반복자 무효화 규칙, `std::unordered_map`·`std::deque` 등 더 다양한 표준 컨테이너는 기존 **C++ (심화)** 시리즈로 이어서 볼 수 있습니다.
+표준 컨테이너의 자료구조와 반복자 무효화 규칙은 템플릿·표준 라이브러리 단계에서 살펴봅니다.
 
-- [20. STL 컨테이너 (초안) (C++ 심화)](../cpp/stl-containers.md)
+- [4단계 20. STL 컨테이너 (초안)](../cpp/stl-containers.md)
 - [cppreference: `std::vector`](https://en.cppreference.com/w/cpp/container/vector)
 - [cppreference: `std::array`](https://en.cppreference.com/w/cpp/container/array)
 - [cppreference: `std::map`](https://en.cppreference.com/w/cpp/container/map)

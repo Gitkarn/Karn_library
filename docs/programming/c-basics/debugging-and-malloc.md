@@ -9,7 +9,7 @@
 
 - `malloc`과 `free`로 동적 메모리를 할당·해제하고 `NULL` 검사와 `malloc(0)`·`free(NULL)`의 표준 규칙을 이해한다.
 - 메모리 누수, 이중 해제, 해제 후 사용, 범위 밖 접근을 `-fsanitize=address,undefined`로 탐지한다.
-- C 입문(00~07강)을 마무리하고 기존 C 심화 시리즈로 이어서 학습할 경로를 파악한다.
+- 입문을 마치고 2단계 언어 심화로 이어지는 경로를 확인한다.
 
 ## 먼저 예측해 보기
 
@@ -154,19 +154,19 @@ cc -Wall -Wextra -std=c17 -g -fsanitize=address,undefined examples/c-basics/debu
     2. `malloc(0)`은 구현 정의이므로 크기가 `0`일 수 있는 경우 할당 전에 확인한다.
     3. `free(NULL)`은 안전하지만, 이중 해제·해제 후 사용·범위 밖 접근은 모두 UB다.
     4. 개발·테스트 단계에서 `-g -fsanitize=address,undefined`를 켜면 메모리·UB 버그를 빠르게 찾을 수 있다.
-    5. C 입문(00~07강)을 마쳤다면 [C (심화) 시리즈](../c/index.md)에서 메모리 모델·동적 할당·UB·성능으로 이어서 학습할 수 있다.
+    5. 입문을 마치면 [2단계 01. 자료형과 변수](../c/types-and-variables.md)로 이어진다.
 
 !!! failure "가장 흔한 실수 3가지"
     - `malloc` 반환값의 `NULL` 검사를 생략하고 바로 역참조한다.
     - `free`를 잊어 메모리를 누수시키거나, 이미 해제한 포인터를 다시 `free`·역참조한다.
     - `malloc(n)`처럼 `sizeof(*ptr)`를 곱하지 않아 바이트 수가 부족한 버퍼를 만든다.
 
-다음 학습: [C (심화) 시리즈 개요](../c/index.md)
+다음 학습: [2단계 01. 자료형과 변수](../c/types-and-variables.md)
 
 ## 더 읽기
 
-00~07강을 마쳤다면 시스템 수준의 C를 다루는 **[C (심화) 시리즈](../c/index.md)**로 이어서 학습할 수 있습니다.
+[C 학습 순서](../c/index.md)에서 메모리·저수준과 성능 단계를 확인할 수 있습니다.
 
-- [C (심화) 07. 포인터](../c/pointers.md) · [09. 구조체](../c/structs.md) · [16. 정렬과 패딩](../c/alignment-and-padding.md)
-- [C (심화) 12. 동적 메모리](../c/dynamic-memory.md) · [18. 정의되지 않은 동작](../c/undefined-behavior.md) · [19. 캐시와 지역성](../c/cache-and-locality.md)
+- [2단계 07. 포인터](../c/pointers.md) · [2단계 09. 구조체](../c/structs.md) · [3단계 16. 정렬과 패딩](../c/alignment-and-padding.md)
+- [3단계 12. 동적 메모리](../c/dynamic-memory.md) · [3단계 18. 정의되지 않은 동작](../c/undefined-behavior.md) · [4단계 19. 캐시와 지역성](../c/cache-and-locality.md)
 - [cppreference: `malloc`](https://en.cppreference.com/w/c/memory/malloc)

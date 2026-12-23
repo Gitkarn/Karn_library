@@ -11,10 +11,10 @@
 | [Python 입문](docs/programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
 | [데이터 사이언스 입문](docs/programming/data-science/index.md) | 24강 | NumPy·pandas·통계·수학·머신러닝 입문. 18강(표 합치기와 피벗)은 예정 |
 | [Rust 입문](docs/programming/rust/index.md) | 10강 | 00~09강 |
-| [C17 강의](docs/programming/c/index.md) | 20강 | 심화 시리즈 |
-| [C++20 강의](docs/programming/cpp/index.md) | 30강 | 심화 시리즈. 11~30강은 초안 |
+| [C17 강의](docs/programming/c/index.md) | 28강 | 입문 8강과 후속 20강 |
+| [C++20 강의](docs/programming/cpp/index.md) | 38강 | 입문 8강과 후속 30강. 후속 11~30강은 초안 |
 
-C·C++는 입문이 아니라 심화 시리즈이며, 입문 수준의 C·C++ 과정은 나중에 신설할 예정이다. 앞으로의 계획은 [로드맵](docs/roadmap.md)에 있다. 실습 형식은 트랙마다 다르다. Python·데이터 사이언스 강의의 직접 해 보기와 퀴즈 확인 코드는 `.py`, Rust 강의는 `.rs` 파일이고, C·C++ 강의는 본문의 "실습 및 해설" 절에 문제와 해설을 둔다. 어느 트랙에서도 Jupyter 노트북(`.ipynb`)은 쓰지 않는다.
+앞으로의 계획은 [로드맵](docs/roadmap.md)에 있다. 실습 형식은 트랙마다 다르다. Python·데이터 사이언스 강의의 직접 해 보기와 퀴즈 확인 코드는 `.py`, Rust 강의는 `.rs`, C 입문은 `.c`, C++ 입문은 `.cpp` 파일이다. C·C++의 2단계 이후 강의는 본문의 "실습 및 해설" 절에 문제와 해설을 둔다. 어느 트랙에서도 Jupyter 노트북(`.ipynb`)은 쓰지 않는다.
 
 ## 로컬 빌드와 검증
 

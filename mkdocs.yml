@@ -104,80 +104,87 @@ nav:
           - '07. 컬렉션과 문자열': programming/rust/collections-and-strings.md
           - '08. 오류 처리와 Result': programming/rust/error-handling-with-result.md
           - '09. 모듈, 패키지, cargo test': programming/rust/modules-packages-and-tests.md
-      - C 입문:
-          - 개요: programming/c-basics/index.md
-          - '00. 컴파일러 설치와 첫 실행': programming/c-basics/install-and-first-run.md
-          - '01. 변수, 기본 자료형, 입출력': programming/c-basics/variables-and-io.md
-          - '02. 조건문과 반복문': programming/c-basics/conditionals-and-loops.md
-          - '03. 함수와 프로그램 나누기': programming/c-basics/functions-and-headers.md
-          - '04. 배열과 문자열 기초': programming/c-basics/arrays-and-strings.md
-          - '05. 포인터 첫걸음': programming/c-basics/pointers-basics.md
-          - '06. 구조체와 파일 입출력': programming/c-basics/structs-and-files.md
-          - '07. 디버깅과 동적 메모리 맛보기': programming/c-basics/debugging-and-malloc.md
-      - C (심화):
-          - 개요: programming/c/index.md
-          - '01. 자료형과 변수': programming/c/types-and-variables.md
-          - '02. 연산자와 변환': programming/c/operators-and-conversions.md
-          - '03. 조건문': programming/c/conditionals.md
-          - '04. 반복문 (C)': programming/c/loops.md
-          - '05. 함수': programming/c/functions.md
-          - '06. 배열': programming/c/arrays.md
-          - '07. 포인터': programming/c/pointers.md
-          - '08. 문자열': programming/c/strings.md
-          - '09. 구조체': programming/c/structs.md
-          - '10. 공용체와 열거형': programming/c/unions-and-enums.md
-          - '11. 저장 기간과 스코프': programming/c/storage-duration-and-scope.md
-          - '12. 동적 메모리': programming/c/dynamic-memory.md
-          - '13. 함수 포인터': programming/c/function-pointers.md
-          - '14. 전처리기': programming/c/preprocessor.md
-          - '15. 비트 연산': programming/c/bit-operations.md
-          - '16. 정렬과 패딩': programming/c/alignment-and-padding.md
-          - '17. 컴파일과 링킹': programming/c/compilation-and-linking.md
-          - '18. 정의되지 않은 동작': programming/c/undefined-behavior.md
-          - '19. 캐시와 지역성': programming/c/cache-and-locality.md
-          - '20. 성능 측정': programming/c/performance-measurement.md
-      - C++ 입문:
-          - 개요: programming/cpp-basics/index.md
-          - '00. 컴파일러 설치와 첫 실행 (C++)': programming/cpp-basics/install-and-first-run.md
-          - '01. 변수, auto, 문자열과 입출력': programming/cpp-basics/variables-and-io.md
-          - '02. 조건문과 반복문 (C++)': programming/cpp-basics/conditionals-and-loops.md
-          - '03. 함수와 참조 기초': programming/cpp-basics/functions-and-references.md
-          - '04. std::vector와 표준 컨테이너 첫걸음': programming/cpp-basics/vectors-and-containers.md
-          - '05. 클래스와 객체 기초': programming/cpp-basics/classes-and-objects.md
-          - '06. 표준 알고리즘과 람다 맛보기': programming/cpp-basics/algorithms-and-lambdas.md
-          - '07. 파일 입출력, 예외, 스마트 포인터 맛보기': programming/cpp-basics/files-exceptions-and-smart-pointers.md
-      - C++ (심화):
-          - 개요: programming/cpp/index.md
-          - '01. 타입과 초기화': programming/cpp/types-and-initialization.md
-          - '02. const와 constexpr': programming/cpp/const-and-constexpr.md
-          - '03. 함수': programming/cpp/functions.md
-          - '04. 오버로딩': programming/cpp/overloading.md
-          - '05. 참조': programming/cpp/references.md
-          - '06. 포인터': programming/cpp/pointers.md
-          - '07. 스코프': programming/cpp/scope.md
-          - '08. 객체 수명': programming/cpp/object-lifetime.md
-          - '09. 클래스': programming/cpp/classes.md
-          - '10. 생성자': programming/cpp/constructors.md
-          - '11. 소멸자 (초안)': programming/cpp/destructors.md
-          - '12. RAII (초안)': programming/cpp/raii.md
-          - '13. 복사 (초안)': programming/cpp/copying.md
-          - '14. 이동 (초안)': programming/cpp/moving.md
-          - '15. 스마트 포인터 (초안)': programming/cpp/smart-pointers.md
-          - '16. 상속 (초안)': programming/cpp/inheritance.md
-          - '17. 다형성 (초안)': programming/cpp/polymorphism.md
-          - '18. 템플릿 (초안)': programming/cpp/templates.md
-          - '19. Concepts (초안)': programming/cpp/concepts.md
-          - '20. STL 컨테이너 (초안)': programming/cpp/stl-containers.md
-          - '21. 반복자 (초안)': programming/cpp/iterators.md
-          - '22. 알고리즘 (초안)': programming/cpp/algorithms.md
-          - '23. 람다 (초안)': programming/cpp/lambdas.md
-          - '24. 예외 (초안)': programming/cpp/exceptions.md
-          - '25. Ranges (초안)': programming/cpp/ranges.md
-          - '26. 스레드 (초안)': programming/cpp/threads.md
-          - '27. Atomics (초안)': programming/cpp/atomics.md
-          - '28. 메모리 모델 (초안)': programming/cpp/memory-model.md
-          - '29. 최적화 (초안)': programming/cpp/optimization.md
-          - '30. 프로파일링 (초안)': programming/cpp/profiling.md
+      - C:
+          - 학습 순서: programming/c/index.md
+          - 1단계. 입문:
+              - 입문 개요: programming/c-basics/index.md
+              - '00. 컴파일러 설치와 첫 실행': programming/c-basics/install-and-first-run.md
+              - '01. 변수, 기본 자료형, 입출력': programming/c-basics/variables-and-io.md
+              - '02. 조건문과 반복문': programming/c-basics/conditionals-and-loops.md
+              - '03. 함수와 프로그램 나누기': programming/c-basics/functions-and-headers.md
+              - '04. 배열과 문자열 기초': programming/c-basics/arrays-and-strings.md
+              - '05. 포인터 첫걸음': programming/c-basics/pointers-basics.md
+              - '06. 구조체와 파일 입출력': programming/c-basics/structs-and-files.md
+              - '07. 디버깅과 동적 메모리 맛보기': programming/c-basics/debugging-and-malloc.md
+          - 2단계. 언어 심화:
+              - '01. 자료형과 변수': programming/c/types-and-variables.md
+              - '02. 연산자와 변환': programming/c/operators-and-conversions.md
+              - '03. 조건문': programming/c/conditionals.md
+              - '04. 반복문 (C)': programming/c/loops.md
+              - '05. 함수': programming/c/functions.md
+              - '06. 배열': programming/c/arrays.md
+              - '07. 포인터': programming/c/pointers.md
+              - '08. 문자열': programming/c/strings.md
+              - '09. 구조체': programming/c/structs.md
+              - '10. 공용체와 열거형': programming/c/unions-and-enums.md
+          - 3단계. 메모리·저수준:
+              - '11. 저장 기간과 스코프': programming/c/storage-duration-and-scope.md
+              - '12. 동적 메모리': programming/c/dynamic-memory.md
+              - '13. 함수 포인터': programming/c/function-pointers.md
+              - '14. 전처리기': programming/c/preprocessor.md
+              - '15. 비트 연산': programming/c/bit-operations.md
+              - '16. 정렬과 패딩': programming/c/alignment-and-padding.md
+              - '17. 컴파일과 링킹': programming/c/compilation-and-linking.md
+              - '18. 정의되지 않은 동작': programming/c/undefined-behavior.md
+          - 4단계. 성능:
+              - '19. 캐시와 지역성': programming/c/cache-and-locality.md
+              - '20. 성능 측정': programming/c/performance-measurement.md
+      - C++:
+          - 학습 순서: programming/cpp/index.md
+          - 1단계. 입문:
+              - 입문 개요: programming/cpp-basics/index.md
+              - '00. 컴파일러 설치와 첫 실행 (C++)': programming/cpp-basics/install-and-first-run.md
+              - '01. 변수, auto, 문자열과 입출력': programming/cpp-basics/variables-and-io.md
+              - '02. 조건문과 반복문 (C++)': programming/cpp-basics/conditionals-and-loops.md
+              - '03. 함수와 참조 기초': programming/cpp-basics/functions-and-references.md
+              - '04. std::vector와 표준 컨테이너 첫걸음': programming/cpp-basics/vectors-and-containers.md
+              - '05. 클래스와 객체 기초': programming/cpp-basics/classes-and-objects.md
+              - '06. 표준 알고리즘과 람다 맛보기': programming/cpp-basics/algorithms-and-lambdas.md
+              - '07. 파일 입출력, 예외, 스마트 포인터 맛보기': programming/cpp-basics/files-exceptions-and-smart-pointers.md
+          - 2단계. 핵심 언어:
+              - '01. 타입과 초기화': programming/cpp/types-and-initialization.md
+              - '02. const와 constexpr': programming/cpp/const-and-constexpr.md
+              - '03. 함수': programming/cpp/functions.md
+              - '04. 오버로딩': programming/cpp/overloading.md
+              - '05. 참조': programming/cpp/references.md
+              - '06. 포인터': programming/cpp/pointers.md
+              - '07. 스코프': programming/cpp/scope.md
+              - '08. 객체 수명': programming/cpp/object-lifetime.md
+          - 3단계. 객체·자원:
+              - '09. 클래스': programming/cpp/classes.md
+              - '10. 생성자': programming/cpp/constructors.md
+              - '11. 소멸자 (초안)': programming/cpp/destructors.md
+              - '12. RAII (초안)': programming/cpp/raii.md
+              - '13. 복사 (초안)': programming/cpp/copying.md
+              - '14. 이동 (초안)': programming/cpp/moving.md
+              - '15. 스마트 포인터 (초안)': programming/cpp/smart-pointers.md
+              - '16. 상속 (초안)': programming/cpp/inheritance.md
+              - '17. 다형성 (초안)': programming/cpp/polymorphism.md
+          - 4단계. 템플릿·표준 라이브러리:
+              - '18. 템플릿 (초안)': programming/cpp/templates.md
+              - '19. Concepts (초안)': programming/cpp/concepts.md
+              - '20. STL 컨테이너 (초안)': programming/cpp/stl-containers.md
+              - '21. 반복자 (초안)': programming/cpp/iterators.md
+              - '22. 알고리즘 (초안)': programming/cpp/algorithms.md
+              - '23. 람다 (초안)': programming/cpp/lambdas.md
+              - '24. 예외 (초안)': programming/cpp/exceptions.md
+              - '25. Ranges (초안)': programming/cpp/ranges.md
+          - 5단계. 동시성·성능:
+              - '26. 스레드 (초안)': programming/cpp/threads.md
+              - '27. Atomics (초안)': programming/cpp/atomics.md
+              - '28. 메모리 모델 (초안)': programming/cpp/memory-model.md
+              - '29. 최적화 (초안)': programming/cpp/optimization.md
+              - '30. 프로파일링 (초안)': programming/cpp/profiling.md
   - 집필 가이드: meta/lesson-template.md
   - 엔지니어링 워크플로: engineering-workflow.md
   - 로드맵: roadmap.md
