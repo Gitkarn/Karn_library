@@ -139,6 +139,8 @@ python3 examples/data-science/pandas-missing-and-groupby/demo.py
 
 다음 강의: **08. 기술통계: 중심과 퍼짐**
 
+그룹 집계는 [18. 표 합치기와 피벗](pandas-combining-and-pivoting.md)에서 지역과 주문 경로로 다시 연습합니다.
+
 ## 더 읽기
 
 - [pandas 공식 문서: 결측 데이터 다루기](https://pandas.pydata.org/docs/user_guide/missing_data.html)

@@ -5,6 +5,8 @@
 
 예상 소요 40분 · 선행 지식 5·8·16강 · 확인한 버전 Python 3.12, 3.13, 3.14, NumPy는 `requirements-data.txt`의 고정 버전
 
+이전 강의 · [18. 표 합치기와 피벗](pandas-combining-and-pivoting.md)
+
 ## 이번 강의의 목표
 
 - 문제를 지도·비지도, 회귀·분류로 구분하고 특성과 레이블을 가려낸다.
