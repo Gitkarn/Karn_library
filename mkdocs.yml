@@ -163,7 +163,7 @@ nav:
           - 3단계. 객체·자원:
               - '09. 클래스': programming/cpp/classes.md
               - '10. 생성자': programming/cpp/constructors.md
-              - '11. 소멸자 (초안)': programming/cpp/destructors.md
+              - '11. 소멸자': programming/cpp/destructors.md
               - '12. RAII (초안)': programming/cpp/raii.md
               - '13. 복사 (초안)': programming/cpp/copying.md
               - '14. 이동 (초안)': programming/cpp/moving.md

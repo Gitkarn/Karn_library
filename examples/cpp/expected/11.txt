@@ -1,1 +1,14 @@
-destroy
+[normal]
+acquire connection
+acquire request
+ready
+return
+finish download
+release request
+release connection
+[setup failure]
+acquire connection
+acquire request
+release request
+release connection
+caught
