@@ -134,7 +134,7 @@ python3 examples/data-science/math-linear-algebra-summary/demo.py
     - 고유값이 실수이고 `eig`가 정렬해 돌려준다고 가정한다.
     - `m ≠ n`인 행렬에서 `full_matrices=True`의 `U`로 `U @ np.diag(S) @ Vt`를 만든다.
 
-다음 강의: **19. 머신러닝이란** (18. 표 합치기와 피벗은 예정)
+다음 강의 · [18. 표 합치기와 피벗](pandas-combining-and-pivoting.md)
 
 ## 더 읽기
 

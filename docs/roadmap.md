@@ -7,7 +7,7 @@
 | 트랙 | 강의 | 비고 |
 |---|---|---|
 | [Python 입문](programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
-| [데이터 사이언스 입문](programming/data-science/index.md) | 24강 | NumPy·pandas·통계·수학·머신러닝 입문. 18강(표 합치기와 피벗)은 예정 |
+| [데이터 사이언스 입문](programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](programming/rust/index.md) | 10강 | 00~09강 |
 | [C](programming/c/index.md) | 28강 | 입문 8강(00~07) → 언어 심화·메모리·저수준·성능 20강(01~20) |
 | [C++](programming/cpp/index.md) | 38강 | 입문 8강(00~07) → 핵심 언어부터 동시성·성능까지 30강(01~11강 심화, 12~30강 초안) |
@@ -26,6 +26,5 @@
 
 아래는 아직 공개하지 않은 항목이며 링크가 없다. 순서와 일정은 정해지지 않았다.
 
-- 데이터 사이언스 18강(표 합치기와 피벗)
 - C++20 12~30강 심화 콘텐츠
 - Rust 중급 과정

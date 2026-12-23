@@ -1,0 +1,8 @@
+orders: 5 100
+inner: 4 90
+left: 5 100
+unmatched: ['O5']
+         store   web
+North     40.0  50.0
+South      0.0   NaN
+Unknown    NaN  10.0
