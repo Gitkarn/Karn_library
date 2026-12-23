@@ -1,6 +1,6 @@
 # Python 3.12 clean venv에서 pip freeze로 생성 (직접 의존성: mkdocs-material)
 babel==2.19.0
-backrefs==8.3.2
+backrefs==8.3.3
 certifi==2026.11.20
 charset-normalizer==3.5.3
 click==8.5.1
