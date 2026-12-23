@@ -65,10 +65,10 @@ O1과 O5만 남긴 이 코드에서 어떤 주문이 빠지고 행 수와 합계
 
 피벗 표의 행은 `index="region"`, 열은 `columns="channel"`로 정합니다. 한 칸에 들어갈 입력값은 `values="amount"`, 계산은 `aggfunc="sum"`입니다. [07강](pandas-missing-and-groupby.md)의 그룹 집계를 두 키로 하고 한 키를 열로 펼친 모양입니다. North의 web 칸에는 O1과 O3이 함께 들어가 50입니다. `aggfunc`를 생략하면 평균이라 이 칸은 25가 됩니다. 단순히 모양을 바꾸는 `pivot`은 같은 지역·경로 조합에 값이 여러 개면 오류가 납니다.
 
-South의 store 칸에는 금액 0인 주문 O2가 있습니다. South의 web 칸은 주문 기록이 없어 `NaN`입니다. O5의 결측은 다른 뜻입니다. 주문과 금액은 있고 지역을 모릅니다. 예제는 집계 전에 지역을 `Unknown`으로 표시해 O5의 10을 별도 행에 남깁니다. 결측 지역을 그대로 두면 기본 `dropna=True`에서 그 키의 주문이 집계에서 빠집니다.
+South의 store에는 금액 0인 주문 O2가 있고, web에는 주문 기록이 없어 `NaN`입니다. O5는 금액이 있고 지역을 모릅니다. 지역을 `Unknown`으로 표시해 O5의 10을 남깁니다. 지역을 비워 두면 기본 `dropna=True`에서 O5가 집계에서 빠집니다.
 
 !!! warning "흔한 오해"
-    `fill_value=0`은 집계 후 피벗 결과의 빈 값을 0으로 표시합니다. 금액 열에 결측이 있는 자료라면 주문 유무와 금액 기록 여부를 함께 확인합니다.
+    집계 전에 금액의 결측을 `fillna(0)`으로 채우면 0도 집계에 들어가 피벗 셀의 유효값 개수와 평균이 달라질 수 있습니다. 반면 `fill_value=0`은 집계 후 피벗 결과의 빈 칸을 채워 그 표로 하는 후속 계산에 영향을 줍니다.
 
 ## 예시 따라가기
 
@@ -88,7 +88,7 @@ python3 examples/data-science/pandas-combining-and-pivoting/demo.py
 --8<-- "examples/data-science/pandas-combining-and-pivoting/demo.expected"
 ```
 
-피벗 표에 표시된 숫자를 합하면 100입니다. North의 90, South의 0, Unknown의 10으로, 왼쪽 병합에서 보존한 주문 금액을 모두 설명할 수 있습니다.
+피벗 합계는 왼쪽 병합과 같은 100입니다. `web` 열은 지역별 합계 50, `NaN`, 10이라 `count()`는 2, `mean()`은 30입니다. `fill_value=0`을 주면 각각 3과 20이 됩니다. 이때 평균을 내는 단위는 피벗의 지역별 합계 셀입니다.
 
 ## 직접 해 보기
 
@@ -137,7 +137,7 @@ python3 examples/data-science/pandas-combining-and-pivoting/demo.py
 
 ??? question "Q5. South의 store가 0이고 web이 NaN일 때 각 칸은 어떤 기록을 뜻하나요?"
     ??? success "정답과 해설"
-        store에는 0원 주문이 있고 web에는 해당 조합의 주문이 없습니다. 빈 web 칸을 0으로 채우면 두 칸이 같은 숫자로 보입니다.
+        store에는 금액 0인 주문이 있고 web에는 해당 조합의 주문이 없습니다.
 
 ## 한 장 요약
 
