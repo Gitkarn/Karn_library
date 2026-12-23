@@ -162,8 +162,8 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/algorithms-and-lambdas/demo.cpp
 
 ## 더 읽기
 
-알고리즘 분류·복잡도, 람다의 클로저 타입·`mutable`·제네릭 람다 등 더 깊은 내용은 기존 **C++ (심화)** 시리즈의 22·23강에서 이어서 볼 수 있습니다.
+알고리즘의 복잡도와 람다의 클로저 타입·`mutable`·제네릭 람다는 템플릿·표준 라이브러리 단계에서 이어서 학습합니다.
 
-- [22. 알고리즘 (C++ 심화)](../cpp/algorithms.md) · [23. 람다 (C++ 심화)](../cpp/lambdas.md)
+- [4단계 22. 알고리즘 (초안)](../cpp/algorithms.md) · [4단계 23. 람다 (초안)](../cpp/lambdas.md)
 - [cppreference: Algorithms library](https://en.cppreference.com/w/cpp/algorithm)
 - [cppreference: Lambda expressions](https://en.cppreference.com/w/cpp/language/lambda)

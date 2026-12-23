@@ -89,7 +89,7 @@ static void swap_ints(int *a, int *b) {
 - `&nums`: `int *`가 아니라 "배열 전체를 가리키는 포인터"(`int (*)[3]`)가 됩니다.
 - 문자열 리터럴로 `char` 배열을 초기화할 때도 포인터로 붕괴하지 않습니다.
 
-포인터 연산 규칙, `const` 포인터, 이중 포인터, `void *` 등 더 깊은 주제는 [C (심화) 07. 포인터](../c/pointers.md)에서 이어서 다룹니다.
+포인터 연산 규칙, `const` 포인터, 이중 포인터, `void *` 등 더 깊은 주제는 [2단계 07. 포인터](../c/pointers.md)에서 이어서 다룹니다.
 
 !!! warning "흔한 오해"
     "배열은 곧 포인터다"라고 외워 두면 함수 매개변수로 받은 `int *p`에 `sizeof(p) / sizeof(p[0])`을 써서 길이를 구하려다 틀리게 됩니다. 배열을 함수에 넘길 때는 원소 개수(`size_t count`)도 함께 전달해야 합니다.
@@ -178,7 +178,7 @@ cc -Wall -Wextra -std=c17 examples/c-basics/pointers-basics/demo.c -o target/dem
     2. 당장 가리킬 대상이 없는 포인터는 `NULL`로 초기화하고 역참조 전에 `NULL`을 검사한다.
     3. 함수에 주소를 넘기면 역참조를 통해 호출 쪽 변수를 수정하거나 여러 결과를 돌려줄 수 있다.
     4. 배열은 대부분의 표현식에서 첫 원소 포인터로 붕괴하지만, `sizeof`·단항 `&`·문자열 리터럴 초기화에서는 붕괴하지 않는다.
-    5. 포인터 심화 주제는 [C (심화) 07. 포인터](../c/pointers.md)에서 이어서 학습할 수 있다.
+    5. 포인터 심화 주제는 [2단계 07. 포인터](../c/pointers.md)에서 이어서 학습할 수 있다.
 
 !!! failure "가장 흔한 실수 3가지"
     - 초기화하지 않은 포인터나 `NULL` 포인터를 검사 없이 역참조한다.
@@ -189,6 +189,6 @@ cc -Wall -Wextra -std=c17 examples/c-basics/pointers-basics/demo.c -o target/dem
 
 ## 더 읽기
 
-- [C (심화) 07. 포인터](../c/pointers.md)
+- [2단계 07. 포인터](../c/pointers.md)
 - [cppreference: 포인터 선언](https://en.cppreference.com/w/c/language/pointer)
 - [cppreference: `NULL`](https://en.cppreference.com/w/c/types/NULL)

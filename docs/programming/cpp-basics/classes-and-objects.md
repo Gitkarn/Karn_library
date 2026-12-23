@@ -165,8 +165,8 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/classes-and-objects/demo.cpp -o
 
 ## 더 읽기
 
-클래스 설계, 특수 멤버 함수(복사·이동 생성자, 소멸자), `explicit`과 위임 생성자 등 더 깊은 내용은 기존 **C++ (심화)** 시리즈로 이어서 볼 수 있습니다.
+클래스 설계와 생성자 선언은 객체·자원 단계에서 이어서 학습합니다.
 
-- [09. 클래스 (C++ 심화)](../cpp/classes.md) · [10. 생성자 (C++ 심화)](../cpp/constructors.md)
+- [3단계 09. 클래스](../cpp/classes.md) · [3단계 10. 생성자](../cpp/constructors.md)
 - [cppreference: 클래스 (Classes)](https://en.cppreference.com/w/cpp/language/classes)
 - [cppreference: 생성자와 멤버 초기화 리스트](https://en.cppreference.com/w/cpp/language/constructor)
