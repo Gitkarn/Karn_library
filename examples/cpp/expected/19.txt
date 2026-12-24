@@ -1,1 +1,3 @@
-5
+local: 7, 9
+imported: 21, 24
+priority/priority: 12, 15

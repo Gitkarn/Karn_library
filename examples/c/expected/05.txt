@@ -1,1 +1,4 @@
-4
+initial: score=9 max=6
+by value: return=6 score=9
+by pointer: status=ok score=6
+null pointer: status=rejected score=6

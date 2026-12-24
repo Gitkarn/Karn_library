@@ -1,1 +1,7 @@
-2
+add: INT_MAX
+add: rejected, result=7
+add: INT_MIN
+add: rejected, result=7
+read[0]: ok, result=4
+read[1]: ok, result=8
+read[2]: rejected, result=7

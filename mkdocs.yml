@@ -173,8 +173,8 @@ nav:
               - '16. 상속': programming/cpp/inheritance.md
               - '17. 다형성': programming/cpp/polymorphism.md
           - 4단계. 템플릿·표준 라이브러리:
-              - '18. 템플릿 (초안)': programming/cpp/templates.md
-              - '19. Concepts (초안)': programming/cpp/concepts.md
+              - '18. 템플릿': programming/cpp/templates.md
+              - '19. Concepts': programming/cpp/concepts.md
               - '20. STL 컨테이너 (초안)': programming/cpp/stl-containers.md
               - '21. 반복자 (초안)': programming/cpp/iterators.md
               - '22. 알고리즘 (초안)': programming/cpp/algorithms.md
