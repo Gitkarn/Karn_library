@@ -1,1 +1,18 @@
-1
+[original]
+default constructor
+[Trace b = a]
+copy constructor
+[Trace c{a}]
+copy constructor
+[c = a]
+copy assignment
+[by_value(a)]
+copy constructor
+value parameter
+[by_reference(a)]
+reference parameter
+[return Trace{}]
+default constructor
+values: 1 9
+shared target: 30 30
+separate slots: 30 20
