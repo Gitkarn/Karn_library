@@ -42,7 +42,7 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/02.c -o "$lab_dir/convers
 
 - `(unsigned int)left > right`는 원래 혼합 비교의 변환을 명시해 `-Wsign-compare`와 함께 컴파일할 수 있다. `left >= 0 && …`는 왼쪽이 음수이면 `&&`의 오른쪽을 평가하지 않는다.
 - `0u - 1u`의 결과는 `UINT_MAX`다. 예제는 `UINT_MAX`의 실제 숫자 대신 등식의 참·거짓을 출력한다.
-- `(unsigned long)sample * sample`은 곱하기 전에 공통 타입을 `unsigned long`으로 정한다. C17이 요구하는 이 타입의 최소 최댓값 `4294967295`보다 결과 `4294836225`가 작다. 계산 후에 결과만 캐스팅하면 이미 좁은 타입에서 일어난 순환이나 signed 오버플로를 피할 수 없다.
+- `(unsigned long)sample * sample`은 곱하기 전에 공통 타입을 `unsigned long`으로 정한다. C17이 요구하는 이 타입의 최소 최댓값 `4294967295`보다 결과 `4294836225`가 작다. 두 피연산자가 모두 `unsigned int`인 `65535u * 65535u`는 `UINT_MAX == 65535u`인 16비트 환경에서 `4294836225`를 `65536`으로 나눈 나머지인 `1`이 된다. 이 결과를 나중에 넓은 타입으로 변환해도 값은 `1`이다. 곱을 보존하려면 피연산자를 먼저 넓힌다.
 
 ## 시스템 및 CPU 관점
 

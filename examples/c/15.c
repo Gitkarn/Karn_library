@@ -1,3 +1,4 @@
+#include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -32,5 +33,14 @@ int main(void) {
     show_mask(0);
     show_mask(31);
     show_mask(32);
+    const unsigned int mask = 1u << 2;
+#if ULONG_MAX > UINT_MAX
+    const unsigned long upper_bit = (unsigned long)UINT_MAX + 1UL;
+#else
+    const unsigned long upper_bit = 1UL << 8;
+#endif
+    const unsigned long x = upper_bit | mask;
+    const unsigned long cleared = x & ~(unsigned long)mask;
+    printf("wide clear preserved upper bit: %s\n", cleared == upper_bit ? "yes" : "no");
     return 0;
 }

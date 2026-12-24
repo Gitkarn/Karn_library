@@ -7,3 +7,4 @@ bit -1: rejected
 bit 0: 0x00000001
 bit 31: 0x80000000
 bit 32: rejected
+wide clear preserved upper bit: yes
