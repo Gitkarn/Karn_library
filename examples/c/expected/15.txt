@@ -1,1 +1,9 @@
-13
+start: 0xA5
+set bit 3: 0xAD
+clear bit 2: 0xA1
+toggle bit 0: 0xA4
+high nibble: 0xA
+bit -1: rejected
+bit 0: 0x00000001
+bit 31: 0x80000000
+bit 32: rejected

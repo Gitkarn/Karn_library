@@ -1,1 +1,4 @@
-4294967295
+unsigned comparison: 1
+numeric comparison: 0
+0u - 1u == UINT_MAX: 1
+wide product: 4294836225
