@@ -1,1 +1,5 @@
-7
+oversized calloc request rejected
+calloc: (0,0) (0,0)
+oversized realloc request rejected
+resize failure: capacity=2 first=(7,9)
+grown: capacity=4 first=(7,9) new=(11,13)

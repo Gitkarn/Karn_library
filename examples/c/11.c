@@ -1,10 +1,17 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stddef.h>
-#include <time.h>
+
+static void show_counts(void) {
+    unsigned automatic = 0;
+    static unsigned persistent;
+
+    ++automatic;
+    ++persistent;
+    printf("automatic=%u static=%u\n", automatic, persistent);
+}
 
 int main(void) {
-    static int x; printf("%d\n",++x);
+    for (unsigned call = 0; call < 3; ++call) {
+        show_counts();
+    }
     return 0;
 }

@@ -2,103 +2,146 @@
 
 ## 학습 목표
 
-동적 메모리의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- 원소 개수를 바이트 크기로 바꾸기 전에 `size_t` 범위를 검사한다.
+- `calloc` 직후, `realloc` 실패 후, `realloc` 성공 후에 읽을 수 있는 원소를 예측한다.
+- 동적 배열에서 현재 길이와 용량을 구분하고, 공간 확보에 성공한 뒤에만 길이를 늘린다.
 
 ## 핵심 개념
 
-malloc은 초기화되지 않은 저장 공간을 제공한다. 실패를 검사하고 free 이후 접근하지 않는다. 크기 곱셈 오버플로도 검사한다.
+`calloc(count, sizeof *items)`는 원소 `count`개에 해당하는 공간을 확보하고 모든 비트를 0으로 초기화한다. 예제의 `Point`에는 `int` 멤버만 있으므로 두 좌표를 `0`으로 읽을 수 있다. 포인터의 널 값이나 부동소수점 `0.0`까지 같은 비트 표현이라고 가정하면 안 된다.
+
+두 할당 경로에서 `count == 0`과 `count > SIZE_MAX / sizeof *items`를 먼저 검사한다. `calloc`은 개수와 원소 크기를 따로 받지만 이 검사를 거치면 표현할 수 없는 요청을 할당기 호출 전에 거절할 수 있다. `realloc`에 넘길 `count * sizeof *items`도 검사 뒤에 계산한다. 배열을 비울 때는 용량 `0`으로 재할당하는 대신 `free`로 해제한다.
+
+양수 크기의 `realloc`이 실패하면 원래 할당 객체와 내용은 유지된다. 따라서 임시 포인터로 반환값을 받은 뒤 성공했을 때만 소유 포인터와 용량을 갱신한다. 성공하면 새 객체의 앞부분에 기존 내용이 보존되고, 늘어난 영역은 값을 써 넣은 뒤에 읽는다. 성공 전에 보관한 원래 포인터나 원소의 주소는 성공 후에 사용하지 않는다.
 
 ## 실행 예제
+
+아래 프로그램은 `(7,9)`를 저장한 뒤 한 번은 확장을 거절하고, 그 다음에는 실제로 확장한다. 거절된 요청 전후에 첫 원소와 용량이 어떻게 되는지, 새로 쓴 좌표가 어느 줄에 나오는지 예측해 보자.
 
 ```c
 --8<-- "examples/c/12.c"
 ```
 
-저장소 루트에서 실행:
+저장소 루트에서 컴파일하고 실행한다.
 
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/12.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/12.c -o "$lab_dir/points"
+"$lab_dir/points"
 ```
+
+예상 출력
+
+```text
+--8<-- "examples/c/expected/12.txt"
+```
+
+- `Point`에는 두 `int` 멤버가 있으므로 `sizeof(Point)`는 최소 2다. 따라서 `SIZE_MAX`개 요청은 두 진입점에서 모두 할당 전에 거절된다. 실제 메모리 부족을 일으킬 필요가 없다.
+- `reject_resize`는 양수 크기의 재할당에 실패한 상황을 재현한다. 원래 객체를 건드리지 않고 `NULL`을 반환하므로 포인터와 용량 `2`가 유지되고, 첫 좌표는 계속 `(7,9)`다.
+- 다음 `reserve`는 실제 `realloc`으로 용량을 `4`로 늘린다. 첫 좌표를 읽을 수 있고, 인덱스 `2`에는 `(11,13)`을 먼저 저장한 뒤 읽는다. 초기 할당에 성공한 뒤에는 이후 확장에 실패하더라도 `main`이 마지막으로 소유한 객체를 `free`한다.
 
 ## 시스템 및 CPU 관점
 
-할당기 메타데이터와 단편화는 비용을 발생시킨다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+할당기는 제자리에서 공간을 늘리거나 내용을 다른 위치로 옮길 수 있다. 예제는 주소의 변화, 할당기 내부 동작, 실행 시간을 출력하지 않는다. 두 경우 모두 보존된 값과 성공 후 갱신한 용량으로 결과를 확인한다.
 
 ## 실습 및 해설
 
-**문제 1.** free(NULL)은?
-
-**해설:** 정의된 no-op이다.
-
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
-
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+1. **크기 0을 입구에서 거절하기.** `cp examples/c/12.c "$lab_dir/points.c"`로 사본을 만든다. `start_array(&array, SIZE_MAX)`와 `reserve(array, SIZE_MAX, realloc)`의 `SIZE_MAX`를 각각 `0`으로 바꾸고, 해당하는 두 출력의 `oversized`를 `zero`로 바꾼다. 위 빌드 명령에서 소스 경로만 `"$lab_dir/points.c"`로 바꿔 실행한다. 첫 시작 요청과 확장 요청이 각각 거절되고, 두 줄의 `zero` 표시 외에는 원본과 같은 결과가 나온다.
+2. **실패 경로와 이미 충분한 용량 비교하기.** 사본을 원본으로 되돌리고 `reserve(array, 4, reject_resize)`의 `4`를 `2`로 바꾼다. 감싸고 있는 `if`의 첫 조건을 `!reserve(array, 2, reject_resize)`로 바꾸고 출력의 `resize failure`를 `already sufficient`로 바꾼 후 다시 실행한다. 기존 포인터와 용량이 유지된다. `reserve`는 이미 용량이 충분하면 성공을 반환하고 `reject_resize`를 호출하지 않는다. 그 다음 실제 확장은 이전과 동일하게 성공한다.
 
 ## 참고 자료
 
-- [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §6.2.5, §7.20.3, §7.22.3–§7.22.3.5](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [WG14 DR 400 — 크기 0인 재할당](https://www.open-std.org/jtc1/sc22/wg14/issues/c11c17/issue0400.html)
+- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
 
 ## 심화 교재: 동적 메모리와 할당기
 
-malloc은 요청한 크기의 저장 공간을 제공하며 실패 시 NULL을 반환한다. calloc은 바이트를 0으로 초기화한다. 요청 크기가 양수인 realloc이 실패하면 기존 객체는 유지되므로 임시 포인터를 사용한다. 크기 0은 표준 버전과 구현에 따라 기존 객체가 해제될 수 있으므로 호출 전에 별도로 처리한다. 크기 계산 overflow와 소유권을 명시적으로 관리한다.
-
 ### 동작 모델
 
-```mermaid
-flowchart LR
-    N0["크기 검사"]
-    N1["malloc"]
-    N2["사용"]
-    N3["free"]
-    N0 --> N1
-    N1 --> N2
-    N2 --> N3
-```
+1. 요청 개수를 검사한다. 늘릴 필요가 없으면 현재 상태 그대로 성공한다.
+2. 늘려야 하면 바이트 크기를 계산하고 임시 포인터에 재할당 결과를 받는다.
+3. 실패하면 기존 상태로 반환한다. 성공하면 소유 포인터와 용량을 갱신한 뒤 새 원소를 저장할 수 있다.
 
 ### 독립 컴파일러 실험
 
-```c
-#include <stdlib.h>
-#include <stdint.h>
-int *allocate(size_t n){if(n==0 || n>SIZE_MAX/sizeof(int))return NULL;return malloc(n*sizeof(int));}
-```
-
-lab.c로 저장하고 AArch64 크로스 컴파일러로 번역한다. main 없이 -S를 사용한다.
+Linux의 GCC 환경에서 실패 재현 경로가 포함된 원본을 엄격 경고와 AddressSanitizer·UndefinedBehaviorSanitizer로 검사한다. 마지막 명령은 정상 출력이 기대출력과 같으면 아무것도 출력하지 않는다.
 
 ```bash
-aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
-aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
-diff -u O0.s O2.s || true
-```
-
-대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
-
-```asm
-lsl x0,x0,#2
-b malloc
+cc -std=c17 -Wall -Wextra -Werror -pedantic -g \
+  -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie \
+  examples/c/12.c -o "$lab_dir/points-sanitized"
+"$lab_dir/points-sanitized" > "$lab_dir/points.txt"
+diff -u examples/c/expected/12.txt "$lab_dir/points.txt"
 ```
 
 ### CPU 실행 및 성능 분석
 
-4바이트 int 환경의 크기 계산과 tail call 조각이다. 실제 함수에는 overflow 및 0 검사도 필요하다. 할당기는 캐시, 단편화, 메타데이터 및 스레드 경합 비용을 가질 수 있다.
+빈 슬롯이 생길 때마다 용량을 두 배로 늘리면, 한 칸씩 늘릴 때보다 재할당 호출 수가 준다. 그 대신 한동안 쓰지 않는 용량을 보유한다. C17의 `realloc` 규칙으로는 각 호출에서 데이터가 이동하는지나 그 비용을 알 수 없다.
 
 ### 난이도별 실습 및 해설
 
-**초급:** 요청 크기가 양수인 realloc이 실패해도 기존 포인터를 잃지 않으려면?
+**고급. `append`로 확장 실패 뒤 같은 원소를 다시 추가하기.** 원본을 `"$lab_dir/append.c"`에 복사한다. `demonstrate_growth`부터 파일 끝까지를 아래 코드로 교체한다. `start_array`, `reserve`, `reject_resize`는 그대로 사용한다. 확장 실패 직후와 재시도 직후의 길이와 용량, 두 번의 호출 중 세 번째 원소가 기록되는 시점을 예측해 보자.
 
-해설: 임시 포인터에 반환값을 저장하고 성공한 경우에만 원본을 갱신한다.
+```c
+static bool append(PointArray *array, size_t *length, Point point,
+                   void *(*resize)(void *, size_t)) {
+    if (*length == array->capacity) {
+        if (array->capacity > SIZE_MAX / 2 ||
+            !reserve(array, array->capacity * 2, resize)) {
+            return false;
+        }
+    }
 
-**중급:** 최적화 전후 어셈블리에서 메모리 접근, 분기, 호출을 분류하라.
+    array->items[*length] = point;
+    ++*length;
+    return true;
+}
 
-해설: 4바이트 int 환경의 크기 계산과 tail call 조각이다. 실제 함수에는 overflow 및 0 검사도 필요하다. 할당기는 캐시, 단편화, 메타데이터 및 스레드 경합 비용을 가질 수 있다. 실제 출력에 근거하여 차이를 기록한다.
+int main(void) {
+    PointArray array = {0};
+    size_t length = 0;
+    if (!start_array(&array, 2)) {
+        return EXIT_FAILURE;
+    }
 
-**고급:** 동적 배열의 capacity를 두 배로 증가시키는 함수를 설계하라.
+    Point third = {5, 6};
+    if (!append(&array, &length, (Point){1, 2}, realloc) ||
+        !append(&array, &length, (Point){3, 4}, realloc) ||
+        append(&array, &length, third, reject_resize)) {
+        free(array.items);
+        return EXIT_FAILURE;
+    }
+    printf("after failure: length=%zu capacity=%zu\n", length, array.capacity);
 
-해설: capacity 곱셈과 바이트 크기 overflow를 먼저 검사하고 realloc 성공 후에만 포인터와 capacity를 갱신한다. 크기 0 요청은 호출 전에 따로 처리한다.
+    if (!append(&array, &length, third, realloc)) {
+        free(array.items);
+        return EXIT_FAILURE;
+    }
+    printf("after retry: length=%zu capacity=%zu\n", length, array.capacity);
+    for (size_t i = 0; i < length; ++i) {
+        printf("(%d,%d)\n", array.items[i].x, array.items[i].y);
+    }
+    free(array.items);
+    return EXIT_SUCCESS;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Werror -pedantic "$lab_dir/append.c" -o "$lab_dir/append"
+"$lab_dir/append"
+```
+
+```text
+after failure: length=2 capacity=2
+after retry: length=3 capacity=4
+(1,2)
+(3,4)
+(5,6)
+```
+
+`append`는 양수 용량으로 초기화한 배열과 `length <= capacity`를 전제로 한다. `SIZE_MAX / 2`를 이용해 원소 개수 배가를 검사한 후, `reserve`가 바이트 크기를 별도로 검사한다. 가득 찬 배열을 늘리지 못하면 새 원소를 저장하기 전에 반환한다. 재시도에 성공할 때만 세 번째 원소가 저장되고 길이가 `3`이 된다.
 
 ### 참고 자료
 
-- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+- [C17 투표 초안 N2176 §7.22.3.2, §7.22.3.3, §7.22.3.5](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
