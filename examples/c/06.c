@@ -1,7 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-static bool read_at(const int values[], size_t length, size_t index, int *result) {
+static bool read_at(const int *values, size_t length, size_t index, int *result) {
     if (index >= length) {
         return false;
     }
@@ -9,7 +9,7 @@ static bool read_at(const int values[], size_t length, size_t index, int *result
     return true;
 }
 
-static void show_read(const int values[], size_t length, size_t index) {
+static void show_read(const int *values, size_t length, size_t index) {
     int result = -1;
     bool found = read_at(values, length, index, &result);
     printf("index=%zu: %s value=%d\n", index, found ? "ok" : "rejected", result);

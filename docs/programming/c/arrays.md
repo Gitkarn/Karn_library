@@ -38,6 +38,8 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/06.c -o "$lab_dir/arrays"
 
 배열 원소는 메모리에 연속한다. `values[index]`는 `*(values + index)`와 같고, 포인터 덧셈의 단위는 `int` 원소다. 컴파일러는 이에 해당하는 주소 계산을 생성한다. 런타임 길이는 배열 인덱스 식이 자동으로 확인하지 않으므로 프로그램의 조건 검사로 읽기 전에 경계를 확인한다.
 
+`int grid[2][3]`처럼 배열의 원소가 배열이면 각 행의 원소와 행 자체가 각각 연속하며, 이 저장 순서와 순회 성능의 관계는 [19강 캐시와 지역성](cache-and-locality.md)에서 다룬다.
+
 ## 실습 및 해설
 
 1. **배열을 한 칸 늘린다.** `cp examples/c/06.c "$lab_dir/arrays-lab.c"`로 복사하고 초기화 목록 뒤에 `40`을 넣는다. 위 명령에서 사본을 빌드·실행한다. 길이는 `4`, 마지막 유효 인덱스는 `3`, 마지막 값은 `40`이다. `index=4` 요청은 거절된다.
@@ -45,7 +47,7 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/06.c -o "$lab_dir/arrays"
 
 ## 참고 자료
 
-- [C17 투표 초안 N2176 §6.2.5, §6.3.2.1, §6.5.2.1, §6.5.3.4, §6.5.6, §6.7.6.3](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [C17 투표 초안 N2176 §6.2.5, §6.3.1.1, §6.3.1.3, §6.3.2.1, §6.5.2.1, §6.5.3.4, §6.5.6, §6.7.6.3, §7.20.3](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 배열과 주소 계산
 
@@ -73,14 +75,37 @@ diff -u examples/c/expected/06.txt "$lab_dir/arrays.txt"
 
 ### 난이도별 실습 및 해설
 
-**배열 뒷부분만 넘긴다.** 사본을 원본으로 되돌린 뒤 `return 0;` 앞에 다음을 추가한다. 첫 번째 요청이 원래 배열의 어느 원소에 해당하는지 예측하고 실행한다.
+**배열 뒷부분만 넘긴다.** 원본의 새 사본에서 `main` 앞에 다음 함수를 추가한다. 길이가 양수면 첫 원소를 건너뛴 뒤 남은 범위에서 인덱스 0과 2를 요청한다.
 
 ```c
-    show_read(values + 1, length - 1, 0);
-    show_read(values + 1, length - 1, 2);
+static void show_tail(const int *values, size_t length) {
+    printf("tail from length=%zu\n", length);
+    if (length > 0) {
+        const int *tail = values + 1;
+        const size_t tail_length = length - 1;
+        show_read(tail, tail_length, 0);
+        show_read(tail, tail_length, 2);
+    }
+}
 ```
 
-추가 출력은 `index=0: ok value=20`과 `index=2: rejected value=-1`이다. 포인터가 원래 배열의 두 번째 원소부터 가리키므로 새 범위의 인덱스는 거기서 `0`부터 시작한다. 시작점을 한 칸 옮기면서 읽어도 되는 개수도 하나 줄였다.
+`main`의 `return 0;` 앞에 다음 세 호출을 추가하고 사본을 빌드한다.
+
+```c
+    show_tail(NULL, 0);
+    show_tail(values, 1);
+    show_tail(values, length);
+```
+
+| 입력 길이 | 시작점과 남은 길이 | 읽기 결과 |
+|---|---|---|
+| 0 | 조건이 거짓이므로 주소와 길이를 계산하지 않는다. | `tail from length=0`만 출력 |
+| 1 | 한 칸 뒤의 주소와 길이 0을 넘긴다. | 인덱스 0과 2 모두 `rejected value=-1` |
+| 3 | 두 번째 원소의 주소와 길이 2를 넘긴다. | 인덱스 0은 `ok value=20`, 인덱스 2는 `rejected value=-1` |
+
+길이 1의 실제 배열에서는 한 칸 뒤의 주소가 배열 끝 바로 다음 위치다. 이 주소를 만들 수는 있지만 역참조할 수 없다. `read_at`는 남은 길이가 0이면 모든 요청을 거절한다.
+
+길이가 0일 때 `length - 1`의 결과를 `size_t`에 저장하면 `SIZE_MAX`가 되어 빈 범위를 매우 긴 범위로 잘못 전달할 수 있다. 뺄셈이 부호 없는 타입으로 수행되면 연산 자체가 모듈러 방식으로 최댓값을 만든다. `size_t`가 `int`로 정수 승격되는 구현에서는 뺄셈 결과가 `-1`이고, 이를 `size_t`로 변환할 때 `SIZE_MAX`가 된다. `NULL, 0`으로 빈 범위를 표현했다면 `NULL + 1`도 유효한 포인터 연산이 아니다. 따라서 `length > 0`을 확인한 경로에서만 두 식을 계산한다.
 
 ### 참고 자료
 
