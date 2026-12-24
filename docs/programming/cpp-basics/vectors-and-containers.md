@@ -159,7 +159,7 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/vectors-and-containers/demo.cpp
 
 표준 컨테이너의 자료구조와 반복자 무효화 규칙은 템플릿·표준 라이브러리 단계에서 살펴봅니다.
 
-- [4단계 20. STL 컨테이너 (초안)](../cpp/stl-containers.md)
+- [4단계 20. STL 컨테이너](../cpp/stl-containers.md)
 - [cppreference: `std::vector`](https://en.cppreference.com/w/cpp/container/vector)
 - [cppreference: `std::array`](https://en.cppreference.com/w/cpp/container/array)
 - [cppreference: `std::map`](https://en.cppreference.com/w/cpp/container/map)

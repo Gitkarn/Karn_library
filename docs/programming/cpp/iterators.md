@@ -23,7 +23,7 @@
 | 양방향 반복자, `std::list` 및 `std::map` | `++`, 앞 원소가 있는 위치에서 `--` | 거리만큼 증가, O(D) |
 | 임의 접근 반복자, `std::vector<Alert>`의 연속 반복자 | 위 이동과 `it + n`, `last - first` | 반복자 뺄셈, O(1) |
 
-`D`는 순회하는 구간의 길이다. `std::next(first, 2)`는 이동한 사본을 반환한다. `list`에서는 두 번 증가하고 `vector`에서는 임의 접근을 사용한다. 예제의 `cbegin()`은 읽기 전용 원소 접근에 쓰는 반복자를 반환한다. 순회 상태인 반복자 변수 자체는 증가시킬 수 있다. [N4861 [iterator.operations]](https://timsong-cpp.github.io/cppwp/n4861/iterator.operations) · [N4861 [container.requirements.general]](https://timsong-cpp.github.io/cppwp/n4861/container.requirements.general) · [N4861 [forward.list.overview]](https://timsong-cpp.github.io/cppwp/n4861/forward.list.overview) · [N4861 [list.overview]](https://timsong-cpp.github.io/cppwp/n4861/list.overview) · [N4861 [associative.reqmts]](https://timsong-cpp.github.io/cppwp/n4861/associative.reqmts)
+`D`는 순회하는 구간의 길이다. `std::next(first, 2)`는 이동한 사본을 반환한다. `list`에서는 두 번 증가하고 `vector`에서는 임의 접근을 사용한다. 예제의 `cbegin()`은 읽기 전용 원소 접근에 쓰는 반복자를 반환한다. 순회 상태인 반복자 변수 자체는 증가시킬 수 있다. [N4861 [iterator.operations]](https://timsong-cpp.github.io/cppwp/n4861/iterator.operations) · [N4861 [container.requirements.general]](https://timsong-cpp.github.io/cppwp/n4861/container.requirements.general) · [N4861 [forwardlist.overview]](https://timsong-cpp.github.io/cppwp/n4861/forwardlist.overview) · [N4861 [list.overview]](https://timsong-cpp.github.io/cppwp/n4861/list.overview) · [N4861 [associative.reqmts]](https://timsong-cpp.github.io/cppwp/n4861/associative.reqmts)
 
 ### 삭제 뒤 반환된 반복자로 이어가기
 

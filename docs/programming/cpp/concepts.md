@@ -155,7 +155,7 @@ c++ -std=c++20 -Wall -Wextra -Werror -pedantic -fsyntax-only /tmp/karn-cpp19-fai
     ??? success "정답과 해설"
         제약은 `const T&`에서 호출이 가능하고 반환 타입이 `int`인지 확인한다. 실습의 `UnassignedNotice`처럼 0을 반환하는 타입도 통과하므로, 값에 대한 규칙은 별도로 처리한다.
 
-지금까지는 알림 두 건을 묶었다. [20. STL 컨테이너](stl-containers.md)에서는 `std::vector<Notice>`처럼 원소 타입을 정해 여러 알림을 저장하고, 삽입과 접근 방식에 따라 컨테이너를 선택하는 법을 살펴본다.
+지금까지는 알림 두 건을 묶었다. [20. STL 컨테이너](stl-containers.md)에서는 `std::vector<Alert>`에 알림을 수신 순서대로 담고, 채널별 집계와 번호 조회에 맞는 컨테이너를 고른다.
 
 ## 참고 자료
 
