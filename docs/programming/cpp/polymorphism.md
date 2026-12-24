@@ -130,6 +130,18 @@ c++ -std=c++20 -Wall -Wextra -Werror -pedantic examples/cpp/17.cpp -o /tmp/karn-
     ??? success "정답과 해설"
         함수는 객체를 참조로 빌려 쓴다. 단독 소유권은 `owner`에 남아 있고, `owner`가 범위를 벗어나면 객체를 정리한다.
 
+??? question "Q4. kind()에서 뒤쪽 const를 지우면 override는 무엇을 검사하는가?"
+    반환형에 붙은 `const`와 멤버 함수에 붙은 `const`를 구분하자.
+
+    ??? success "정답과 해설"
+        멤버 함수의 `const`가 기반 선언과 맞지 않아 재정의가 성립하지 않는다. `override`가 이 불일치를 컴파일 오류로 드러낸다.
+
+??? question "Q5. 고급 실습의 Notification 소멸자에서 stage()는 어떤 문자열을 반환하는가?"
+    이때 실행 중인 소멸자가 어느 클래스에 속하는지 보자.
+
+    ??? success "정답과 해설"
+        기반 소멸자에서는 기반의 최종 재정의 함수를 사용하므로 `base`다. 완전히 생성된 긴급 알림에 대한 `live` 호출은 `derived`를 반환한다.
+
 이번에는 실행 중 객체의 종류에 따라 구현을 선택했다. [18. 템플릿](templates.md)에서는 컴파일할 때 서로 다른 타입에 같은 함수나 클래스 정의를 적용하는 방법을 살펴본다.
 
 ## 참고 자료

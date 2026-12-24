@@ -121,6 +121,18 @@ c++ -std=c++20 -Wall -Wextra -Werror -pedantic examples/cpp/16.cpp -o /tmp/karn-
     ??? success "정답과 해설"
         값 전달은 번호를 복사해 별도의 일반 알림을 만들므로 `normal`이다. 참조 전달은 원래 긴급 알림의 기반 부분에 연결되므로 가상 호출이 `urgent`를 반환한다.
 
+??? question "Q4. 값 복사본이 소멸하면 긴급 알림의 header도 소멸하는가?"
+    복사본의 완전한 객체 타입을 확인하자.
+
+    ??? success "정답과 해설"
+        복사본은 `Notification` 객체여서 `header_`를 갖지 않는다. 원본의 `header_`는 `urgent`가 소멸할 때 정리된다.
+
+??? question "Q5. 긴급 알림의 소멸자 본문이 끝난 직후 무엇을 정리하는가?"
+    생성 로그에서 마지막에 초기화된 멤버를 찾아보자.
+
+    ??? success "정답과 해설"
+        `body_`를 먼저 소멸시킨 뒤 `header_`를 소멸시킨다. 기반 `Notification`은 두 멤버 뒤에 소멸한다.
+
 [17. 다형성](polymorphism.md)에서는 알림 종류의 구현을 각 파생 클래스에 맡긴다. 같은 참조로 여러 종류를 처리하고 `unique_ptr`로 소유권도 넘겨 보자.
 
 ## 참고 자료
