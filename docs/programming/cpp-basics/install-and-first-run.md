@@ -151,7 +151,11 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/install-and-first-run/demo.cpp 
     ??? success "정답과 해설"
         ISO C++20 표준 규칙으로 컴파일을 고정하면서(`-std=c++20`), 버그가 되기 쉬운 코드에 대한 주요 경고(`-Wall -Wextra`)를 함께 켜 주는 옵션입니다.
 
-??? question "Q3. `std::cout << 2 << \" + \" << 3 << \" = \" << (2 + 3) << '\\n';`의 출력으로 맞는 것은?"
+??? question "Q3. 다음 코드의 출력으로 맞는 것은?"
+    ```cpp
+    std::cout << 2 << " + " << 3 << " = " << (2 + 3) << '\n';
+    ```
+
     A) `2 + 3 = 2 + 3`  B) `235`  C) `2 + 3 = 5`  D) 컴파일 오류
 
     ??? success "정답과 해설"

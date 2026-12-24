@@ -71,6 +71,8 @@ int area(int width, int height) { return width * height; }
 
 --8<-- "snippets/lesson/example-intro.md"
 
+`make_badge`는 양수 `stars`를 `<cstddef>`의 `std::size_t`로 변환합니다. 크기나 원소 개수에 쓰이는 부호 없는 정수 타입입니다.
+
 --8<-- "snippets/lesson/cpp-basics-run-intro.md"
 
 ```bash

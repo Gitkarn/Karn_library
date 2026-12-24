@@ -19,7 +19,16 @@ int main() {
 
     {
         std::ofstream out(path);
+        if (!out) {
+            std::cerr << "open failed\n";
+            return 1;
+        }
         out << "hello\n";
+        out.close();
+        if (!out) {
+            std::cerr << "write or close failed\n";
+            return 1;
+        }
     }
     {
         std::ifstream in(path);

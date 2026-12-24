@@ -55,7 +55,7 @@ auto ratio = 3.5;      // double
 auto total = 3 * 12.5; // double
 ```
 
-`auto`는 초기값이 필수이며(`auto x;`는 오류), 추론된 타입은 실행 중 바뀌지 않습니다. 값 복사 기준이라 최상위 `const`와 참조(`&`)는 떼어 냅니다(필요하면 `const auto&` 명시).
+`auto`에는 초기값이 필요합니다(`auto x;`는 오류). `const int limit = 10;`의 `const`는 대입을 막고, `int& alias = count;`의 `&`는 `count`의 별명을 만듭니다. `auto copy = limit;`은 수정 가능한 복사본, `const auto& view = count;`는 읽기 전용 참조입니다.
 
 !!! warning "흔한 오해"
     `auto s = "Hello";`는 `std::string`이 아니라 `const char*`로 추론됩니다. `std::string`이 필요하면 `std::string s = "Hello";`처럼 타입을 명시하세요.

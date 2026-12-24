@@ -1,7 +1,7 @@
 # 07. 파일 입출력, 예외, 스마트 포인터 맛보기
 
 !!! abstract "이 강의의 핵심 한 줄"
-    파일 스트림(`std::ofstream`/`std::ifstream`), 예외(`try`/`catch`), 스마트 포인터(`std::unique_ptr`)는 모두 RAII 원칙으로 자원과 오류를 안전하게 다룬다.
+    파일 스트림(`std::ofstream`/`std::ifstream`)과 스마트 포인터(`std::unique_ptr`)는 RAII로 자원을 관리하고, `try`/`catch`는 예외를 처리한다.
 
 예상 소요 45분 · 선행 지식 06강 · 확인한 버전 C++20 (GCC 15.2 / Clang)
 
@@ -27,7 +27,7 @@ std::cout << (p == nullptr) << ' ' << *q << '\n';
 
 C++에서 파일 쓰기는 `std::ofstream`, 읽기는 `std::ifstream`을 사용합니다(`std::cout`·`std::cin`과 같은 `<<`, `std::getline` 인터페이스를 공유합니다).
 
-- **열기 확인**: 파일이 없거나 권한이 없으면 스트림이 실패 상태가 되므로, 사용 전 `if (!out)` 또는 `if (!in)`으로 확인합니다.
+- **열기 확인**: 읽을 파일이 없거나 파일에 접근할 권한이 없으면 스트림이 실패 상태가 되므로, 사용 전 `if (!out)` 또는 `if (!in)`으로 확인합니다.
 - **자동 닫기(RAII)**: 파일 스트림 객체는 스코프 `{ ... }`를 벗어날 때 소멸자가 자동으로 파일을 닫아 줍니다. 예외가 발생해도 파일 핸들이 새지 않습니다.
 - **줄 단위 읽기**: `while (std::getline(in, line))`은 EOF나 오류에 도달하면 자연스럽게 종료합니다.
 
@@ -95,7 +95,7 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/files-exceptions-and-smart-poin
 --8<-- "examples/cpp-basics/files-exceptions-and-smart-pointers/practice_starter.cpp"
 ```
 
-1. `std::ofstream`으로 임시 파일에 `"hello"`를 쓰고, `std::ifstream`으로 읽어 출력한 뒤 `std::filesystem::remove`로 삭제합니다.
+1. `std::ofstream`을 연 뒤 상태를 확인하고, 임시 파일에 `"hello"`를 씁니다. `close()` 후 스트림 상태를 다시 검사해 버퍼에 남은 출력까지 성공했는지 확인합니다. `std::ifstream`으로 읽어 출력한 뒤 `std::filesystem::remove`로 삭제합니다.
 2. 음수 입력 시 `std::runtime_error`를 던지는 함수를 호출하고 `catch (const std::exception& e)`로 메시지를 출력합니다.
 3. `std::make_unique<std::string>("smart")`를 만들고 `std::move`로 소유권을 옮긴 뒤 결과를 출력합니다.
 
@@ -159,5 +159,5 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/files-exceptions-and-smart-poin
 00~07강을 마쳤다면 [2단계 01. 타입과 초기화](../cpp/types-and-initialization.md)로 이어서 학습합니다.
 
 - [C++ 학습 순서](../cpp/index.md)
-- [3단계 12. RAII (초안)](../cpp/raii.md) · [3단계 15. 스마트 포인터 (초안)](../cpp/smart-pointers.md) · [4단계 24. 예외 (초안)](../cpp/exceptions.md)
+- [3단계 12. RAII](../cpp/raii.md) · [3단계 15. 스마트 포인터 (초안)](../cpp/smart-pointers.md) · [4단계 24. 예외 (초안)](../cpp/exceptions.md)
 - [C++ 입문 개요로 돌아가기](index.md)
