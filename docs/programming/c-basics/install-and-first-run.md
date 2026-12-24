@@ -66,14 +66,28 @@ gcc -Wall -Wextra -std=c17 hello.c -o hello
 Windows PowerShell이나 명령 프롬프트에서는 `./hello` 대신 `.\hello.exe`를 실행합니다.
 
 !!! warning "흔한 오해"
-    `-Wall`이라는 이름 때문에 "모든 경고가 전부 켜진다"고 오해하기 쉽습니다. 실제로 `-Wall`은 자주 도움이 되는 기본 경고 묶음만 켜며, `-Wextra`를 함께 붙여야 더 많은 잠재적 실수를 잡아 줍니다.
+    `-Wall`은 자주 쓰는 경고 묶음을 켭니다. `-Wextra`는 경고를 더 추가합니다.
 
 ## 이론 3. 오류(error)와 경고(warning) 메시지 읽기
 
-컴파일러 메시지는 대부분 **`파일이름:줄번호:칸번호: 종류: 설명`** 형식을 따릅니다. 세미콜론(`;`)을 빠뜨렸을 때의 출력 예입니다.
+컴파일러 메시지는 대부분 **`파일이름:줄번호:칸번호: 종류: 설명`** 형식을 따릅니다. 아래 코드를 `hello.c`에 저장하고 GCC 15.2로 컴파일해 봅니다. 4번 줄에서 세미콜론(`;`)을 일부러 빠뜨렸습니다.
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello, C!\n")
+    return 0;
+}
+```
+
+```bash
+LC_ALL=C gcc -std=c17 -Wall -Wextra -fdiagnostics-color=never -fsyntax-only hello.c
+```
 
 ```text
-hello.c:5:5: error: expected ';' before 'return'
+hello.c: In function 'main':
+hello.c:4:26: error: expected ';' before 'return'
     4 |     printf("Hello, C!\n")
       |                          ^
       |                          ;
@@ -81,12 +95,12 @@ hello.c:5:5: error: expected ';' before 'return'
       |     ~~~~~~
 ```
 
-- `error:`는 번역이 실패했다는 뜻이며, 실행 파일이 만들어지지 않습니다. 위 메시지는 5번 줄 `return` 앞에 `;`가 빠졌다고 알려 줍니다(실제 빠진 곳은 바로 윗줄 4번 줄 끝입니다).
+- `error:`는 컴파일이 실패했다는 뜻입니다. `-fsyntax-only`는 실행 파일을 만들지 않고 소스를 검사합니다. 위 진단의 `4:26`과 `^`는 4번 줄 `printf(...)` 뒤의 세미콜론 삽입 위치를 가리킵니다. `before 'return'`의 `return`은 5번 줄에서 만난 다음 토큰입니다.
 - `warning:`은 실행 파일이 만들어질 수도 있지만, 의도와 다르게 동작할 가능성이 높다는 신호입니다. 입문 단계에서는 경고도 오류처럼 취급해 모두 고치는 편이 안전합니다.
 - 오류가 여러 줄 쏟아질 때는 **맨 첫 번째 오류**부터 고치고 다시 컴파일합니다. 앞의 문법 오류 하나가 뒤쪽 줄까지 연쇄 오류를 만드는 경우가 많기 때문입니다.
 
 !!! warning "흔한 오해"
-    오류 메시지에 적힌 줄 번호에만 문제가 있다고 단정하기 쉽습니다. 세미콜론이나 닫는 괄호 `}`가 빠진 경우, 컴파일러는 다음 토큰을 만난 **다음 줄**에서야 오류를 보고하는 일이 흔합니다.
+    오류 메시지의 줄 번호가 항상 고칠 위치라고 생각하기 쉽습니다. 컴파일러와 버전에 따라 누락 위치나 다음 토큰 위치를 가리킬 수 있습니다. 표시가 `return`에 있다면 앞 문장 끝도 확인하세요.
 
 ## 예시 따라가기
 
@@ -110,7 +124,7 @@ cc -Wall -Wextra -std=c17 examples/c-basics/install-and-first-run/demo.c -o targ
 --8<-- "examples/c-basics/install-and-first-run/demo.expected"
 ```
 
-코드의 핵심을 짚어 봅니다. `#include <stdio.h>`는 `printf` 같은 표준 입출력 함수의 선언을 불러옵니다. `int main(void)`는 프로그램이 시작하는 함수이며, `printf` 안의 `\n`은 줄바꿈 문자, `%d`는 뒤의 정수 값을 10진수로 끼워 넣는 자리표시자입니다. `return 0;`은 운영체제에 "정상 종료"를 알립니다(C99 이후 `main` 끝에서 `return 0;`을 생략해도 0을 반환하도록 표준이 정하지만, 명시해 두면 의도가 분명합니다).
+`#include <stdio.h>`는 `printf`의 선언을 불러옵니다. 프로그램은 `int main(void)`에서 시작합니다. `printf`의 `\n`은 줄바꿈이고 `%d`는 정수를 10진수로 출력합니다. `return 0;`은 정상 종료를 알립니다. C99부터는 `main`의 끝에 도달해도 0이 반환됩니다.
 
 ## 직접 해 보기
 
@@ -155,9 +169,9 @@ cc -Wall -Wextra -std=c17 examples/c-basics/install-and-first-run/demo.c -o targ
     ??? success "정답과 해설"
         **C**. 세 개의 `%d` 자리에 뒤의 인자 `2`, `3`, `2 + 3`(계산 결과 `5`)이 순서대로 들어가 `2 + 3 = 5`가 출력됩니다.
 
-??? question "Q4. 컴파일러가 `hello.c:5:5: error: expected ';' before 'return'`을 출력했습니다. 가장 먼저 확인해야 할 곳은?"
+??? question "Q4. GCC 15.2가 `hello.c:4:26: error: expected ';' before 'return'`을 출력했습니다. 어느 줄을 어떻게 고치나요?"
     ??? success "정답과 해설"
-        5번 줄 `return` 바로 앞, 즉 4번 줄 끝에 세미콜론(`;`)이 빠졌는지 확인합니다. 누락된 세미콜론은 다음 줄에서 보고되는 경우가 많습니다.
+        4번 줄 `printf(...)` 끝에 세미콜론(`;`)을 붙입니다. GCC 15.2는 누락 위치를 `4:26`으로 표시했고 `return`은 5번 줄의 다음 토큰입니다. 다른 컴파일러나 버전에서는 5번 줄을 가리킬 수도 있습니다.
 
 ## 한 장 요약
 

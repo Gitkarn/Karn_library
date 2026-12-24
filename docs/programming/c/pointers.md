@@ -2,11 +2,21 @@
 
 ## 학습 목표
 
-포인터의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+[입문 05. 포인터 첫걸음](../c-basics/pointers-basics.md)에서 배운 `&`, `*`, `NULL`을 바탕으로 `const`의 적용 대상, 이중 포인터로 주소 바꾸기, `void *`로 객체 주소 전달하기를 검증한다.
 
 ## 핵심 개념
 
 포인터 산술은 같은 배열 내부 및 one-past 범위에서만 정의된다. one-past는 역참조할 수 없다.
+
+| 선언 | 바꿀 수 있는 것 |
+|---|---|
+| `const int *view` | `view`에 다른 주소를 저장할 수 있다. `*view`를 통해서는 값을 쓸 수 없다. |
+| `int *const fixed` | `*fixed`를 통해 가리키는 `int` 값을 바꿀 수 있다. `fixed`에 저장된 주소는 초기화한 뒤 고정된다. |
+| `const int *const fixed_view` | 초기화한 주소가 고정되고, `*fixed_view`를 통해서는 값을 쓸 수 없다. |
+
+`int **`는 `int *` 객체의 주소를 받는다. `&selected`를 넘기면 `out`은 `selected`의 주소를, `*out`은 호출자의 포인터 변수 `selected` 자체를 나타낸다. `out`이 유효하면 `*out`의 기존 값이 `NULL`이어도 `*out = score`로 새 주소를 저장할 수 있다.
+
+객체 포인터는 `void *`에 담았다가 원래 객체 타입의 포인터로 되돌릴 수 있다. `void *`에서 바로 값을 읽거나 포인터 산술을 하는 것은 ISO C17에서 허용되지 않는다. `void *`에는 대상 타입을 알려 주는 정보가 없으므로, 넘기는 쪽과 받는 쪽이 실제 객체 타입과 수명을 약속해야 한다. `const` 객체 주소를 받을 때는 `const void *`를 쓴다. `void **`는 `int **` 대신 쓸 수 없다. 두 선언은 서로 다른 타입의 포인터 객체를 가리킨다.
 
 ## 실행 예제
 
@@ -17,8 +27,12 @@
 저장소 루트에서 실행:
 
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/07.c -o /tmp/karn-example
+cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/07.c -o /tmp/karn-example
 /tmp/karn-example
+```
+
+```text
+--8<-- "examples/c/expected/07.txt"
 ```
 
 ## 시스템 및 CPU 관점
@@ -27,13 +41,17 @@ cc -std=c17 -Wall -Wextra examples/c/07.c -o /tmp/karn-example
 
 ## 실습 및 해설
 
-**문제 1.** p+2를 역참조하면?
+**문제 1.** `view`가 `scores[0]`을 가리킬 때 `view + 2`를 만들 수 있는가? 그 주소를 역참조할 수 있는가?
 
-**해설:** 정의되지 않은 동작이다.
+**해설:** `view + 2`는 두 원소 배열의 끝 바로 뒤(one-past)를 가리킨다. 그 주소를 만들 수 있지만 역참조는 정의되지 않은 동작이다. 실습에서는 역참조를 실행하지 않는다.
 
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
+**문제 2.** `*fixed = 6;`을 `*fixed = 8;`로 바꾸고, 첫 번째 `select_score` 호출에 `&scores[0]`을 넘긴다. 출력을 예측한 뒤 실행한다.
 
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+**해설:** `first`, `selected`, `context`는 `8`을 출력하고, `second`는 계속 `5`를 출력한다. `view`를 통해 값을 쓸 수 없어도 `fixed`를 통해 같은 객체의 값을 바꿀 수 있다. `select_score`가 `selected`에 저장한 주소를 `context`가 받아 전달하므로 `print_score`는 같은 `int`를 읽는다. 마지막 호출이 `selected`에 `NULL`을 저장하므로 `cleared`는 `yes`다.
+
+**문제 3.** `int *selected`에서 `&selected`를 넘기는 이유와 `print_score(NULL)`이 안전한 이유를 설명한다.
+
+**해설:** `selected`만 넘기면 주소 값의 복사본이 전달된다. `&selected`를 넘기면 `select_score`가 호출자의 포인터 객체에 새 주소를 저장할 수 있다. `print_score`는 `context`가 `NULL`이면 역참조를 건너뛴다. `NULL`이 아닌 값에는 실제로 살아 있는 `int` 객체의 주소를 넘겨야 한다.
 
 ## 참고 자료
 
@@ -59,15 +77,16 @@ flowchart LR
 아래 함수는 기존 실행 예제와 별개의 어셈블리 관찰용 코드다. main 없이 컴파일한다.
 
 ```c
-int read_value(const int*p){return *p;}
+int read_value(const int *p) {
+    return *p;
+}
 ```
 
-위 코드를 lab.c로 저장하고 Ubuntu/WSL에서 실행한다. AArch64 크로스 컴파일러가 필요하다.
+위 코드를 `lab.c`로 저장하고 현재 환경의 C 컴파일러로 실행한다.
 
 ```bash
-sudo apt install gcc-aarch64-linux-gnu
-aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
-aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
+cc -std=c17 -O0 -S lab.c -o O0.s
+cc -std=c17 -O2 -S lab.c -o O2.s
 diff -u O0.s O2.s || true
 ```
 
@@ -92,11 +111,11 @@ ret
 
 **중급 — 컴파일러 분석:** 위 함수를 -O0과 -O2로 컴파일하고 load/store, 분기, 호출을 분류한다.
 
-해설: 연결 리스트에서는 다음 주소가 이전 load 결과에 의존하여 메모리 수준 병렬성이 제한될 수 있다. 실제 출력에 없는 명령을 가정하지 않는다. 최적화 전후 동일한 명령이 나올 수도 있다.
+해설: 반환값을 얻으려면 `p`가 가리키는 `int`를 읽는다. 스택에 포인터 인자를 임시 저장하는지는 최적화와 대상 아키텍처에 따라 달라진다. 실제 출력에서 메모리 접근, 분기, 호출을 찾아 분류한다.
 
-**고급 — 응용:** 배열과 연결 리스트 순회 성능을 비교하라.
+**고급 — 응용:** 실행 예제에서 `print_score(context)`의 인자를 `&scores[0]`으로 바꾼다. `context` 변수 선언은 지운다. 두 `int` 객체는 계속 살아 있다. `selected`와 `context` 출력이 어떻게 달라지는지 확인한다.
 
-해설: 같은 요소 수와 작업량을 사용하고 할당 배치 및 캐시 상태를 기록한다.
+해설: `selected`는 둘째 원소를 계속 가리켜 `5`를 출력한다. `print_score`는 첫째 원소 주소를 받아 `context: 6`을 출력한다. `int *`가 매개변수 `const void *`로 변환되고, 함수 안에서 `const int *`로 되돌아온다.
 
 ### 참고 자료
 
