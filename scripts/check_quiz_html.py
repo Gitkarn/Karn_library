@@ -3,7 +3,8 @@
 소스의 들여쓰기를 추측하지 않고 렌더된 결과만 본다: 각 질문 `details.question`은 비어 있지 않은
 `details.success`를 정확히 하나 자식으로 가져야 하고, 퀴즈 절의 질문 수와 정답 수가 같아야 하며,
 정답 마커(`??? `, `!!! `)가 코드 밖의 일반 글로 새어 나오면 안 된다(들여쓰기 실수로 정답이 노출된 경우).
-대상 강의는 lint_lessons.py의 TRACKS를 따른다. 표준 라이브러리만 쓴다.
+대상은 lint_lessons.py의 TRACKS에 등록된 입문 강의와 확인 퀴즈가 있는 C++20 12강이다.
+표준 라이브러리만 쓴다.
 
 사용법: python scripts/check_quiz_html.py [site 폴더(기본 site)]
 """
@@ -112,25 +113,28 @@ def check_html(html):
 
 def main():
     site = Path(sys.argv[1] if len(sys.argv) > 1 else lint.ROOT / "site")
-    bad = count = 0
-    for lesson_dir, _ in lint.TRACKS.values():
-        docs = lint.ROOT / "docs"
-        for f in sorted(lesson_dir.glob("*.md")):
-            if f.name == "index.md":
-                continue
-            count += 1
-            page = site / f.relative_to(docs).with_suffix("") / "index.html"
-            if not page.is_file():
-                print(f"FAIL {page.relative_to(site)}: 빌드 결과가 없음(mkdocs build 먼저 실행)")
-                bad += 1
-                continue
-            for e in check_html(page.read_text(encoding="utf-8")):
-                print(f"FAIL {page.relative_to(site)}: {e}")
-                bad += 1
-    if not count:
-        print("FAIL 검사할 강의가 없음")
+    docs = lint.ROOT / "docs"
+    lessons = [
+        f.relative_to(docs)
+        for lesson_dir, _ in lint.TRACKS.values()
+        for f in sorted(lesson_dir.glob("*.md"))
+        if f.name != "index.md"
+    ]
+    bad = 0
+    if not lessons:
+        print("FAIL 입문 검증 대상으로 등록된 강의가 없음")
         bad += 1
-    print(f"{'FAIL' if bad else 'PASS'} {count} rendered lessons, {bad} problems")
+    lessons.append(Path("programming/cpp/raii.md"))
+    for lesson in lessons:
+        page = site / lesson.with_suffix("") / "index.html"
+        if not page.is_file():
+            print(f"FAIL {page.relative_to(site)}: 빌드 결과가 없음(mkdocs build 먼저 실행)")
+            bad += 1
+            continue
+        for e in check_html(page.read_text(encoding="utf-8")):
+            print(f"FAIL {page.relative_to(site)}: {e}")
+            bad += 1
+    print(f"{'FAIL' if bad else 'PASS'} {len(lessons)} rendered lessons, {bad} problems")
     sys.exit(1 if bad else 0)
 
 

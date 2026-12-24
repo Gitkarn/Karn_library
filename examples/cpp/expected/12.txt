@@ -1,1 +1,15 @@
-5
+[normal]
+open file
+write done
+close file
+[early return]
+open file
+return early
+close file
+[exception]
+open file
+throw
+close file
+caught: work failed
+[acquire failure]
+caught: open failed
