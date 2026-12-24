@@ -2,108 +2,92 @@
 
 ## 학습 목표
 
-반복문의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- 반복문의 초기화, 조건, 본체, 갱신, 종료 위치를 추적한다.
+- 처리한 원소 수와 현재까지의 합을 기준으로 반복문의 정확성을 설명한다.
+- 누산기 두 개로 합을 계산하고 짝수 길이, 홀수 길이, 빈 입력에서 결과를 확인한다.
 
 ## 핵심 개념
 
-for, while은 조건을 먼저 검사하고 do while은 최소 한 번 실행한다. 루프 불변식으로 정확성을 검증한다.
+[03강 조건문](conditionals.md)에서 조건에 따라 두 경로를 나눴다. 반복문에서는 조건이 참인 동안 본체로 돌아간다. `for`와 `while`은 본체 전에 조건을 검사한다. `do … while`은 본체를 먼저 실행하므로 조건이 처음부터 거짓이어도 본체는 한 번 실행된다.
+
+`sum_one`의 반복 조건을 검사하는 시점에 `i`는 이미 더한 원소 수다. `sum`에는 처음 `i`개 원소의 합이 들어 있다. 한 원소를 더하고 `i`를 하나 늘리면 다음 검사에서도 그 관계가 성립한다. 이런 성질을 **루프 불변식**이라고 한다.
 
 ## 실행 예제
+
+`2, 4, 6, 8, 10` 중 첫 네 개를 사용할 때와 다섯 개를 사용할 때의 합을 먼저 적어 보자. 원소 수가 `0`인 호출에서 어느 배열 읽기가 일어나는지도 예측한다.
 
 ```c
 --8<-- "examples/c/04.c"
 ```
 
-저장소 루트에서 실행:
+저장소 루트에서 실행한다.
 
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/04.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/04.c -o "$lab_dir/loops"
+"$lab_dir/loops"
 ```
+
+```text
+--8<-- "examples/c/expected/04.txt"
+```
+
+단일 누산기와 두 누산기의 결과는 각각 짝수 길이에서 `20`, 홀수 길이에서 `30`이다. `NULL, 0`을 넘기면 반복 조건과 남은 원소 조건이 모두 거짓으로 끝나므로 널 포인터를 역참조하지 않는다. 길이가 양수인 경우 호출자가 그 수만큼 읽을 수 있는 원소를 제공해야 한다.
 
 ## 시스템 및 CPU 관점
 
-연속 접근과 독립 연산은 벡터화에 유리할 수 있다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+누산기 하나를 사용하는 루프는 다음 덧셈에서 직전 합이 필요하다. 두 누산기로 분리하면 쌍의 각 원소를 다른 합에 더할 수 있다. 예제가 확인하는 것은 결과의 일치다. 두 누산기의 실제 성능은 대상과 컴파일 결과에 달려 있다.
 
 ## 실습 및 해설
 
-**문제 1.** 합의 결과는?
+**길이가 하나인 입력을 추가한다.** `cp examples/c/04.c "$lab_dir/loops-lab.c"`로 복사한다. 사본에서 `compare(NULL, 0);` 앞에 `compare(values, 1);`을 추가한다. 새 줄의 결과를 예측하고 위 빌드 명령에서 사본을 컴파일한다.
 
-**해설:** 45. i번째 반복 전 합은 0부터 i-1까지다.
-
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
-
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+추가 출력은 `length=1 one=2 two=2`다. `sum_two`는 두 원소를 묶는 반복문을 건너뛰고, 남은 첫 원소를 `if`에서 한 번 더한다. 빈 입력에서는 이 `if`도 건너뛴다.
 
 ## 참고 자료
 
-- [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §6.2.5, §6.8.5.1–§6.8.5.3](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 루프와 의존성
-
-루프 불변식은 반복 전후 유지되는 성질이다. `unsigned int` 이상의 unsigned 합산은 모듈러 연산이므로 재결합 가능하다. 배열 범위와 종료 조건을 먼저 검증한다.
 
 ### 동작 모델
 
 ```mermaid
 flowchart LR
-    N0["초기화"]
-    N1["조건"]
-    N2["본체"]
-    N3["갱신"]
-    N4["조건"]
-    N0 --> N1
-    N1 --> N2
-    N2 --> N3
-    N3 --> N4
+    N0["초기화"] --> N1{"조건 검사"}
+    N1 -->|참| N2["본체"]
+    N2 --> N3["갱신"]
+    N3 --> N1
+    N1 -->|거짓| N4["종료 후 다음 문장"]
 ```
 
 ### 독립 컴파일러 실험
 
-아래 함수는 기존 실행 예제와 별개의 어셈블리 관찰용 코드다. main 없이 컴파일한다.
-
-```c
-unsigned sum(const unsigned*p,unsigned n){unsigned s=0;for(unsigned i=0;i<n;i++)s+=p[i];return s;}
-```
-
-위 코드를 lab.c로 저장하고 Ubuntu/WSL에서 실행한다. AArch64 크로스 컴파일러가 필요하다.
+최적화 수준이 달라도 원본의 경계 입력 결과가 같은지 확인한다.
 
 ```bash
-sudo apt install gcc-aarch64-linux-gnu
-aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
-aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
-diff -u O0.s O2.s || true
-```
-
-대표적인 AArch64 명령 조각 (설명용이며 실제 컴파일 출력은 아님; 레이블과 레지스터 배치는 예시):
-
-```asm
-ldr w2,[x0],#4
-add w3,w3,w2
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O0 examples/c/04.c -o "$lab_dir/loops-O0"
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O2 examples/c/04.c -o "$lab_dir/loops-O2"
+"$lab_dir/loops-O0" > "$lab_dir/loops-O0.txt"
+"$lab_dir/loops-O2" > "$lab_dir/loops-O2.txt"
+diff -u examples/c/expected/04.txt "$lab_dir/loops-O0.txt"
+diff -u "$lab_dir/loops-O0.txt" "$lab_dir/loops-O2.txt"
 ```
 
 ### CPU 실행 및 성능 분석
 
-스칼라 누산의 loop-carried dependency는 ILP를 제한한다. 독립 누산기 또는 SIMD로 완화할 수 있다.
-
-명령 수와 실행 시간은 동일하지 않다. 실제 성능은 코어의 실행 자원, 의존성, 메모리 계층 및 컴파일러 옵션에 따라 달라진다.
+`unsigned` 덧셈은 해당 타입의 범위에서 모듈러 연산이므로 더하는 순서를 바꾸거나 합을 둘로 나눠도 최종 값은 같다. 여기에서 쓴 작은 값은 표현 범위를 넘지 않는다. 일반적인 합이 타입의 범위를 넘을 수 있다면 필요한 결과 타입을 따로 정한다.
 
 ### 난이도별 실습 및 해설
 
-**초급 — 개념 확인:** n=0이면?
+**두 누산기의 중간값으로 홀수 꼬리를 찾는다.** 실행 가능한 답안은 위 예제의 `sum_two`다. 원본 사본의 `return first + second;` 직전에 아래 한 줄을 넣는다. 짝수, 홀수, 빈 입력 순으로 중간값을 적고 실행한다.
 
-해설: 0. 배열을 읽지 않는다.
+```c
+    printf("parts: %u %u\n", first, second);
+```
 
-**중급 — 컴파일러 분석:** 위 함수를 -O0과 -O2로 컴파일하고 load/store, 분기, 호출을 분류한다.
-
-해설: 스칼라 누산의 loop-carried dependency는 ILP를 제한한다. 독립 누산기 또는 SIMD로 완화할 수 있다. 실제 출력에 없는 명령을 가정하지 않는다. 최적화 전후 동일한 명령이 나올 수도 있다.
-
-**고급 — 응용:** 두 누산기를 사용해 홀수 길이까지 처리하라.
-
-해설: 짝수 쌍을 각각 더하고 남은 요소를 처리한 뒤 두 합을 더한다. unsigned 결과는 동일하다.
+중간값은 차례로 `parts: 8 12`, `parts: 18 12`, `parts: 0 0`이다. 한 쌍을 처리할 때마다 `i`는 2씩 늘며 `i <= length`가 유지된다. 그래서 `length - i >= 2`가 참이면 `i`와 `i + 1`이 둘 다 유효하다. 다섯 번째 `10`은 첫 누산기에만 추가된다.
 
 ### 참고 자료
 
-- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+- [05강 함수](functions.md)에서 예제처럼 계산 부분을 함수로 나누고 결과를 반환하는 방법을 이어서 살펴본다.

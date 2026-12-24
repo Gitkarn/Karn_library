@@ -1,1 +1,4 @@
-3
+length=3
+index=0: ok value=10
+index=2: ok value=30
+index=3: rejected value=-1
