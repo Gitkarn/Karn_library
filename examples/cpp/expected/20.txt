@@ -1,1 +1,4 @@
-3
+second arrival: 17
+email: 2
+sms: 3
+23 channel: sms

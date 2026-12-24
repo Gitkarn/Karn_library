@@ -1,1 +1,3 @@
-2
+window (2): 17 23
+removed: 3
+pending: 42 51

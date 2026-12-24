@@ -1,20 +1,40 @@
 #include <iostream>
-#include <array>
-#include <vector>
+#include <map>
 #include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
+#include <unordered_map>
+#include <vector>
+
+struct Alert {
+    int id;
+    const char* channel;
+    bool delivered;
+};
 
 int main() {
-    std::vector<int> v{1,2}; v.push_back(3); std::cout<<v.size();
-    return 0;
+    std::vector<Alert> alerts{
+        {42, "sms", false},
+        {17, "email", true},
+        {23, "sms", true},
+        {51, "email", false},
+        {68, "sms", true},
+    };
+
+    std::map<std::string, int> counts;
+    std::unordered_map<int, std::string> channels_by_id;
+    for (const Alert& alert : alerts) {
+        ++counts[alert.channel];
+        channels_by_id.emplace(alert.id, alert.channel);
+    }
+
+    std::cout << "second arrival: " << alerts.at(1).id << '\n';
+    for (const auto& [channel, count] : counts) {
+        std::cout << channel << ": " << count << '\n';
+    }
+
+    const auto found = channels_by_id.find(23);
+    if (found != channels_by_id.end()) {
+        std::cout << found->first << " channel: " << found->second << '\n';
+    } else {
+        std::cout << "id missing\n";
+    }
 }
