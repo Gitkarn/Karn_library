@@ -1,5 +1,54 @@
-// 접근성 보정. 외부 요청 없음. Material은 960px 미만의 메뉴(서랍) 버튼과 코드 복사 알림에 키보드·스크린리더 처리를 하지 않는다. 404의 "검색 열기" 버튼도 여기서 연결한다.
+// 접근성 보정. 외부 요청 없음. PC 트리, 모바일 메뉴 버튼, 코드 복사 알림, 404 검색 버튼에 적용한다.
+const desktopTree = matchMedia("screen and (min-width: 76.25em)");
+const branchLabel = '.md-nav--primary label.md-nav__link[for^="__nav_"][tabindex="0"]';
+
+function updateDesktopTree() {
+  for (const label of document.querySelectorAll(branchLabel)) {
+    if (desktopTree.matches) {
+      label.setAttribute("role", "button");
+      label.setAttribute("aria-expanded", label.control.checked);
+    } else {
+      label.removeAttribute("role");
+      label.removeAttribute("aria-expanded");
+    }
+  }
+}
+
+desktopTree.addEventListener("change", updateDesktopTree);
+document.addEventListener("change", (event) => {
+  const control = event.target;
+  if (!desktopTree.matches || !(control instanceof HTMLInputElement) || !control.matches(".md-nav__toggle")) return;
+  const label = [...control.labels].find((item) => item.matches(branchLabel));
+  label?.setAttribute("aria-expanded", control.checked);
+});
+
+document.addEventListener("keydown", (event) => {
+  const label = event.target;
+  if (!desktopTree.matches || !(label instanceof HTMLLabelElement) || !label.matches(branchLabel)) return;
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  // Material은 window의 Enter에서 같은 라벨을 클릭한다. 여기서 전파를 막고 두 키를 한 번씩 처리한다.
+  event.stopPropagation();
+  if (!event.repeat) label.click();
+});
+
 document$.subscribe(() => {
+  const primary = document.querySelector(".md-nav--primary");
+  primary?.querySelector("a.md-nav__link--active")?.setAttribute("aria-current", "page");
+  const heading = primary?.querySelector(":scope > .md-nav__list > .md-nav__item--section.md-nav__item--active > label.md-nav__link");
+  if (heading && !heading.querySelector(".md-nav__current-path")) {
+    const branches = primary.querySelectorAll(".md-nav__item--active > label.md-nav__link[tabindex='0'] > .md-ellipsis");
+    if (branches.length) {
+      const path = document.createElement("span");
+      path.className = "md-nav__current-path";
+      // 본문의 탐색 경로에 같은 정보가 있으므로 스크린리더에서 반복하지 않는다.
+      path.setAttribute("aria-hidden", "true");
+      path.textContent = Array.from(branches, (branch) => branch.textContent.trim()).join(" › ");
+      heading.append(path);
+    }
+  }
+  updateDesktopTree();
+
   const drawer = document.getElementById("__drawer");
   const menu = document.querySelector("label.md-header__button[for=__drawer]");
   const narrow = matchMedia("(max-width: 59.984375em)"); // 서랍이 쓰이는 폭. 960px 이상에서 이 라벨은 display:none이라 아래 속성은 영향이 없다.
