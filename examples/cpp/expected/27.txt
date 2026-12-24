@@ -1,1 +1,2 @@
-1
+load + store (2 attempts): 1
+fetch_add (2 x 1000 attempts): 2000

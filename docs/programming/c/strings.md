@@ -12,6 +12,8 @@
 
 `const char word[] = "CPU";`는 `C`, `P`, `U`와 종료 널을 저장하므로 배열 용량은 `4`바이트다. `strlen(word)`는 널 앞의 `3`바이트를 센다. `strlen`과 `%s`를 쓰기 전에 유효한 종료 문자가 있다는 것을 보장해야 한다. 다중 바이트로 표현되는 문자에서 `strlen`의 바이트 수와 사람이 읽는 글자 수는 달라질 수 있다.
 
+C에서는 `char a[3] = "CPU";`도 유효한 배열 초기화다. 배열이 세 글자를 담으면 빈 칸이 없어 종료 널은 저장되지 않는다. 이 배열은 세 바이트짜리 문자 배열로 다루고, `strlen(a)`나 널 종료를 요구하는 `printf("%s", a)`에 넘기지 않는다. C 문자열이 필요하면 `char a[4] = "CPU";`처럼 널 자리까지 확보하거나 `char a[] = "CPU";`로 크기를 추론하게 한다.
+
 ## 실행 예제
 
 네 배열을 각각 살펴보고 첫 널 문자가 어디에 있을지 예측한다. `embedded`의 `B`가 출력되는지, `raw`와 `empty`가 어떻게 다른지도 기록한다.
@@ -44,10 +46,13 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/08.c -o "$lab_dir/strings
 
 1. **종료 문자를 추가한다.** `cp examples/c/08.c "$lab_dir/strings-lab.c"`로 복사한다. 사본의 `raw` 초기화 목록 뒤에 `'\0'`을 추가한다. 위 빌드 명령의 소스를 사본으로 바꾸어 실행한다. `raw: capacity=4 length=3 text="ABC"`가 나온다. 널은 배열 한 칸을 쓰지만 길이에는 포함되지 않는다.
 2. **검사 범위를 줄인다.** 같은 사본에서 `inspect("word", word, sizeof word);`의 마지막 인자를 `sizeof word - 1`로 바꾼다. 다시 빌드하고 실행한다. 원래 배열은 그대로지만 검사 범위가 널 직전에서 끝나므로 `word: capacity=3 no terminator`가 나온다.
+3. **리터럴로 널 없는 배열을 만든다.** 원본의 새 사본에서 `raw` 선언을 `char raw[3] = "CPU";`로 바꿔 빌드·실행한다. GCC 15에서 `-Wunterminated-string-initialization` 진단이 오류로 나오면 세 바이트 실습 빌드에만 `-Wno-error=unterminated-string-initialization`을 추가해 경고로 확인한다. `raw: capacity=3 no terminator`가 나온다. 크기를 `4`로 고쳐 다시 실행하면 `raw: capacity=4 length=3 text="CPU"`가 나온다.
 
 ## 참고 자료
 
 - [C17 투표 초안 N2176 §6.4.5, §6.5.13, §6.7.9, §7.1.1, §7.21.6.1, §7.24.6.3](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+
+- [GCC 15.2 진단 옵션](https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Warning-Options.html#index-Wunterminated-string-initialization)
 
 ## 심화 교재: 문자열과 메모리 탐색
 

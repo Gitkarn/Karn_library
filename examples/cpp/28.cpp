@@ -1,20 +1,49 @@
-#include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
 #include <atomic>
-#include <numeric>
-#include <chrono>
+#include <iostream>
+#include <thread>
+
+enum class State { pending, ready, failed };
+
+struct Result {
+    int completed;
+    int rejected;
+};
+
+void run_publication(bool input_valid) {
+    Result published{};
+    std::atomic<State> state{State::pending};
+    Result received{};
+    State observed = State::pending;
+
+    std::jthread publisher([&] {
+        if (input_valid) {
+            published = {42, 3};
+        }
+        state.store(input_valid ? State::ready : State::failed,
+                    std::memory_order_release);
+        state.notify_one();
+    });
+
+    std::jthread consumer([&] {
+        state.wait(State::pending, std::memory_order_relaxed);
+        observed = state.load(std::memory_order_acquire);
+        if (observed == State::ready) {
+            received = published;
+        }
+    });
+
+    consumer.join();
+    publisher.join();
+
+    if (observed == State::ready) {
+        std::cout << "published: completed=" << received.completed
+                  << " rejected=" << received.rejected << '\n';
+    } else {
+        std::cout << "publication failed\n";
+    }
+}
 
 int main() {
-    int data=0; std::atomic<bool> ready{false}; std::jthread t([&]{data=42;ready.store(true,std::memory_order_release);}); while(!ready.load(std::memory_order_acquire)) std::this_thread::yield(); std::cout<<data;
-    return 0;
+    run_publication(true);
+    run_publication(false);
 }

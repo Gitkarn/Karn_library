@@ -10,7 +10,9 @@
 
 [08강 문자열](strings.md)의 문자열 주소와 재고 수량, 수량 한도를 한 레코드로 묶는다. `struct Stock`은 멤버 타입을 정한다. `{.name = "bolts", .count = 2u, .limit = 3u}`처럼 멤버 이름을 지정하면 어느 값이 어느 멤버로 들어가는지 드러난다.
 
-`copy.name`에서 `.`은 구조체 객체의 멤버를 지정한다. `stock->count`의 `->`는 포인터를 따라가서 그 구조체의 멤버를 지정한다. `struct Stock copy = original;`은 구조체 값을 복사한다. 주소를 담은 `name`도 주소 값이 복사된다. 이 예에서 문자열 내용은 그대로이고, `copy.name`에 새 리터럴의 주소를 넣어 복사본의 이름을 바꾼다.
+`copy.name`에서 `.`은 구조체 객체의 멤버를 지정한다. `stock->count`의 `->`는 포인터를 따라가서 그 구조체의 멤버를 지정한다. `struct Stock copy = original;`은 구조체 값을 복사한다. 주소를 담은 `name`도 주소 값이 복사된다. 복사 직후 두 포인터는 같은 문자열을 가리킨다. 그 뒤 `copy.name = "spare";`는 복사본이 가리키는 대상을 바꾼다. 포인터가 수정 가능한 버퍼를 가리키는 경우에는 한 포인터로 그 버퍼를 수정하면 다른 포인터를 통해서도 바뀐 내용을 읽게 된다. 예제의 문자열 리터럴은 수정할 수 없다.
+
+멤버 선언이 `char name[8];`인 구조체라면 구조체 초기화 복사나 대입으로 배열의 원소도 복사된다. 각 구조체에 별도의 배열이 있으므로 복사본의 `name[0]`을 바꿔도 원본 배열의 첫 문자는 그대로다. 구조체 단위의 복사와 멤버 배열에 직접 대입하는 문법을 구분한다. 배열 멤버를 새 문자열로 채우려면 범위를 확인해 원소를 쓴다.
 
 ## 실행 예제
 
@@ -47,7 +49,7 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/09.c -o "$lab_dir/structs
 
 ## 참고 자료
 
-- [C17 투표 초안 N2176 §6.5.2.3, §6.7.2.1, §6.7.9](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [C17 투표 초안 N2176 §6.5.2.3, §6.5.16.1, §6.7.2.1, §6.7.9](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 구조체와 ABI 배치
 
@@ -55,11 +57,11 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/09.c -o "$lab_dir/structs
 
 1. 선언 순서대로 멤버들을 놓는다.
 2. 다음 멤버에 필요한 정렬에 맞추느라 중간에 패딩을 둘 수 있다.
-3. 구조체 전체의 크기는 마지막 멤버 뒤의 패딩도 포함한다.
+3. 구조체 전체의 크기는 마지막 멤버 뒤의 패딩도 포함한다. 구조체 배열에서는 이 크기만큼 이동해 다음 원소에 닿으므로, 끝 패딩은 다음 원소와 그 멤버의 정렬을 유지하는 데 쓰인다.
 
 ### 독립 컴파일러 실험
 
-아래 코드를 `"$lab_dir/layout.c"`로 저장한다. `offsetof`는 구조체 시작에서 해당 멤버까지의 바이트 수를 반환한다.
+아래 코드를 `"$lab_dir/layout.c"`로 저장한다. `offsetof`는 구조체 시작에서 해당 멤버까지의 바이트 수를 반환한다. `_Alignof`로 타입의 정렬 요구를, `sizeof`로 패딩을 포함한 크기를 확인한다.
 
 ```c
 #include <stddef.h>
@@ -72,9 +74,11 @@ struct Layout {
 };
 
 int main(void) {
-    printf("code=%zu count=%zu flag=%zu size=%zu\n",
+    printf("int: size=%zu align=%zu\n", sizeof(int), _Alignof(int));
+    printf("layout: code=%zu count=%zu flag=%zu size=%zu align=%zu\n",
            offsetof(struct Layout, code), offsetof(struct Layout, count),
-           offsetof(struct Layout, flag), sizeof(struct Layout));
+           offsetof(struct Layout, flag), sizeof(struct Layout),
+           _Alignof(struct Layout));
     return 0;
 }
 ```
@@ -92,9 +96,18 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic "$lab_dir/layout.c" -o "$lab_dir/lay
 
 **멤버 순서와 패딩을 비교한다.** 위 파일에서 `struct Layout`의 멤버 선언을 `int count; char code; char flag;` 순서로만 바꾸고 같은 명령으로 빌드·실행한다.
 
-이제 첫 멤버가 `count`이므로 `count=0`이다. `code`와 `flag`도 새 선언 순서로 놓인다. 두 실행의 `size`를 비교해 중간과 끝의 패딩이 어떻게 달라질 수 있는지 설명한다. 크기가 달라지는 정도는 구현이 정한다.
+두 실행의 `size`와 각 오프셋을 비교해 중간과 끝의 패딩을 계산한다. x86-64 Linux GCC의 기본 배치에서 얻는 예시 답은 다음과 같다.
+
+| 선언 순서 | `offsetof` 관찰값 | 중간 패딩 | 끝 패딩 | `sizeof(struct Layout)` |
+|---|---|---:|---:|---:|
+| `char, int, char` | `code=0 count=4 flag=8` | 3 | 3 | 12 |
+| `int, char, char` | `code=4 count=0 flag=5` | 0 | 2 | 8 |
+
+두 실행 모두 `sizeof(int) == 4`, `_Alignof(int) == 4`, `_Alignof(struct Layout) == 4`다. 첫 배치에서 `code`가 차지하는 1바이트가 끝난 뒤 `count`의 오프셋 4까지 3바이트가 비어 있다. `flag` 다음 오프셋은 9이고 전체 크기는 12이므로 끝에 3바이트가 있다. 두 번째 배치에서는 세 멤버가 연달아 놓이고 `flag` 다음 오프셋 6부터 크기 8까지 2바이트가 남는다.
+
+`struct Layout rows[2]`의 두 번째 원소는 첫 원소에서 정확히 `sizeof(struct Layout)`바이트 뒤에 있다. 관찰한 간격 12와 8은 모두 정렬 요구 4의 배수다. 각 원소의 `count` 오프셋도 4의 배수이므로 연속된 원소에서도 `int`의 정렬이 유지된다. C17은 배열 원소가 연속이라는 점과 구조체의 첫 멤버 앞에 패딩이 없다는 점을 보장한다. 표의 크기, 정렬, 오프셋과 패딩 수치는 이 ABI와 컴파일러 설정의 관찰값이다. 다른 대상이나 배치 옵션에서는 같은 코드로 다시 측정한다.
 
 ### 참고 자료
 
-- [C17 투표 초안 N2176 §6.7.2.1, §7.19](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [C17 투표 초안 N2176 §6.2.5, §6.2.8, §6.5.3.4, §6.7.2.1, §7.19](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 - [10강 공용체와 열거형](unions-and-enums.md)에서 한 저장 공간을 공유하는 멤버와 종류를 표시하는 태그를 살펴본다.

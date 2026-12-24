@@ -1,1 +1,2 @@
-42
+published: completed=42 rejected=3
+publication failed
