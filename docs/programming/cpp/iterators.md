@@ -130,7 +130,7 @@ c++ -std=c++20 -Wall -Wextra -Werror -pedantic examples/cpp/21.cpp -o /tmp/karn-
     ??? success "정답과 해설"
         그렇다. 끝에 추가하거나 원소를 지우면 기존 `end()`가 무효화된다. 수정 뒤 현재의 `end()`를 구한다.
 
-[22. 알고리즘](algorithms.md)에서는 반복자 범위를 받는 표준 알고리즘을 살펴본다.
+[22. 알고리즘](algorithms.md)에서는 이 반열린 범위를 표준 알고리즘에 넘겨 작업 목록을 정렬하고, 검색과 삭제 뒤 반환되는 반복자를 살펴본다.
 
 ## 참고 자료
 

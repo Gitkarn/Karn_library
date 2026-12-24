@@ -177,8 +177,8 @@ nav:
               - '19. Concepts': programming/cpp/concepts.md
               - '20. STL 컨테이너': programming/cpp/stl-containers.md
               - '21. 반복자': programming/cpp/iterators.md
-              - '22. 알고리즘 (초안)': programming/cpp/algorithms.md
-              - '23. 람다 (초안)': programming/cpp/lambdas.md
+              - '22. 알고리즘': programming/cpp/algorithms.md
+              - '23. 람다': programming/cpp/lambdas.md
               - '24. 예외 (초안)': programming/cpp/exceptions.md
               - '25. Ranges (초안)': programming/cpp/ranges.md
           - 5단계. 동시성·성능:

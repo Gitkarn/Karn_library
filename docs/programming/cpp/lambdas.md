@@ -117,6 +117,8 @@ c++ -std=c++20 -Wall -Wextra -Werror -pedantic examples/cpp/23.cpp -o "$lab_dir/
     ??? success "정답과 해설"
         알고리즘이 받은 함수 객체와 알고리즘 안의 복사본이 각각 상태를 가질 수 있다. 원본 클로저의 값이나 특정 복사본의 호출 횟수에 의존할 수 없다.
 
+[24. 예외 (초안)](exceptions.md)에서는 함수가 실패를 예외로 알릴 때 호출부가 어떻게 처리하는지 살펴본다.
+
 ## 참고 자료
 
 - [WG21 C++20 작업 초안 N4861 원문](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/n4861.pdf)
