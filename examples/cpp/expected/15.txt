@@ -1,1 +1,11 @@
-7
+preview: guide
+draft empty: true
+document owners: 2
+open from bookmark: guide
+destroy document: guide
+bookmark expired
+parent of notes: root
+destroy folder: root
+parent expired for: notes
+destroy folder: notes
+folders destroyed: 2

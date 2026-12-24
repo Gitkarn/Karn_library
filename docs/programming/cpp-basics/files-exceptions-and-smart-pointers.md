@@ -159,5 +159,5 @@ c++ -Wall -Wextra -std=c++20 examples/cpp-basics/files-exceptions-and-smart-poin
 00~07강을 마쳤다면 [2단계 01. 타입과 초기화](../cpp/types-and-initialization.md)로 이어서 학습합니다.
 
 - [C++ 학습 순서](../cpp/index.md)
-- [3단계 12. RAII](../cpp/raii.md) · [3단계 15. 스마트 포인터 (초안)](../cpp/smart-pointers.md) · [4단계 24. 예외 (초안)](../cpp/exceptions.md)
+- [3단계 12. RAII](../cpp/raii.md) · [3단계 15. 스마트 포인터](../cpp/smart-pointers.md) · [4단계 24. 예외 (초안)](../cpp/exceptions.md)
 - [C++ 입문 개요로 돌아가기](index.md)

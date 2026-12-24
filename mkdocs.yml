@@ -169,7 +169,7 @@ nav:
               - '12. RAII': programming/cpp/raii.md
               - '13. 복사': programming/cpp/copying.md
               - '14. 이동': programming/cpp/moving.md
-              - '15. 스마트 포인터 (초안)': programming/cpp/smart-pointers.md
+              - '15. 스마트 포인터': programming/cpp/smart-pointers.md
               - '16. 상속 (초안)': programming/cpp/inheritance.md
               - '17. 다형성 (초안)': programming/cpp/polymorphism.md
           - 4단계. 템플릿·표준 라이브러리:
