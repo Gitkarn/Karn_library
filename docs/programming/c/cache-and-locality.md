@@ -2,97 +2,77 @@
 
 ## 학습 목표
 
-캐시와 지역성의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- C의 2차원 배열을 행 배열들의 배열로 보고 원소의 바이트 오프셋을 계산한다.
+- 행 우선과 열 우선의 접근 순서와 합을 비교한다.
+- 모형의 캐시 라인 전환 수와 실제 캐시 미스·실행 시간의 차이를 설명한다.
 
 ## 핵심 개념
 
-시간 지역성은 재사용, 공간 지역성은 인접 주소 접근이다. 행 우선 배열은 마지막 인덱스가 연속이다.
+C의 `matrix[3][4]`에서 각 행에는 원소 네 개가 연속한다. 행과 열 번호가 각각 `row`와 `col`이면 배열 시작에서 원소까지의 오프셋은 `(row * 4 + col) * sizeof matrix[0][0]`이다.
+
+캐시 라인은 CPU 캐시가 데이터를 담는 단위다. 한 번 읽은 위치 근처를 이어서 접근하면 같은 라인에 이미 들어 있는 데이터를 다시 사용할 기회가 생긴다. 예제는 오프셋 0에서 시작하는 **4바이트 라인 모형**을 사용한다. `offset / 4`를 모형 라인 번호로 정하고, 직전 접근과 번호가 달라질 때 전환을 센다.
 
 ## 실행 예제
+
+행 우선 첫 네 오프셋과 열 우선 첫 네 오프셋을 적는다. 두 방식이 모든 원소를 한 번씩 방문하는지, 그때의 합이 같은지도 예측하자.
 
 ```c
 --8<-- "examples/c/19.c"
 ```
 
-저장소 루트에서 실행:
-
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/19.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/19.c -o "$lab_dir/locality"
+"$lab_dir/locality"
 ```
+
+```text
+--8<-- "examples/c/expected/19.txt"
+```
+
+`offset[L번호]`는 배열 안의 오프셋과 모형 라인 번호를 나타낸다. 두 순회가 `1`부터 `12`까지 모두 더하므로 합은 `78`이다. 행 우선은 각 라인을 한 번씩 이어서 읽어 두 번 전환한다. 열 우선은 매 접근마다 라인이 바뀌어 열한 번 전환한다.
 
 ## 시스템 및 CPU 관점
 
-캐시 라인과 TLB의 효과를 분리해서 측정한다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+모형에서 같은 세 라인을 방문하고도 전환 횟수가 다를 수 있다. 전환 자체는 캐시에서 이미 보관하는 라인을 다시 선택하는 상황도 포함한다. 실제 캐시 미스를 알려면 배열 시작 주소, CPU의 라인 크기, 아직 캐시에 남아 있는 데이터와 교체 동작 등을 고려해야 한다.
 
 ## 실습 및 해설
 
-**문제 1.** 열 우선 순회가 항상 느린가?
+**라인 크기가 바뀔 때 오프셋과 라인 번호를 비교한다.** `cp examples/c/19.c "$lab_dir/locality-lab.c"`로 사본을 만든다. `MODEL_LINE_BYTES = 4`를 `MODEL_LINE_BYTES = 8`로 바꾸고, 위 빌드 명령의 소스를 사본으로 바꾼다. 각 순회의 전환 수를 예측한 뒤 실행한다.
 
-**해설:** 아니다. 크기, 캐시, 최적화에 따라 측정해야 한다.
-
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
-
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+오프셋과 합은 그대로다. 폭 8에서 행 우선의 라인 열은 `0` 여덟 번 뒤 `1` 네 번이라 한 번 전환한다. 열 우선에서는 각 열마다 `0, 0, 1`을 방문한다. 열 내부 네 번과 다음 열로 넘어가는 세 번을 더하면 일곱 번이다.
 
 ## 참고 자료
 
-- [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §6.2.5, §6.5.2.1, §6.5.3.4](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 캐시와 메모리 지역성
 
-시간 지역성은 재사용, 공간 지역성은 인접 주소 접근이다. working set, associativity, TLB, prefetcher를 구분한다. 캐시 라인 크기는 대상 시스템에서 확인한다.
-
-```mermaid
-flowchart LR
-    A["Virtual address"] --> B["TLB / translation"]
-    B --> C["Cache hierarchy"]
-    C --> D["Memory"]
-```
-
-위 그림은 개념 모델이며 실제 TLB와 캐시 조회는 병렬로 진행될 수도 있다.
+공간 지역성은 가까운 주소에 연이어 접근하는 특성이고, 시간 지역성은 최근에 접근한 데이터를 다시 사용하는 특성이다. 이 예제는 주소를 출력하는 대신 논리적 오프셋으로 접근 순서를 설명한다. 캐시 상태나 처리 시간은 실험에 포함하지 않는다.
 
 ### 독립 컴파일러 실험
 
-```c
-#include <stddef.h>
-unsigned stride_sum(const unsigned *p, unsigned n, unsigned stride) {
-    unsigned s = 0;
-    for (unsigned i = 0; i < n; ++i)
-        s += p[(size_t)i * stride];
-    return s;
-}
+관찰 결과가 최적화 수준에 관계없이 같은지 비교한다.
+
+```bash
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O0 examples/c/19.c -o "$lab_dir/locality-O0"
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O2 examples/c/19.c -o "$lab_dir/locality-O2"
+"$lab_dir/locality-O0" > "$lab_dir/locality-O0.txt"
+"$lab_dir/locality-O2" > "$lab_dir/locality-O2.txt"
+diff -u examples/c/expected/19.txt "$lab_dir/locality-O0.txt"
+diff -u "$lab_dir/locality-O0.txt" "$lab_dir/locality-O2.txt"
 ```
-
-호출자는 인덱스 곱셈이 넘치지 않고 모든 접근이 배열 범위 안에 있음을 보장한다.
-
-대표적인 AArch64 스칼라 루프 조각 (실제 컴파일 출력 아님):
-
-```asm
-ldr w2,[x0]
-add w3,w3,w2
-add x0,x0,x4
-```
-
-x4는 바이트 stride를 가정한다. 실제 루프는 벡터화되거나 prefetch의 영향을 받을 수 있다.
 
 ### 난이도별 실습 및 해설
 
-**초급:** stride가 크면 항상 느린가? 아니다. working set, 접근 수, prefetch 및 캐시 상태에 따라 달라진다.
-
-**중급:** stride 1과 16에서 생성된 주소 계산을 비교한다. 컴파일러가 상수 stride를 알고 있는지 확인하고 load 및 주소 갱신 명령을 분석한다.
-
-**고급:** stride 1, 4, 16, 64의 접근 비용을 비교한다. 동일 접근 횟수 실험과 동일 working set 실험을 별도로 설계한다. 충분한 버퍼를 확보하고 cycles/access 및 cache miss를 기록한다.
+**배열 전체를 한 모형 라인에 넣는다.** 사본의 `MODEL_LINE_BYTES`를 `12`로 바꾸고 다시 빌드·실행한다. 두 순회 모두 `L0`만 사용하고 전환은 `0`이다. 합은 여전히 `78`이며 접근 순서는 서로 다르다. 접근 순서가 다르다는 사실만으로 전환 수나 실행 시간에 차이가 난다고 단정할 수 없다.
 
 ### 어셈블리 재현 방법
 
-함수를 lab.c로 저장하고 AArch64 크로스 컴파일러로 번역한다.
+아래 명령은 호스트 컴파일러의 어셈블리를 생성한다. C의 접근 순서와 오프셋 설명을 확인할 때는 위 출력 표를 사용한다. 여기에는 `printf`도 포함되므로 어셈블리의 명령 수로 두 순회의 메모리 성능을 평가하기 어렵다.
 
 ```bash
-aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
-aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
-diff -u O0.s O2.s || true
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O2 -S examples/c/19.c -o "$lab_dir/locality.s"
 ```
 
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
-- [Linux perf stat](https://man7.org/linux/man-pages/man1/perf-stat.1.html)
+[20강 성능 측정](performance-measurement.md)에서는 별도의 실험에서 측정 조건과 반복을 통제하는 방법을 다룬다.
