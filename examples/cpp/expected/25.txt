@@ -1,1 +1,6 @@
-24
+found: 21
+view before: 20 42 66
+snapshot before: 42 66
+view after: 20 50 66
+selected after: 50 66
+snapshot after source scope: 42 66

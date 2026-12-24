@@ -50,6 +50,7 @@ C의 변수는 값을 표현하는 객체다. 기계어에서 그 값은 메모�
 
 ## 참고 자료
 
+- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
 - [C17 투표 초안 N2176 §5.2.4.2.1, §6.2.5, §6.4.4.1, §6.5.3.4, §6.7.9](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 객체 표현과 정수 타입
@@ -91,7 +92,7 @@ add w0, w0, w1
 ret
 ```
 
-`add`의 첫 피연산자는 결과를 쓸 곳, 뒤의 두 피연산자는 더할 값이다. `ret`는 호출자에게 돌아간다. 이 명령의 모양은 대상과 최적화의 관찰 결과다. C17이 보장하는 unsigned 덧셈은 해당 타입의 최댓값에 1을 더한 수를 기준으로 하는 모듈러 연산이다.
+`add`의 첫 피연산자는 결과를 쓸 곳, 뒤의 두 피연산자는 더할 값이다. `w0`에 결과를 쓰면 대응하는 `x0`의 상위 32비트는 0이 된다. `ret`는 호출자에게 돌아간다. 이 명령의 모양은 대상과 최적화의 관찰 결과다. C17이 보장하는 unsigned 덧셈은 해당 타입의 최댓값에 1을 더한 수를 기준으로 하는 모듈러 연산이다. 두 매개변수와 반환형을 `int`로 바꿔도 AArch64에서 같은 `add`가 나올 수 있다. 그러나 C17에서 부호 있는 합이 결과 타입의 범위를 벗어나면 동작이 정의되지 않는다. 기계어에 같은 명령이 보인다는 사실로 C 프로그램의 결과를 예측할 수 없다. [18. 정의되지 않은 동작](undefined-behavior.md)에서 범위를 먼저 검사하는 방법을 다룬다.
 
 ### 난이도별 실습 및 해설
 
@@ -100,3 +101,6 @@ ret
 ### 참고 자료
 
 - [Arm AAPCS64 §6.1.1, §6.8, §6.9](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+- [Arm A64 Instruction Set Architecture Guide — 범용 레지스터](https://documentation-service.arm.com/static/68cd1a81cccf2a5517018d62#page=12)
+- [C17 투표 초안 N2176 §6.2.5, §6.5 ¶5](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)

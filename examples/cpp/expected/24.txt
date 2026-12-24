@@ -1,1 +1,11 @@
-error
+direct / injected failure
+  before: 10
+  caught: after first append
+  after: 10 20
+staged / injected failure
+  before: 10
+  caught: after first append
+  after: 10
+staged / success
+  before: 10
+  after: 10 20 30
