@@ -1,0 +1,10 @@
+{#- Material 9.8.2 partials/source.html에서 링크와 스타일을 유지하고, 세션 캐시를 쓰는 테마 컴포넌트 대신 자체 조회를 연결한다. -#}
+<a href="{{ config.repo_url }}" title="{{ lang.t('source') }}" class="md-source" data-repository-facts>
+  <div class="md-source__icon md-icon">
+    {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+    {% include ".icons/" ~ icon ~ ".svg" %}
+  </div>
+  <div class="md-source__repository">
+    {{ config.repo_name }}
+  </div>
+</a>
