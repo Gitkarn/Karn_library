@@ -1,1 +1,4 @@
-3 4
+word: capacity=4 length=3 text="CPU"
+embedded: capacity=4 length=1 text="A"
+raw: capacity=3 no terminator
+empty: capacity=1 length=0 text=""

@@ -1,1 +1,4 @@
-8 3
+first add: ok
+second add: full
+original: bolts count=2 limit=3
+copy: spare count=3 limit=3

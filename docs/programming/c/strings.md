@@ -2,104 +2,120 @@
 
 ## 학습 목표
 
-문자열의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- 문자 배열의 용량과 첫 널 문자 앞까지의 문자열 길이를 구분한다.
+- 빈 문자열과 널 문자가 없는 배열에서 안전하게 검사할 범위를 정한다.
+- 문자열을 복사할 때 종료 문자까지 들어갈 공간이 있는지 확인한다.
 
 ## 핵심 개념
 
-C 문자열은 널 문자로 끝나는 char 배열이다. strlen은 널을 제외하고 세며 버퍼 크기를 검사하지 않는다.
+[07강 포인터](pointers.md)에서 포인터를 역참조하기 전에 접근 가능한 대상을 확인했다. 문자 배열의 주소에도 용량 정보가 들어 있지 않다. C 문자열은 첫 널 문자 `'\0'`를 포함해 끝난다. `'\0'`은 숫자 모양의 문자 `'0'`과 다르다.
+
+`const char word[] = "CPU";`는 `C`, `P`, `U`와 종료 널을 저장하므로 배열 용량은 `4`바이트다. `strlen(word)`는 널 앞의 `3`바이트를 센다. `strlen`과 `%s`를 쓰기 전에 유효한 종료 문자가 있다는 것을 보장해야 한다. 다중 바이트로 표현되는 문자에서 `strlen`의 바이트 수와 사람이 읽는 글자 수는 달라질 수 있다.
 
 ## 실행 예제
+
+네 배열을 각각 살펴보고 첫 널 문자가 어디에 있을지 예측한다. `embedded`의 `B`가 출력되는지, `raw`와 `empty`가 어떻게 다른지도 기록한다.
 
 ```c
 --8<-- "examples/c/08.c"
 ```
 
-저장소 루트에서 실행:
+저장소 루트에서 실행한다.
 
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/08.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/08.c -o "$lab_dir/strings"
+"$lab_dir/strings"
 ```
+
+예상 출력
+
+```text
+--8<-- "examples/c/expected/08.txt"
+```
+
+`inspect`에 주소와 읽을 수 있는 바이트 수를 함께 전달한다. `i < capacity`가 참인 동안에만 `bytes[i]`를 읽는다. `embedded`는 첫 널에서 길이 `1`로 끝난다. `raw`는 범위 안에 널이 없어 문자열 출력으로 넘어가지 않는다. `empty`는 첫 바이트가 널이므로 길이가 `0`인 문자열이다.
 
 ## 시스템 및 CPU 관점
 
-strlen은 종료 문자를 찾기 위해 메모리를 읽는다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+문자열 길이를 구할 때는 첫 널의 위치를 찾아야 한다. 라이브러리는 이 탐색을 여러 방식으로 구현할 수 있다. 프로그램에서 확인할 것은 배열의 접근 가능한 범위와 첫 널까지의 길이다.
 
 ## 실습 및 해설
 
-**문제 1.** 출력은?
-
-**해설:** 3 4. 종료 널도 저장 공간을 차지한다.
-
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
-
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+1. **종료 문자를 추가한다.** `cp examples/c/08.c "$lab_dir/strings-lab.c"`로 복사한다. 사본의 `raw` 초기화 목록 뒤에 `'\0'`을 추가한다. 위 빌드 명령의 소스를 사본으로 바꾸어 실행한다. `raw: capacity=4 length=3 text="ABC"`가 나온다. 널은 배열 한 칸을 쓰지만 길이에는 포함되지 않는다.
+2. **검사 범위를 줄인다.** 같은 사본에서 `inspect("word", word, sizeof word);`의 마지막 인자를 `sizeof word - 1`로 바꾼다. 다시 빌드하고 실행한다. 원래 배열은 그대로지만 검사 범위가 널 직전에서 끝나므로 `word: capacity=3 no terminator`가 나온다.
 
 ## 참고 자료
 
-- [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §6.4.5, §6.5.13, §6.7.9, §7.1.1, §7.21.6.1, §7.24.6.3](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 문자열과 메모리 탐색
 
-문자열은 첫 널 문자까지의 char 시퀀스다. strlen은 버퍼 용량을 모른다. 길이와 용량을 별도로 관리하고 복사 전에 종료 문자 공간을 확보한다.
-
 ### 동작 모델
 
-```mermaid
-flowchart LR
-    N0["바이트 load"]
-    N1["널 검사"]
-    N2["다음 바이트"]
-    N0 --> N1
-    N1 --> N2
-```
+1. 현재 인덱스가 읽을 수 있는 범위 안인지 검사한다.
+2. 범위 안이면 해당 바이트를 읽고, 널이면 문자열의 끝으로 처리한다.
+3. 널보다 범위 끝이 먼저 오면 문자열 처리를 거절한다.
 
 ### 독립 컴파일러 실험
 
-아래 함수는 기존 실행 예제와 별개의 어셈블리 관찰용 코드다. main 없이 컴파일한다.
-
-```c
-unsigned bounded_len(const char*s,unsigned cap){unsigned n=0;while(n<cap && s[n])++n;return n;}
-```
-
-위 코드를 lab.c로 저장하고 Ubuntu/WSL에서 실행한다. AArch64 크로스 컴파일러가 필요하다.
+Linux GCC에서 끝까지 읽어도 널이 없는 배열과 첫 바이트가 널인 배열을 새니타이저와 함께 확인한다.
 
 ```bash
-sudo apt install gcc-aarch64-linux-gnu
-aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
-aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
-diff -u O0.s O2.s || true
-```
-
-대표적인 AArch64 명령 조각 (설명용이며 실제 컴파일 출력은 아님; 레이블과 레지스터 배치는 예시):
-
-```asm
-ldrb w2,[x0,x1]
-cbnz w2,loop
+cc -std=c17 -Wall -Wextra -Werror -pedantic -g -O2 \
+  -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie \
+  examples/c/08.c -o "$lab_dir/strings-sanitized"
+"$lab_dir/strings-sanitized" > "$lab_dir/strings.txt"
+diff -u examples/c/expected/08.txt "$lab_dir/strings.txt"
 ```
 
 ### CPU 실행 및 성능 분석
 
-대표적인 바이트 탐색 조각이며 실제 함수에는 범위 검사도 필요하다. 라이브러리는 넓은 단위 탐색을 사용할 수 있다.
-
-명령 수와 실행 시간은 동일하지 않다. 실제 성능은 코어의 실행 자원, 의존성, 메모리 계층 및 컴파일러 옵션에 따라 달라진다.
+검사 범위가 `0`이면 첫 바이트도 읽지 않는다. `while`의 조건에서 범위를 확인하는 식을 먼저 두어야 이 동작을 보장할 수 있다. 예제에서 `strlen`은 검사가 끝난 뒤에만 호출된다.
 
 ### 난이도별 실습 및 해설
 
-**초급 — 개념 확인:** char s[]="CPU"의 sizeof와 strlen은?
+**복사할 공간을 확인한다.** 다음 코드를 `"$lab_dir/string-copy.c"`에 저장한다. 같은 원본을 크기 3과 4의 배열에 복사할 때 결과를 미리 적는다.
 
-해설: 4와 3.
+```c
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
 
-**중급 — 컴파일러 분석:** 위 함수를 -O0과 -O2로 컴파일하고 load/store, 분기, 호출을 분류한다.
+static bool copy_text(char target[], size_t capacity, const char source[]) {
+    size_t length = strlen(source);
+    if (length >= capacity) {
+        return false;
+    }
+    memcpy(target, source, length + 1);
+    return true;
+}
 
-해설: 대표적인 바이트 탐색 조각이며 실제 함수에는 범위 검사도 필요하다. 라이브러리는 넓은 단위 탐색을 사용할 수 있다. 실제 출력에 없는 명령을 가정하지 않는다. 최적화 전후 동일한 명령이 나올 수도 있다.
+int main(void) {
+    char short_buffer[3] = "ok";
+    char exact[4] = "";
+    bool short_ok = copy_text(short_buffer, sizeof short_buffer, "CPU");
+    bool exact_ok = copy_text(exact, sizeof exact, "CPU");
 
-**고급 — 응용:** 널이 없는 4바이트 배열을 bounded_len으로 검사하라.
+    printf("short: %s, text=%s\n", short_ok ? "ok" : "rejected", short_buffer);
+    printf("exact: %s, text=%s\n", exact_ok ? "ok" : "rejected", exact);
+    return 0;
+}
+```
 
-해설: 4를 반환하며 종료 문자가 없음을 호출자가 판별할 수 있다. cap 범위가 유효해야 한다.
+```bash
+cc -std=c17 -Wall -Wextra -Werror -pedantic "$lab_dir/string-copy.c" -o "$lab_dir/string-copy"
+"$lab_dir/string-copy"
+```
+
+```text
+short: rejected, text=ok
+exact: ok, text=CPU
+```
+
+호출자는 유효한 원본 문자열과 겹치지 않는 대상 범위를 제공한다. 길이 `3`인 문자열은 널까지 `4`바이트가 필요하다. 짧은 배열은 쓰기 전에 거절되어 원래 값 `ok`가 유지된다.
 
 ### 참고 자료
 
-- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+- [C17 투표 초안 N2176 §7.24.2.1](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [09강 구조체](structs.md)에서 문자열 주소와 다른 정보를 하나의 레코드로 묶는다.
