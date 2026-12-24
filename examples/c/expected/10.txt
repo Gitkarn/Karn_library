@@ -1,1 +1,5 @@
-1
+count: 12
+read count: ok, result=12
+marker: R
+read count: rejected, result=12
+empty

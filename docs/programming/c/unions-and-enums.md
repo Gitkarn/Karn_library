@@ -2,101 +2,94 @@
 
 ## 학습 목표
 
-공용체와 열거형의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- 열거형 상수를 메시지 종류로 사용하고 종류마다 사용할 공용체 멤버를 정한다.
+- 생성 함수에서 태그와 멤버를 함께 설정하고, 읽기 함수에서 태그를 확인한다.
+- 읽기 요청이 거절된 뒤 출력 인자가 기존 값을 유지하는지 검증한다.
 
 ## 핵심 개념
 
-union 멤버는 저장 공간을 공유한다. 다른 멤버 읽기는 표현과 trap representation에 주의한다. enum은 이름 있는 정수 상수를 제공한다.
+공용체(`union`)의 멤버는 저장 공간을 공유한다. 예제의 `struct Message`는 그 공간에 어떤 값을 저장했는지 나타내는 `enum MessageKind` 태그를 별도로 둔다. C가 태그를 자동으로 갱신하지 않으므로 생성 함수가 태그와 멤버를 한 쌍으로 설정한다.
+
+| 태그 | 생성 방식 | 읽는 멤버 |
+|---|---|---|
+| `MESSAGE_COUNT` | `make_count(12)` | `data.count` |
+| `MESSAGE_MARKER` | `make_marker("R")` | `data.marker` |
+| `MESSAGE_EMPTY` | `.kind = MESSAGE_EMPTY`로 초기화 | 읽는 멤버 없음 |
+
+`make_marker`가 저장하는 것은 문자열의 주소다. 이 예제는 수명이 프로그램 실행 전체인 문자열 리터럴을 넘긴다. 일반 호출도 `show_message`가 읽는 동안 널 문자로 끝나는 문자열이 유효하도록 보장해야 한다.
 
 ## 실행 예제
+
+첫 번째 `read_count`가 `12`를 기록한 뒤 메시지가 문자열로 교체된다. 두 번째 `read_count`가 내보내는 상태와 `result`의 값을 먼저 적어 보자.
 
 ```c
 --8<-- "examples/c/10.c"
 ```
 
-저장소 루트에서 실행:
+저장소 루트에서 실행한다.
 
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/10.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic -Wswitch-enum examples/c/10.c -o "$lab_dir/message"
+"$lab_dir/message"
 ```
+
+예상 출력
+
+```text
+--8<-- "examples/c/expected/10.txt"
+```
+
+`show_message`는 태그에 맞는 분기에서만 대응 멤버를 읽으며, 빈 메시지는 공용체에 접근하지 않는다. `read_count`는 문자열의 태그를 보고 `data.count`를 읽기 전에 반환한다. 이때 호출자가 보관한 `result`는 `12`로 남는다.
 
 ## 시스템 및 CPU 관점
 
-태그와 union을 결합하면 변형 데이터를 표현할 수 있다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+공용체의 크기는 각 멤버를 수용할 수 있어야 하며 정렬과 패딩도 고려된다. 태그는 바깥 구조체의 별도 멤버다. 예제는 구조체 크기, enum의 표현 크기, 멤버 오프셋을 출력에 사용하지 않는다.
 
 ## 실습 및 해설
 
-**문제 1.** union 크기는 멤버 크기 합인가?
+1. **종류를 유지하고 값만 바꾼다.** `cp examples/c/10.c "$lab_dir/message-lab.c"`로 복사한다. `make_count(12)`를 `make_count(-3)`으로, `make_marker("R")`을 `make_marker("WAIT")`로 바꾼다. 위 명령의 소스 경로를 사본으로 바꾸어 실행한다. 첫 번째 읽기는 `-3`을 저장하고, 문자열 출력은 `marker: WAIT`다. 두 번째 읽기는 여전히 거절되고 결과에는 `-3`이 남는다.
+2. **빈 메시지를 정수 읽기에 넘긴다.** 같은 사본에서 `show_message(&empty);` 다음에 아래 두 줄을 넣는다. 추가 출력에서 반환 상태와 결과를 예측한 뒤 다시 실행한다.
 
-**해설:** 아니다. 가장 큰 멤버를 수용하고 정렬을 만족한다.
+    ```c
+    accepted = read_count(&empty, &result);
+    printf("empty as count: %s, result=%d\n", accepted ? "ok" : "rejected", result);
+    ```
 
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
-
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+    추가 출력은 `empty as count: rejected, result=-3`이다. 빈 메시지와 문자열 메시지는 둘 다 `MESSAGE_COUNT` 검사를 통과하지 못한다.
 
 ## 참고 자료
 
-- [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §6.5.2.3, §6.7.2.1, §6.7.2.2, §6.7.9](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
 
 ## 심화 교재: 공용체와 태그 기반 표현
 
-union은 멤버 저장 공간을 공유한다. C에서 다른 멤버를 읽는 경우 객체 표현의 재해석과 trap representation 가능성을 고려해야 한다. C++의 활성 멤버 규칙과 동일하지 않다. enum의 크기 역시 구현에 의존한다. 안전한 설계에서는 태그와 대응 멤버를 함께 설정한다.
+공용체의 다른 멤버를 읽으면 C17에서는 저장된 객체 표현을 그 멤버 타입으로 재해석할 수 있다. 그 표현이 해당 타입의 값을 나타내지 않을 가능성도 있다. 이 예제의 계약은 생성할 때 선택한 멤버만 읽고, 다른 타입을 요청하면 상태로 실패를 알리는 것이다.
 
-```mermaid
-flowchart LR
-    A["Tag"] --> B{"Kind"}
-    B -->|K_INT| C["int payload"]
-    B -->|K_FLOAT| D["float payload"]
-```
+C++20에서는 수명이 시작된 활성 멤버를 읽는 것이 원칙이며, 표준 레이아웃 공용체의 표준 레이아웃 구조체 멤버가 공유하는 공통 초기 부분을 읽는 경우처럼 별도로 허용된 예외가 있다. [N4861 [class.union]](https://timsong-cpp.github.io/cppwp/n4861/class.union) · [N4861 [class.mem]](https://timsong-cpp.github.io/cppwp/n4861/class.mem)
 
 ### 독립 컴파일러 실험
 
-```c
-enum Kind { K_INT, K_FLOAT };
-struct Value {
-    enum Kind kind;
-    union { int i; float f; } data;
-};
-int get_int(const struct Value *p, int *out) {
-    if (p->kind != K_INT) return 0;
-    *out = p->data.i;
-    return 1;
-}
-```
-
-lab.c로 저장하고 AArch64 크로스 컴파일러로 확인한다.
+Linux GCC에서 정상 읽기와 다른 종류의 읽기 거절을 함께 확인한다. 마지막 명령은 출력이 기대와 같으면 아무것도 출력하지 않는다.
 
 ```bash
-aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
-aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
-diff -u O0.s O2.s || true
+cc -std=c17 -Wall -Wextra -Werror -pedantic -Wswitch-enum -O2 -g \
+  -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie \
+  examples/c/10.c -o "$lab_dir/message-sanitized"
+"$lab_dir/message-sanitized" > "$lab_dir/message.txt"
+diff -u examples/c/expected/10.txt "$lab_dir/message.txt"
 ```
-
-대표적인 AArch64 명령 조각 (설명용, 실제 출력 아님):
-
-```asm
-ldr w2,[x0]
-cbnz w2,not_int
-ldr w2,[x0,#4]
-str w2,[x1]
-```
-
-일반적인 ABI에서 태그와 payload를 별도 load한다. 오프셋은 ABI에 의존하며 분기 예측 효과는 입력 분포와 코어에 따라 달라진다.
 
 ### 난이도별 실습 및 해설
 
-**초급:** union 크기는 멤버 크기의 합인가?
+**문자열 메시지를 정수 메시지로 다시 교체한다.** 사본을 원본으로 되돌리고, 두 번째 `read count` 출력과 `empty` 선언 사이에 아래 코드를 넣는다. 정수 읽기가 다시 성공하는 시점을 예측하고 빌드한다.
 
-해설: 아니다. 가장 큰 멤버를 수용하고 정렬 요구를 만족해야 한다.
+```c
+    message = make_count(25);
+    show_message(&message);
+    accepted = read_count(&message, &result);
+    printf("read after replacement: %s, result=%d\n", accepted ? "ok" : "rejected", result);
+```
 
-**중급:** -O0과 -O2에서 태그 검사와 payload 접근을 찾아라.
-
-해설: 비교 또는 조건 분기와 load/store를 확인한다. 실제 명령과 오프셋은 컴파일 결과에 근거한다.
-
-**고급:** 태그 기반 생성 및 읽기 함수를 설계하라.
-
-해설: 생성 시 태그와 대응 멤버를 함께 설정하고 읽기 전에 태그를 검사한다. 실패 시 출력 객체를 변경하지 않는 계약을 문서화한다. 포인터의 유효성은 호출자가 보장한다.
-
-- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
+`empty` 줄 직전에 `count: 25`와 `read after replacement: ok, result=25`가 출력된다. 구조체 대입으로 태그와 데이터가 함께 교체되고, 이제 `read_count`가 `data.count`를 읽을 수 있다.

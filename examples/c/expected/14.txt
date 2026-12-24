@@ -1,1 +1,4 @@
-16
+raw: 7
+grouped: 12
+macro: result=6 calls=2
+inline: result=6 calls=1
