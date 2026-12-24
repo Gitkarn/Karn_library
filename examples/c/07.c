@@ -1,4 +1,3 @@
-#include <stddef.h>
 #include <stdio.h>
 
 static void select_score(int **out, int *score) {

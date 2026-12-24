@@ -2,13 +2,17 @@
 
 ## 학습 목표
 
-성능 측정의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- 프로세서 사용 시간과 실제 경과 시간을 구분하고 출력 단위를 확인한다.
+- 반복 횟수와 최적화 수준을 한 번에 하나씩 바꿔 측정 결과를 비교한다.
+- 반복 표본의 변동을 기록하고 행·열 순회의 결과 합과 시간 통계를 서로 다른 항목으로 읽는다.
 
 ## 핵심 개념
 
-측정 대상과 단위를 정의하고 워밍업, 반복 횟수, 측정값의 범위를 기록한다. ISO C의 `clock()`은 프로세서 사용 시간을 제공한다. POSIX의 `clock_gettime(CLOCK_MONOTONIC, ...)`은 경과 시간을 재는 데 쓸 수 있다.
+[19강 캐시와 지역성](cache-and-locality.md)에서는 배열 접근 순서를 관찰했다. 이번 강의에서는 실제 시간을 재기 전에 측정 대상과 단위를 정한다. ISO C의 `clock()`은 프로세서 사용 시간을 나타낸다. POSIX의 `clock_gettime(CLOCK_MONOTONIC, ...)`은 두 시점 사이의 경과 시간을 재는 데 쓸 수 있다. 워밍업, 반복 횟수와 실행 환경도 함께 기록한다.
 
 ## 실행 예제
+
+`clock()`을 두 번 호출해 반복문의 앞뒤를 잰다. 출력 한 줄의 단위와 소수점 자릿수를 실행 전에 예측한다.
 
 ```c
 --8<-- "examples/c/20.c"
@@ -17,13 +21,14 @@
 저장소 루트에서 실행:
 
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/20.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/20.c -o "$lab_dir/cpu-time"
+"$lab_dir/cpu-time"
 ```
 
 ## 시스템 및 CPU 관점
 
-주파수, 스케줄링, 캐시 상태가 측정에 영향을 준다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+성공하면 CPU 시간 초를 소수점 이하 여섯 자리로 출력한다. `clock()`이 실패하면 측정값 없이 실패 상태로 끝난다. 출력 자릿수는 표시 형식이며, 시계가 그만큼 잘게 시간을 구분한다는 뜻은 아니다. CPU 주파수, 스케줄링, 캐시 상태는 측정에 영향을 줄 수 있다.
 
 ## 실습 및 해설
 
@@ -31,19 +36,23 @@ cc -std=c17 -Wall -Wextra examples/c/20.c -o /tmp/karn-example
 
 **해설:** 아니다. 반복 및 환경 통제가 필요하다.
 
-**문제 2.** 위 CPU 시간 예제에서 반복 횟수 `10000`을 `100000`으로 바꾼다. `-O0`과 `-O2`로 각각 빌드해 여러 번 실행한다. 출력의 단위와 두 빌드에서 일정하게 확인할 수 있는 것은 무엇인가?
+**문제 2.** 반복 횟수와 최적화 수준 중 하나만 바꿀 때 어떤 비교가 가능한가? 먼저 같은 `-O0`에서 반복 횟수만 바꾸고, 이어 반복 횟수를 고정해 두 최적화 수준을 비교한다.
 
 저장소 루트에서 `lab_dir`에 사본을 만들고 그 파일로 실험한다.
 
 ```bash
-lab_dir=$(mktemp -d)
 cp examples/c/20.c "$lab_dir/cpu-time.c"
-sed 's/i<10000/i<100000/' "$lab_dir/cpu-time.c" > "$lab_dir/cpu-time-100000.c"
+sed 's/iterations = 10000u/iterations = 100000u/' \
+  "$lab_dir/cpu-time.c" > "$lab_dir/cpu-time-100000.c"
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O0 \
+  "$lab_dir/cpu-time.c" -o "$lab_dir/cpu-time-baseline"
 cc -std=c17 -Wall -Wextra -Werror -pedantic -O0 \
   "$lab_dir/cpu-time-100000.c" -o "$lab_dir/cpu-time-O0"
 cc -std=c17 -Wall -Wextra -Werror -pedantic -O2 \
   "$lab_dir/cpu-time-100000.c" -o "$lab_dir/cpu-time-O2"
 for sample in 1 2 3; do
+  printf 'sample %s 10000 -O0: ' "$sample"
+  "$lab_dir/cpu-time-baseline"
   printf 'sample %s -O0: ' "$sample"
   "$lab_dir/cpu-time-O0"
   printf 'sample %s -O2: ' "$sample"
@@ -51,11 +60,12 @@ for sample in 1 2 3; do
 done
 ```
 
-**해설:** 두 빌드 모두 `clock()` 차이를 `CLOCKS_PER_SEC`으로 나눈 CPU 시간을 초 단위로 출력한다. 타이머가 작업을 구분할 수 없을 만큼 짧으면 `0.000000`이 나올 수 있다. 반복 횟수가 10배여도 두 측정값의 비율이 정확히 10배로 정해지지는 않는다.
+**해설:** 기준 실행과 첫 변형은 반복 횟수만 다르고, 두 변형은 최적화 수준만 다르다. 각 설정의 세 결과를 모아 변동을 비교한다. 시계가 짧은 작업을 구분하지 못하면 `0.000000`이 나올 수 있으며, 반복 횟수가 10배라고 측정값의 비율까지 10배로 정해지지는 않는다.
 
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §7.27.1, §7.27.2.1](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 성능 측정과 재현성
 
@@ -147,3 +157,4 @@ diff -u O0.s O2.s || true
 
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
 - [Linux perf stat](https://man7.org/linux/man-pages/man1/perf-stat.1.html)
+- C17 트랙의 마지막 강의다. [C 학습 순서](index.md)에서 앞 강의들을 다시 찾을 수 있다.

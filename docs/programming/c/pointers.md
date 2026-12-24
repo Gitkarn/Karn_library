@@ -2,11 +2,13 @@
 
 ## 학습 목표
 
-[입문 05. 포인터 첫걸음](../c-basics/pointers-basics.md)에서 배운 `&`, `*`, `NULL`을 바탕으로 `const`의 적용 대상, 이중 포인터로 주소 바꾸기, `void *`로 객체 주소 전달하기를 검증한다.
+- `const int *`와 `int *const`에서 각각 주소와 값 중 무엇을 바꿀 수 있는지 구분한다.
+- `int **`로 호출자의 포인터에 새 주소를 저장하고, 같은 `int`를 `const void *`로 전달한다.
+- 배열 끝 바로 다음 주소의 사용 범위와 널 값의 처리 결과를 예측한다.
 
 ## 핵심 개념
 
-포인터 산술은 같은 배열 내부 및 one-past 범위에서만 정의된다. one-past는 역참조할 수 없다.
+[입문 05. 포인터 첫걸음](../c-basics/pointers-basics.md)의 `&`, `*`, `NULL`과 [06강 배열](arrays.md)의 길이와 인덱스 검사를 사용한다. 배열을 기준으로 계산한 포인터는 같은 배열 내부 또는 끝 바로 다음(one-past) 위치에 있어야 한다. 끝 바로 다음 위치는 원소를 가리키지 않는다.
 
 | 선언 | 바꿀 수 있는 것 |
 |---|---|
@@ -20,6 +22,8 @@
 
 ## 실행 예제
 
+`*fixed`에 새 값을 쓴 뒤 `view`가 읽는 값과, `select_score` 뒤에 `print_score`가 읽는 값을 예측한다.
+
 ```c
 --8<-- "examples/c/07.c"
 ```
@@ -27,8 +31,9 @@
 저장소 루트에서 실행:
 
 ```bash
-cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/07.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/07.c -o "$lab_dir/pointers"
+"$lab_dir/pointers"
 ```
 
 ```text
@@ -37,7 +42,7 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/07.c -o /tmp/karn-example
 
 ## 시스템 및 CPU 관점
 
-주소 계산은 요소 크기에 따라 스케일된다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+`view + 1`은 다음 `int`의 주소를 지정한다. 컴파일러는 대상 타입의 크기에 맞춰 주소를 계산한다. 예제 출력에는 메모리 주소를 넣지 않는다.
 
 ## 실습 및 해설
 
@@ -45,9 +50,10 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/07.c -o /tmp/karn-example
 
 **해설:** `view + 2`는 두 원소 배열의 끝 바로 뒤(one-past)를 가리킨다. 그 주소를 만들 수 있지만 역참조는 정의되지 않은 동작이다. 실습에서는 역참조를 실행하지 않는다.
 
-**문제 2.** `*fixed = 6;`을 `*fixed = 8;`로 바꾸고, 첫 번째 `select_score` 호출에 `&scores[0]`을 넘긴다. 출력을 예측한 뒤 실행한다.
+**문제 2.** 값을 바꾸는 문장과 가리키는 곳을 바꾸는 문장을 하나씩 적용해 어떤 출력이 바뀌는지 찾는다.
 
-**해설:** `first`, `selected`, `context`는 `8`을 출력하고, `second`는 계속 `5`를 출력한다. `view`를 통해 값을 쓸 수 없어도 `fixed`를 통해 같은 객체의 값을 바꿀 수 있다. `select_score`가 `selected`에 저장한 주소를 `context`가 받아 전달하므로 `print_score`는 같은 `int`를 읽는다. 마지막 호출이 `selected`에 `NULL`을 저장하므로 `cleared`는 `yes`다.
+1. `cp examples/c/07.c "$lab_dir/pointers-lab.c"`로 사본을 만들고 `*fixed = 6;`만 `*fixed = 8;`로 바꾼다. 위 명령의 소스를 사본으로 바꾸어 빌드·실행한다. `first`만 `8`이 된다. `fixed`와 초기 `view`가 첫 원소를 함께 가리킨다.
+2. 같은 사본에서 첫 번째 `select_score` 호출의 두 번째 인자를 `&scores[0]`으로 바꾸고 다시 실행한다. `selected`와 `context`도 `8`이 된다. 둘째 원소 값과 마지막 널 설정은 그대로라 `second: 5`와 `cleared: yes`가 유지된다.
 
 **문제 3.** `int *selected`에서 `&selected`를 넘기는 이유와 `print_score(NULL)`이 안전한 이유를 설명한다.
 
@@ -56,6 +62,7 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/07.c -o /tmp/karn-example
 ## 참고 자료
 
 - [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §6.2.4, §6.3.2.3, §6.5.3.2, §6.5.6, §6.7.3](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 포인터와 주소 의존성
 
@@ -122,3 +129,4 @@ ret
 - [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
 - [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
 - [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+- [08강 문자열](strings.md)에서 문자 배열의 주소로 접근 가능한 범위와 종료 문자를 확인한다.
