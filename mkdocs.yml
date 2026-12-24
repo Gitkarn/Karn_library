@@ -66,7 +66,7 @@ nav:
           - '06. 딕셔너리와 집합': programming/python/dicts-and-sets.md
           - '07. 함수': programming/python/functions.md
           - '08. 모듈, 예외, 텍스트 파일': programming/python/modules-exceptions-and-files.md
-      - 데이터 사이언스 (NumPy·pandas·통계·수학·머신러닝):
+      - 데이터 사이언스:
           - 개요: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md
           - '02. 인덱싱, 슬라이싱, 불리언 마스크': programming/data-science/numpy-indexing-and-masks.md

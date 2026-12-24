@@ -186,6 +186,101 @@
   color: #a1a3a9;
 }
 
+.md-nav__current-path {
+  display: none;
+}
+
+/* Material의 PC 주 탐색 트리(1220px 이상). 트리 안의 링크와 목록만 바꿔 본문·목차 폭과 태블릿 배치를 유지한다. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    scroll-padding-block-start: 3.4rem;
+  }
+
+  .md-nav--primary .md-nav[data-md-level="1"] > .md-nav__list {
+    padding-block-start: .25rem;
+  }
+
+  .md-nav--primary .md-nav[data-md-level]:not([data-md-level="0"], [data-md-level="1"]) > .md-nav__list {
+    margin-inline-start: .4rem;
+    border-inline-start: 1px solid var(--md-default-fg-color--lightest);
+    padding-inline-start: .45rem;
+  }
+
+  .md-nav--primary .md-nav__item > .md-nav__link {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .25rem;
+    min-block-size: 1.3rem;
+    margin-block-start: 0;
+    padding: .16rem .3rem;
+    border-inline-start: .15rem solid transparent;
+    border-radius: .25rem;
+    line-height: 1.4;
+  }
+
+  .md-nav--primary .md-nav__link > .md-ellipsis {
+    min-inline-size: 0;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .md-nav--primary .md-nav__link > .md-nav__icon {
+    flex: 0 0 auto;
+    margin-inline-start: 0;
+  }
+
+  .md-nav--primary .md-nav__item--nested > .md-nav__link {
+    font-weight: 600;
+  }
+
+  .md-nav--primary .md-nav__item--nested > .md-nav__link[tabindex="0"] {
+    cursor: pointer;
+  }
+
+  .md-nav--primary .md-nav[data-md-level="1"] > .md-nav__list > .md-nav__item--nested > .md-nav__link,
+  .md-nav--primary .md-nav__item--section > .md-nav__link {
+    font-weight: 700;
+  }
+
+  .md-nav--primary .md-nav__item--nested.md-nav__item--active > .md-nav__link {
+    color: var(--md-typeset-a-color);
+  }
+
+  .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav__link {
+    flex-direction: column;
+    gap: .05rem;
+    padding-block-end: .25rem;
+    box-shadow: none;
+    border-block-end: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 0;
+  }
+
+  .md-nav--primary .md-nav__current-path {
+    display: block;
+    color: var(--md-default-fg-color);
+    font-size: .62rem;
+    font-weight: 400;
+  }
+
+  .md-nav--primary .md-nav__item > .md-nav__link:is(a, [tabindex="0"]):hover {
+    background-color: var(--md-default-fg-color--lightest);
+  }
+
+  .md-nav--primary .md-nav__item > .md-nav__link:is(a, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--md-typeset-a-color);
+    outline-offset: -2px;
+  }
+
+  .md-nav--primary .md-nav__item > a.md-nav__link--active,
+  .md-nav--primary .md-nav__item > a.md-nav__link--active:hover {
+    border-inline-start-color: var(--md-typeset-a-color);
+    background-color: color-mix(in srgb, var(--md-typeset-a-color) 13%, var(--md-default-bg-color));
+    color: var(--md-default-fg-color);
+    font-weight: 700;
+  }
+}
+
 /* 960px 미만 서랍(Material이 쓰는 폭과 같은 규칙): 닫힌 서랍은 화면 밖(left:-12.1rem)에 있어도 링크가 탭 순서에 남아 포커스가 보이지 않는 곳으로 들어간다.
    닫힌 상태를 visibility:hidden으로 하되, 닫히는 애니메이션(.25s)이 끝난 뒤에 적용하고 열 때는 바로 보이게 해서 슬라이드가 그대로 보이게 한다.
    transition 목록은 Material의 것(transform·box-shadow)에 visibility만 더한 것이다. 960px 이상(태블릿 상시 트리·데스크톱)은 이 블록 밖이라 영향이 없다. */

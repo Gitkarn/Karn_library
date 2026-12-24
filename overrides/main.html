@@ -2,6 +2,18 @@
 {% extends "base.html" %}
 
 {% block extrahead %}
+  {% if page and page.is_homepage %}
+  <style>
+    @media screen and (min-width: 76.25em) {
+      .md-sidebar--primary { display: none; }
+      /* 좌측 열이 빠져도 본문 폭을 유지하고 목차 앞의 공간 가운데에 놓는다. */
+      .md-main__inner > .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner {
+        max-width: 34.4rem;
+        margin-inline: auto;
+      }
+    }
+  </style>
+  {% endif %}
   {%- set og_page_title %}{% block og_title %}{{ page.meta.title if page and page.meta and page.meta.title else "" }}{% endblock %}{% endset -%}
   {%- set og_t = (og_page_title | striptags | trim) or ((page.title if page and page.title and not page.is_homepage else "") | string | striptags | trim) or ((config.site_name or "") | string | striptags | trim) -%}
   {%- set og_d = ((page.meta.description if page and page.meta and page.meta.description else "") | string | striptags | trim) or ((config.site_description or "") | string | striptags | trim) -%}
