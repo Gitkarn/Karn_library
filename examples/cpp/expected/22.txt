@@ -1,1 +1,5 @@
-1
+sorted: B=1 A=2 C=2 D=3
+first priority 2: A
+priority 4 reaches end: true
+after remove_if: size=4 kept=3
+after erase: size=3 ids: A C D

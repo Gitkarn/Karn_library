@@ -108,6 +108,18 @@ cc "$lab_dir/main.o" "$lab_dir/adjust-five.o" -o "$lab_dir/five"
 
 예상 출력은 `input=7 adjusted=12`다. 이름과 함수 타입을 그대로 유지했기 때문에 호출부를 다시 컴파일하지 않고 새 정의와 링크할 수 있다.
 
+**선택 실습. 목적 파일의 심벌을 읽는다.** Linux의 ELF 목적 파일과 GNU Binutils가 있다면, 위에서 만든 두 파일에서 `adjust`의 참조와 정의를 찾는다.
+
+```bash
+nm -A "$lab_dir/main.o" "$lab_dir/adjust.o" | grep -E '[[:space:]]adjust$'
+readelf -Ws "$lab_dir/main.o" | grep -E '[[:space:]]adjust$'
+readelf -Ws "$lab_dir/adjust.o" | grep -E '[[:space:]]adjust$'
+```
+
+`nm`에서 `main.o`의 `U`는 미정의 참조, `adjust.o`의 `T`는 코드 섹션의 외부 정의를 뜻한다. `readelf`의 섹션 인덱스(`Ndx`)는 호출부에서 `UND`, 구현부에서 섹션 번호로 나타난다. 심벌 값과 섹션 번호는 빌드 환경에 따라 달라질 수 있다.
+
 ### 참고 자료
 
 - [C17 투표 초안 N2176 §6.7.6.3, §6.9.1, §6.10.2](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [GNU Binutils nm 매뉴얼](https://sourceware.org/binutils/docs/binutils/nm.html)
+- [GNU Binutils readelf 매뉴얼](https://sourceware.org/binutils/docs/binutils/readelf.html)

@@ -4,6 +4,7 @@ Tracks (see TRACKS): c and cpp are compiled from examples/<lang>/NN.<ext>, the
 count is derived from the files. Deterministic examples are compared with
 examples/<lang>/expected/NN.txt. Examples whose output varies between runs
 (timing) are checked against invariants instead.
+The C track also builds lesson 17 from separate objects and runs the locality benchmark.
 
 python runs every examples/python/<lesson>/*.py with `python -I` and compares
 stdout with the sibling <name>.expected. stderr must be empty and the exit
@@ -57,9 +58,16 @@ def _sum_and_nanoseconds(out):
         raise AssertionError(f"expected '10000 <ns below 1e10>', got {out!r}")
 
 
+def _locality_sum(out):
+    # Locality checks each warmup and measured sum internally before printing its summary.
+    if out.splitlines()[:1] != ["sum=524288 samples=7"]:
+        raise AssertionError(f"expected locality sum and sample count, got {out!r}")
+
+
 # Non-deterministic examples: checked by invariant, not by expected/NN.txt.
 INVARIANTS = {
     "c/20.c": _seconds,
+    "c/benchmark/locality.c": _locality_sum,
     "cpp/30.cpp": _sum_and_nanoseconds,
 }
 # Examples checked by exit status only (neither expected output nor invariant).
@@ -77,11 +85,13 @@ def collect(lang, ext):
     stale = {p.stem for p in (folder / "expected").glob("*.txt")} - {s.stem for s in sources}
     if stale:
         raise RuntimeError(f"expected output without example in {lang}: {sorted(stale)}")
+    if lang == "c":
+        sources.append(folder / "benchmark" / "locality.c")
     return sources
 
 
-def check_output(lang, source, stdout):
-    key = f"{lang}/{source.name}"
+def check_output(source, stdout):
+    key = source.relative_to(ROOT / "examples").as_posix()
     expected = source.parent / "expected" / f"{source.stem}.txt"
     if key in INVARIANTS:
         if expected.exists():
@@ -160,10 +170,32 @@ def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
         flags += ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", "-no-pie"]
     if lang == "cpp":
         flags += ["-pthread"]
-    subprocess.run([compiler, f"-std={standard}", *flags, str(source), "-o", str(exe)], check=True, timeout=60)
-    result = subprocess.run([str(exe)], check=True, timeout=10, capture_output=True, text=True, env={**os.environ, "ASAN_OPTIONS":"detect_leaks=1:halt_on_error=1", "UBSAN_OPTIONS":"halt_on_error=1"})
-    check_output(lang, source, result.stdout)
-    return f"{lang}/{source.name}", result.stdout.strip()
+    name = source.relative_to(ROOT / "examples").as_posix()
+    build = [compiler, f"-std={standard}", *flags]
+    env = {**os.environ, "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1", "UBSAN_OPTIONS": "halt_on_error=1"}
+    if name == "c/benchmark/locality.c":
+        build.append("-pedantic")
+    subprocess.run([*build, str(source), "-o", str(exe)], check=True, timeout=60)
+    result = subprocess.run([str(exe)], check=True, timeout=10, capture_output=True, text=True, env=env)
+    check_output(source, result.stdout)
+
+    if name == "c/17.c":
+        main_obj = Path(tmp) / "main.o"
+        adjust_obj = Path(tmp) / "adjust.o"
+        adjust_source = source.parent / "linking" / "adjust.c"
+        subprocess.run([*build, "-pedantic", "-DLESSON17_SPLIT", "-c", str(source), "-o", main_obj], check=True, timeout=60)
+        subprocess.run([*build, "-pedantic", "-c", adjust_source, "-o", adjust_obj], check=True, timeout=60)
+        subprocess.run([*build, main_obj, adjust_obj, "-o", exe], check=True, timeout=60)
+        split_result = subprocess.run([exe], check=True, timeout=10, capture_output=True, text=True, env=env)
+        if split_result.stderr:
+            raise AssertionError(f"{name} split executable wrote to stderr: {split_result.stderr!r}")
+        check_output(source, split_result.stdout)
+        return f"{name} (single and split)", result.stdout.strip()
+    if name == "c/benchmark/locality.c":
+        if result.stderr:
+            raise AssertionError(f"{name} wrote to stderr: {result.stderr!r}")
+        return name, result.stdout.splitlines()[0]
+    return name, result.stdout.strip()
 
 
 def _clip(text, limit=500):

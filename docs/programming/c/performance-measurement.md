@@ -33,6 +33,24 @@ cc -std=c17 -Wall -Wextra examples/c/20.c -o /tmp/karn-example
 
 **문제 2.** 위 CPU 시간 예제에서 반복 횟수 `10000`을 `100000`으로 바꾼다. `-O0`과 `-O2`로 각각 빌드해 여러 번 실행한다. 출력의 단위와 두 빌드에서 일정하게 확인할 수 있는 것은 무엇인가?
 
+저장소 루트에서 `lab_dir`에 사본을 만들고 그 파일로 실험한다.
+
+```bash
+lab_dir=$(mktemp -d)
+cp examples/c/20.c "$lab_dir/cpu-time.c"
+sed 's/i<10000/i<100000/' "$lab_dir/cpu-time.c" > "$lab_dir/cpu-time-100000.c"
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O0 \
+  "$lab_dir/cpu-time-100000.c" -o "$lab_dir/cpu-time-O0"
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O2 \
+  "$lab_dir/cpu-time-100000.c" -o "$lab_dir/cpu-time-O2"
+for sample in 1 2 3; do
+  printf 'sample %s -O0: ' "$sample"
+  "$lab_dir/cpu-time-O0"
+  printf 'sample %s -O2: ' "$sample"
+  "$lab_dir/cpu-time-O2"
+done
+```
+
 **해설:** 두 빌드 모두 `clock()` 차이를 `CLOCKS_PER_SEC`으로 나눈 CPU 시간을 초 단위로 출력한다. 타이머가 작업을 구분할 수 없을 만큼 짧으면 `0.000000`이 나올 수 있다. 반복 횟수가 10배여도 두 측정값의 비율이 정확히 10배로 정해지지는 않는다.
 
 ## 참고 자료
@@ -77,19 +95,29 @@ ret
 
 **고급:** 같은 `1024 × 1024` 배열을 행 우선과 열 우선으로 읽고 두 순회의 경과 시간을 비교한다. 각각 한 번 워밍업하고, 측정 순서를 번갈아 바꾸면서 일곱 번씩 잰다. 각 실행의 합이 `524288`인지 검사한다. 배열 값은 `0`과 `1`이 번갈아 나오므로 전체 원소의 절반을 더한 값이다.
 
+[19강 캐시와 지역성](cache-and-locality.md)의 4바이트 라인 모형은 배열 안의 오프셋으로 라인 전환을 센다. 실제 CPU의 캐시 라인 크기와 정렬은 장비와 배치의 영향을 받는다. 여기서는 실제 장비에서 경과 시간을 재므로 모형의 전환 횟수를 측정값이나 캐시 미스 수로 해석할 수 없다.
+
 ```c
 --8<-- "examples/c/benchmark/locality.c"
 ```
 
-저장소 루트에서 빌드하고 두 번 이상 실행한다.
+저장소 루트에서 최적화 수준별로 빌드하고 각각 세 번 실행한다.
 
 ```bash
-cc -std=c17 -O2 -Wall -Wextra -Werror -pedantic examples/c/benchmark/locality.c -o /tmp/karn-benchmark
-/tmp/karn-benchmark
-/tmp/karn-benchmark
+lab_dir=$(mktemp -d)
+for opt in O0 O2; do
+  cc -std=c17 -Wall -Wextra -Werror -pedantic "-$opt" \
+    examples/c/benchmark/locality.c -o "$lab_dir/locality-$opt"
+done
+for sample in 1 2 3; do
+  for opt in O0 O2; do
+    printf 'run %s -%s\n' "$sample" "$opt"
+    "$lab_dir/locality-$opt"
+  done
+done
 ```
 
-x86-64 Linux와 GCC 15.2에서 얻은 한 번의 출력이다.
+x86-64 Linux와 GCC 15.2에서 `-O2`로 빌드해 얻은 한 번의 출력이다.
 
 ```text
 sum=524288 samples=7
@@ -99,10 +127,12 @@ columns (ms): min=0.876 median=0.919 max=1.114
 
 **해설:** 합과 표본 수는 모든 실행에서 같고, 각 순회의 시간은 `0 ≤ 최솟값 ≤ 중앙값 ≤ 최댓값`을 만족한다. 시간 자체에는 고정 정답이 없다. 위 실행에서는 행 우선 순회가 더 빨랐다. C의 2차원 배열은 행 안에서 인접한 원소가 연속하므로 행 우선 순회가 캐시 지역성에 유리할 수 있다. 캐시 상태, CPU 주파수, 스케줄링, 최적화 수준에 따라 값과 차이가 달라진다. 이 예제는 `volatile` 배열을 사용해 원소 읽기가 최적화로 사라지지 않게 한다. 이 조건에서 측정한 수치를 일반 배열 순회의 속도로 그대로 적용할 수는 없다.
 
+먼저 같은 최적화 수준에서 실행을 반복해 중앙값이 흔들리는 범위를 기록한다. 이어 행과 열을 따로 놓고 `-O0`과 `-O2`의 중앙값을 비교한다. 두 빌드의 차이가 반복 실행 사이의 변동과 비슷하면 이번 측정만으로 최적화 효과를 판단하기 어렵다.
+
 Linux에 `perf`가 있고 성능 카운터 사용 권한이 있으면 프로그램 전체의 카운터도 볼 수 있다. 이 값에는 배열 초기화와 두 순회가 모두 포함된다. 개별 순회는 위 프로그램의 출력에서 비교한다.
 
 ```bash
-perf stat -r 10 -e cycles,instructions,task-clock /tmp/karn-benchmark
+perf stat -r 10 -e cycles,instructions,task-clock "$lab_dir/locality-O2"
 ```
 
 ### 어셈블리 재현 방법
