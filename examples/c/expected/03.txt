@@ -1,1 +1,6 @@
-yes
+check slot=-1 -> deny
+check slot=0 inspect=0 -> deny
+check slot=1 inspect=1 -> allow
+check slot=3 -> deny
+force slot=3 -> allow
+cancelled

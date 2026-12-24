@@ -2,105 +2,87 @@
 
 ## 학습 목표
 
-조건문의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- `switch`의 요청 분기와 `if`의 허용 조건이 각각 결정하는 것을 구분한다.
+- `&&`와 `||`가 배열 검사 함수를 호출하는 경로를 실행 전에 예측한다.
+- 범위 밖 인덱스가 배열 읽기에 전달되지 않는 이유를 출력에서 확인한다.
 
 ## 핵심 개념
 
-if는 0을 거짓으로 판단한다. &&와 ||는 단락 평가하며 switch는 정수 계열 값으로 분기한다.
+`switch`는 정수 계열의 제어식을 평가해 일치하는 `case`의 문장부터 실행한다. 예제에서 `CANCEL`은 함수를 바로 끝낸다. `CHECK`와 `FORCE`는 같은 출력 문장으로 들어오고 `break`는 `switch`를 빠져나와 아래 `if`로 진행하게 한다.
+
+`&&`는 왼쪽이 참일 때, `||`는 왼쪽이 거짓일 때만 오른쪽을 평가한다. 예제는 강제 요청이면 곧바로 허용한다. 일반 검사라면 인덱스가 `0` 이상이면서 원소 수보다 작을 때에만 `is_open`을 호출한다.
 
 ## 실행 예제
+
+각 줄에서 `inspect=`가 나타날지 먼저 기록한다. `check slot=3`과 `force slot=3`은 같은 인덱스를 받는데, 왜 결과가 다를지도 생각해 보자.
 
 ```c
 --8<-- "examples/c/03.c"
 ```
 
-저장소 루트에서 실행:
+저장소 루트에서 실행한다.
 
 ```bash
-cc -std=c17 -Wall -Wextra examples/c/03.c -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+cc -std=c17 -Wall -Wextra -Werror -pedantic -Wswitch-enum examples/c/03.c -o "$lab_dir/conditions"
+"$lab_dir/conditions"
 ```
+
+```text
+--8<-- "examples/c/expected/03.txt"
+```
+
+`inspect=`는 검사 함수에 들어갔다는 표시다. 음수와 배열 끝 다음 번호는 조건식에서 거절된다. `FORCE`는 검사 없이 허용하고 `CANCEL`은 허용 여부 자체를 계산하기 전에 돌아온다. 이 예제의 강제 허용은 결과 메시지만 출력하며, 범위 밖의 슬롯을 읽거나 쓰지 않는다.
 
 ## 시스템 및 CPU 관점
 
-분기 예측 실패는 파이프라인 재시작 비용을 유발할 수 있다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+같은 C 조건식도 대상 CPU와 최적화에 따라 분기 명령이나 조건 선택 명령을 사용할 수 있다. 최적화 여부와 관계없이 예제의 `is_open` 호출에 따른 출력은 유지돼야 한다.
 
 ## 실습 및 해설
 
-**문제 1.** x가 0일 때 x && 10/x는 안전한가?
-
-**해설:** 오른쪽이 평가되지 않으므로 안전하다.
-
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
-
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+**인덱스 경계와 슬롯 상태를 따로 바꾼다.** `cp examples/c/03.c "$lab_dir/conditions-lab.c"`로 복사한다. 사본의 `show_request(CHECK, SLOT_COUNT);`를 `show_request(CHECK, SLOT_COUNT - 1);`로 바꾼다. 위 명령에서 소스 경로를 사본으로 바꾸어 실행한다. 해당 줄은 `check slot=2 inspect=2 -> allow`다. 이어 `slots`의 마지막 항목만 `false`로 바꾸면 `inspect=2`는 유지되고 결과는 `deny`로 바뀐다. 인덱스가 유효하다는 것과 슬롯이 열렸다는 것은 별도 조건이다.
 
 ## 참고 자료
 
-- [언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
+- [C17 투표 초안 N2176 §6.5.13–§6.5.15, §6.8.4, §6.8.6.3](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
 
 ## 심화 교재: 분기와 조건 선택
 
-&&와 ||는 왼쪽부터 평가하며 필요한 경우에만 오른쪽을 평가한다. 조건 연산자도 선택된 피연산자만 평가한다. 컴파일러는 부작용과 관찰 가능 동작을 보존해야 한다.
-
 ### 동작 모델
 
-```mermaid
-flowchart LR
-    N0["조건 평가"]
-    N1["분기 또는 조건 선택"]
-    N2["결과"]
-    N0 --> N1
-    N1 --> N2
-```
+1. 요청 종류를 선택하고 취소라면 종료한다.
+2. 강제 허용을 먼저 확인한다. 이때 `||`의 오른쪽은 평가하지 않는다.
+3. 일반 검사에서 하한과 상한을 모두 통과해야 슬롯 상태를 읽는다.
 
 ### 독립 컴파일러 실험
 
-아래 함수는 기존 실행 예제와 별개의 어셈블리 관찰용 코드다. main 없이 컴파일한다.
+부작용 없는 최댓값 선택 함수를 `"$lab_dir/max.c"`에 저장한다. `?:`의 두 값 중 어떤 값을 반환할지 설명하고, 호스트의 저최적화와 최적화 어셈블리를 각각 생성한다.
 
 ```c
-int max2(int a,int b){return a>b?a:b;}
+int max2(int left, int right) {
+    return left > right ? left : right;
+}
 ```
-
-위 코드를 lab.c로 저장하고 Ubuntu/WSL에서 실행한다. AArch64 크로스 컴파일러가 필요하다.
 
 ```bash
-sudo apt install gcc-aarch64-linux-gnu
-aarch64-linux-gnu-gcc -std=c17 -O0 -S lab.c -o O0.s
-aarch64-linux-gnu-gcc -std=c17 -O2 -S lab.c -o O2.s
-diff -u O0.s O2.s || true
-```
-
-대표적인 AArch64 명령 조각 (설명용이며 실제 컴파일 출력은 아님; 레이블과 레지스터 배치는 예시):
-
-```asm
-cmp w0,w1
-csel w0,w0,w1,gt
-ret
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O0 -S "$lab_dir/max.c" -o "$lab_dir/max-O0.s"
+cc -std=c17 -Wall -Wextra -Werror -pedantic -O2 -S "$lab_dir/max.c" -o "$lab_dir/max-O2.s"
 ```
 
 ### CPU 실행 및 성능 분석
 
-AArch64 csel은 조건에 따라 레지스터 값을 선택한다. 실제 분기 예측 실패 비용은 코어 및 상황에 따라 다르다.
-
-명령 수와 실행 시간은 동일하지 않다. 실제 성능은 코어의 실행 자원, 의존성, 메모리 계층 및 컴파일러 옵션에 따라 달라진다.
+AArch64에서는 비교한 뒤 `csel`로 두 레지스터 중 하나를 고를 수 있다. 다른 대상에서는 다른 명령을 사용할 수 있다. 이 실험의 두 후보는 이미 받은 정수 값이며, 실제 로그를 내는 검사 함수가 있는 본 예제와 구분해서 관찰한다.
 
 ### 난이도별 실습 및 해설
 
-**초급 — 개념 확인:** p && *p에서 p가 NULL이면?
+**강제 요청의 정책을 바꾼다.** 사본을 원본으로 되돌린다. 강제 요청도 인덱스가 유효해야 허용하되, 상태 검사는 일반 요청에만 하도록 `if` 조건을 바꾼다.
 
-해설: 역참조하지 않는다.
+```c
+    if (index >= 0 && index < SLOT_COUNT && (action == FORCE || is_open(slots, index))) {
+```
 
-**중급 — 컴파일러 분석:** 위 함수를 -O0과 -O2로 컴파일하고 load/store, 분기, 호출을 분류한다.
-
-해설: AArch64 csel은 조건에 따라 레지스터 값을 선택한다. 실제 분기 예측 실패 비용은 코어 및 상황에 따라 다르다. 실제 출력에 없는 명령을 가정하지 않는다. 최적화 전후 동일한 명령이 나올 수도 있다.
-
-**고급 — 응용:** 정렬 입력과 무작위 입력의 조건부 합산을 비교하라.
-
-해설: 먼저 실제 분기 생성 여부를 확인하고 동일 작업량으로 branch-misses와 cycles를 비교한다.
+같은 명령으로 빌드·실행한다. `force slot=3 -> deny`가 나오고 그 줄에는 `inspect=`가 없다. 강제 요청의 인덱스를 `0`으로 바꾸면 `force slot=0 -> allow`가 나오며 역시 검사 함수를 호출하지 않는다.
 
 ### 참고 자료
 
-- [C 언어 레퍼런스](https://en.cppreference.com/w/c/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+- [C17 투표 초안 N2176 §6.5.15, §6.8.4.1, §6.8.4.2](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
