@@ -127,7 +127,9 @@ cc -Wall -Wextra -std=c17 examples/c-basics/variables-and-io/demo.c -o target/de
     ??? success "정답과 해설"
         C17 표준으로 컴파일을 고정하면서, `printf`/`scanf` 서식 불일치나 초기화하지 않은 변수 같은 흔한 버그를 컴파일 단계에서 경고로 잡아 줍니다.
 
-??? question "Q2. `int x = 7; printf(\"%d\", x / 2);`의 출력은 무엇일까요?"
+??? question "Q2. 다음 정수 나눗셈의 출력은 무엇일까요?"
+    `int x = 7; printf("%d", x / 2);`
+
     A) `3.5`  B) `3`  C) `4`  D) 컴파일 오류
 
     ??? success "정답과 해설"
@@ -139,13 +141,17 @@ cc -Wall -Wextra -std=c17 examples/c-basics/variables-and-io/demo.c -o target/de
     ??? success "정답과 해설"
         **D**. `scanf`에는 변수 주소(`&price`)를 넘겨야 하고, `double` 자료형의 입력 서식 지정자는 `%lf`입니다.
 
-??? question "Q4. 입력이 `42\nA`일 때 `scanf(\"%d%c\", &n, &c)`를 실행하면 `c`에는 무엇이 저장될까요?"
+??? question "Q4. 다음 입력에서 `c`에는 무엇이 저장될까요?"
+    입력이 `42\nA`일 때 `scanf("%d%c", &n, &c)`를 실행합니다.
+
     A) `'A'`  B) `'\n'`  C) `' '`  D) `'4'`
 
     ??? success "정답과 해설"
         **B**. `%c`는 앞선 공백이나 줄바꿈을 건너뛰지 않으므로 `42` 뒤의 `'\n'`을 그대로 읽습니다. `'A'`를 읽으려면 `"%d %c"`처럼 공백을 넣어야 합니다.
 
-??? question "Q5. `scanf(\"%d\", &x)`에 사용자가 `abc`를 입력했을 때 반환값은 무엇일까요?"
+??? question "Q5. 다음 입력에서 `scanf`의 반환값은 무엇일까요?"
+    `scanf("%d", &x)`에 사용자가 `abc`를 입력합니다.
+
     ??? success "정답과 해설"
         `0`입니다. `scanf`는 성공적으로 변환·대입한 항목의 개수를 반환하므로, 정수로 읽을 수 없는 입력이 오면 `0`을 돌려줍니다.
 
