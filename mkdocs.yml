@@ -179,8 +179,8 @@ nav:
               - '21. 반복자': programming/cpp/iterators.md
               - '22. 알고리즘': programming/cpp/algorithms.md
               - '23. 람다': programming/cpp/lambdas.md
-              - '24. 예외 (초안)': programming/cpp/exceptions.md
-              - '25. Ranges (초안)': programming/cpp/ranges.md
+              - '24. 예외': programming/cpp/exceptions.md
+              - '25. Ranges': programming/cpp/ranges.md
           - 5단계. 동시성·성능:
               - '26. 스레드 (초안)': programming/cpp/threads.md
               - '27. Atomics (초안)': programming/cpp/atomics.md
