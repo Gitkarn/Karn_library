@@ -15,6 +15,8 @@
 | `unsigned automatic = 0;` | 선언자 뒤부터 함수 본문의 닫는 중괄호까지 | 자동 저장 기간. 이 예제에서는 호출마다 별도 객체가 생기고 선언을 실행할 때 `0`으로 초기화된다. |
 | `static unsigned persistent;` | 선언자 뒤부터 같은 함수 본문의 닫는 중괄호까지 | 정적 저장 기간. 프로그램 시작 전에 `0`으로 초기화되고 프로그램 실행 동안 같은 객체가 유지된다. |
 
+파일 범위의 객체 선언에 붙인 `static`은 이름에 내부 연결을 부여하므로 다른 번역 단위에서 그 이름으로 같은 객체를 참조할 수 없다. 예제의 블록 범위 `static unsigned persistent;`는 객체에 정적 저장 기간을 부여하며, 이름에는 연결이 없다.
+
 C17에는 정적·스레드·자동·할당 저장 기간이 있다. `_Thread_local` 객체는 스레드마다 별도로 존재한다. [다음 강의](dynamic-memory.md)의 할당 객체는 해제할 때까지 유지되며, 그 주소를 담은 포인터 변수는 별도의 객체다.
 
 ## 실행 예제
@@ -58,7 +60,7 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic examples/c/11.c -o "$lab_dir/counts"
     printf("outer=%u\n", automatic);
     ```
 
-    매 호출에서 `inner=20`, `outer=1`이 이어진다. 안쪽 선언은 같은 이름을 잠시 가리지만 바깥 객체는 살아 있고 그 값도 그대로다. 반대로 함수가 반환되면 바깥의 자동 객체도 수명이 끝난다. 호출자가 값이 필요하면 값을 반환하거나, 호출자가 소유한 객체에 결과를 쓴다.
+    매 호출에서 `inner=20`, `outer=1`이 이어진다. 안쪽 선언은 같은 이름을 잠시 가리지만 바깥 객체는 살아 있고 그 값도 그대로다. 함수가 반환되면 바깥의 자동 객체도 수명이 끝난다. 그 객체의 주소를 반환해 호출자가 사용하거나, 저장해 둔 주소를 수명 종료 뒤에 사용하면 안 된다. 호출자가 값이 필요하면 값을 반환하거나, 호출자가 소유한 객체에 결과를 쓴다.
 
 ## 참고 자료
 
@@ -101,7 +103,7 @@ diff -u "$lab_dir/O0.txt" "$lab_dir/O2.txt"
 #include <stdlib.h>
 #include <threads.h>
 
-static atomic_uint count = ATOMIC_VAR_INIT(0u);
+static atomic_uint count;
 
 static int add_counts(void *argument) {
     (void)argument;
@@ -137,8 +139,8 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic -pthread "$lab_dir/atomic-count.c" -
 "$lab_dir/atomic-count"
 ```
 
-예상 출력은 `total=2000`이다. `atomic_fetch_add_explicit`는 읽기·수정·쓰기를 하나의 원자 연산으로 수행한다. 각 스레드의 종료는 성공한 `thrd_join`과 동기화하므로 출력 시점에는 두 작업자가 모두 끝났다. 갱신 순서는 달라질 수 있지만 합계는 같다. 이 실습의 `memory_order_relaxed`는 카운터 외에 다른 데이터를 게시할 필요가 없을 때 사용한다.
+예상 출력은 `total=2000`이다. 파일 범위의 `count`는 정적 저장 기간을 가지며 프로그램 시작 전에 0으로 초기화된다. `atomic_fetch_add_explicit`는 읽기·수정·쓰기를 하나의 원자 연산으로 수행한다. 각 스레드의 종료는 성공한 `thrd_join`과 동기화하므로 출력 시점에는 두 작업자가 모두 끝났다. 갱신 순서는 달라질 수 있지만 합계는 같다. 이 실습의 `memory_order_relaxed`는 카운터 외에 다른 데이터를 게시할 필요가 없을 때 사용한다.
 
 ### 참고 자료
 
-- [C17 투표 초안 N2176 §5.1.2.4, §7.17.3, §7.17.7.5, §7.26.5.6](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
+- [C17 투표 초안 N2176 §5.1.2.4, §7.17.2, §7.17.3, §7.17.7.5, §7.26.5.6](https://www.cs.hunter.cuny.edu/~sweiss/resources/c17_draft_standard.pdf)
