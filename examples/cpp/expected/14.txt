@@ -1,1 +1,17 @@
-2
+after binding: 7
+from named reference
+copy constructor
+values: 7 7
+initialize from std::move
+move constructor
+values: 7 -1
+assign from std::move
+move assignment
+values: 7 -1
+from const
+copy constructor
+copy assignment
+values: 9 9
+unique_ptr after construction: true 42
+unique_ptr after assignment: true 42
+vector received and reused: 1 2 3
