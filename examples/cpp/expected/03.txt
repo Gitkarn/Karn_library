@@ -1,1 +1,2 @@
-4
+by value: returned=4 score=3
+by reference: score=4

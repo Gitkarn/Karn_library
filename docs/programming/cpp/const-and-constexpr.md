@@ -197,7 +197,7 @@ c++ -std=c++20 -Wall -Wextra -Werror -pedantic -fsyntax-only constant-check.cpp
     ??? success "정답과 해설"
         예제의 `visits`처럼 수정 가능한 정수 타입이라면 가능하다. `constinit`은 초기화 시점에 제약을 건다.
 
-[03. 함수](functions.md)에서는 함수로 계산을 묶고 호출할 때 인자와 반환값이 어떻게 전달되는지 살펴본다.
+`square(side)` 호출에서 `side`를 넘긴 것처럼 [03. 함수](functions.md)에서도 인자를 전달한다. 값을 건넬 때와 참조로 원본에 접근할 때의 차이를 살펴본다.
 
 ## 참고 자료
 

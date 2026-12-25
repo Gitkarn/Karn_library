@@ -1,20 +1,23 @@
 #include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
+
+int choose(int value) {
+    std::cout << "int: ";
+    return value;
+}
+
+double choose(double value) {
+    std::cout << "double: ";
+    return value;
+}
 
 int main() {
-    struct F{int operator()(int x){return x;} double operator()(double x){return x;}}; std::cout<<F{}(3);
-    return 0;
+    const int whole = choose(3);
+    std::cout << whole << '\n';
+
+    const double fraction = choose(3.5);
+    std::cout << fraction << '\n';
+
+    const short small = 2;
+    const int promoted = choose(small);
+    std::cout << promoted << '\n';
 }
