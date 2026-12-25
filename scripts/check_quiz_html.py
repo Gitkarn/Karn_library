@@ -3,7 +3,7 @@
 소스의 들여쓰기를 추측하지 않고 렌더된 결과만 본다: 각 질문 `details.question`은 비어 있지 않은
 `details.success`를 정확히 하나 자식으로 가져야 하고, 퀴즈 절의 질문 수와 정답 수가 같아야 하며,
 정답 마커(`??? `, `!!! `)가 코드 밖의 일반 글로 새어 나오면 안 된다(들여쓰기 실수로 정답이 노출된 경우).
-대상은 lint_lessons.py의 TRACKS에 등록된 입문 강의와 확인 퀴즈가 있는 C++20 12~30강이다.
+대상은 lint_lessons.py의 TRACKS에 등록된 입문 강의와 확인 퀴즈가 있는 C++20 01·02강 및 12~30강이다.
 표준 라이브러리만 쓴다.
 
 사용법: python scripts/check_quiz_html.py [site 폴더(기본 site)]
@@ -126,7 +126,8 @@ def main():
         bad += 1
     lessons.extend(
         Path("programming/cpp") / name
-        for name in ("raii.md", "copying.md", "moving.md", "smart-pointers.md", "inheritance.md", "polymorphism.md",
+        for name in ("types-and-initialization.md", "const-and-constexpr.md",
+                     "raii.md", "copying.md", "moving.md", "smart-pointers.md", "inheritance.md", "polymorphism.md",
                      "templates.md", "concepts.md", "stl-containers.md", "iterators.md", "algorithms.md", "lambdas.md",
                      "exceptions.md", "ranges.md", "threads.md", "atomics.md", "memory-model.md",
                      "optimization.md", "profiling.md")

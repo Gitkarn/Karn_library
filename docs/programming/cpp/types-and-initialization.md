@@ -76,7 +76,7 @@ flowchart LR
 
 #### 실험 1
 
-`value`의 출력부터 예측한다. 첫 번째 실행 뒤 `value`의 선언을 `int value{input};`으로 바꾸고, 컴파일만 다시 해 오류의 위치를 확인한다.
+`value`의 출력부터 예측한다. 첫 번째 실행 뒤 `value`의 선언을 `int value{input};`으로 바꾸고, 파일을 실행하지 않고 두 명령으로 진단 수준과 종료 상태를 비교한다.
 
 ```cpp
 #include <iostream>
@@ -92,9 +92,12 @@ int main() {
 lab_dir=$(mktemp -d)
 c++ -std=c++20 -Wall -Wextra -Werror -pedantic init-conversion.cpp -o "$lab_dir/conversion"
 "$lab_dir/conversion"
-# 선언을 중괄호 형태로 바꾼 뒤 실행한다. 이 명령은 실패해야 한다.
+# 선언을 중괄호 형태로 바꾼 뒤 각각 실행한다.
+c++ -std=c++20 -Wall -Wextra -pedantic -fsyntax-only init-conversion.cpp
 c++ -std=c++20 -Wall -Wextra -Werror -pedantic -fsyntax-only init-conversion.cpp
 ```
+
+`-fsyntax-only`는 소스를 검사하고 실행 파일을 만들지 않는다. GCC 15.2에서 `int value{input};`은 첫 명령에서 `-Wnarrowing` 경고와 종료 상태 0, 두 번째 명령에서 오류와 0이 아닌 종료 상태를 냈다. 변수 대신 리터럴을 쓴 `int value{3.0};`은 같은 컴파일러에서 두 명령 모두 오류다. C++20의 리스트 초기화 규칙에서는 두 선언 모두 축소 변환을 포함해 올바르지 않다. `-Werror`는 이 실습에서 경고 단계의 진단도 실패로 처리하기 위해 사용한다. [N4861 [dcl.init.list]](https://timsong-cpp.github.io/cppwp/n4861/dcl.init.list)
 
 #### 실험 2
 
@@ -140,7 +143,7 @@ diff -u "$lab_dir/init-O0.s" "$lab_dir/init-O2.s"
         첫 줄은 `0`, 둘째 줄은 `10`이다. 빈 리스트로 객체를 만들 때 0으로 초기화하고, 그 객체에 10을 대입한다.
 
 ??? question "중급. 축소 변환과 최적화 수준"
-    실험 1에서 `int value{3.0};`을 `-O0`과 `-O2` 각각에서 `-fsyntax-only` 명령으로 확인한다. 실험 2는 두 수준으로 빌드해 실행 결과와 어셈블리의 반환 부분을 각각 비교한다.
+    실험 1에서 `input`의 선언을 지우고 `int value{3.0};`을 `-O0`과 `-O2` 각각에서 `-fsyntax-only` 명령으로 확인한다. 실험 2는 두 수준으로 빌드해 실행 결과와 어셈블리의 반환 부분을 각각 비교한다.
 
     ??? success "해설"
         두 수준 모두 중괄호 안의 실수에서 정수로 가는 변환을 거부한다. 정의된 실험 2에서는 두 실행이 모두 42를 출력한다. 스택 접근이나 호출의 차이는 해당 빌드의 어셈블리에서 판단한다.

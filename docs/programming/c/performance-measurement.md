@@ -53,14 +53,14 @@ cc -std=c17 -Wall -Wextra -Werror -pedantic -O2 \
 for sample in 1 2 3; do
   printf 'sample %s 10000 -O0: ' "$sample"
   "$lab_dir/cpu-time-baseline"
-  printf 'sample %s -O0: ' "$sample"
+  printf 'sample %s 100000 -O0: ' "$sample"
   "$lab_dir/cpu-time-O0"
-  printf 'sample %s -O2: ' "$sample"
+  printf 'sample %s 100000 -O2: ' "$sample"
   "$lab_dir/cpu-time-O2"
 done
 ```
 
-**해설:** 기준 실행과 첫 변형은 반복 횟수만 다르고, 두 변형은 최적화 수준만 다르다. 각 설정의 세 결과를 모아 변동을 비교한다. 시계가 짧은 작업을 구분하지 못하면 `0.000000`이 나올 수 있으며, 반복 횟수가 10배라고 측정값의 비율까지 10배로 정해지지는 않는다.
+**해설:** `10000 -O0`과 `100000 -O0`은 반복 횟수만 다르다. `100000 -O0`과 `100000 -O2`는 최적화 수준만 다르다. 각 설정의 세 결과를 모아 변동을 비교한다. 시계가 짧은 작업을 구분하지 못하면 `0.000000`이 나올 수 있으며, 반복 횟수가 10배라고 측정값의 비율까지 10배로 정해지지는 않는다.
 
 ## 참고 자료
 
