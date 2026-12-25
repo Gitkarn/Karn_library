@@ -89,11 +89,21 @@ done
         순서대로 `sum=0`, `sum=91`, `sum=328350`이다. `101`은 범위를 벗어나고 `7x`에는 숫자 뒤에 읽히지 않은 문자가 있으므로 두 빌드에서 종료 상태는 1이다.
 
 ??? question "중급. 쓰지 않는 결과의 계산 추적하기"
-    `cp examples/cpp/29.cpp "$lab_dir/unused.cpp"`를 실행한다. 사본의 마지막 출력문을 아래 두 줄로 바꾼다. 앞의 `-S` 명령과 같은 방식으로 사본을 `-O0`, `-O2`에서 빌드하고, 두 원본 빌드와 사본 빌드의 `main`을 대조한다.
+    `cp examples/cpp/29.cpp "$lab_dir/unused.cpp"`를 실행한다. 사본의 마지막 출력문을 아래 두 줄로 바꾼다.
 
     ```cpp
     static_cast<void>(result);
     std::cout << "limit=" << limit << '\n';
+    ```
+
+    사본의 어셈블리와 실행 파일을 각각 만들고 입력 `7`로 실행한다. 원본과 사본의 어셈블리에서 같은 최적화 수준의 `main`을 대조한다.
+
+    ```bash
+    for opt in 0 2; do
+      g++ -std=c++20 "-O$opt" -S "$lab_dir/unused.cpp" -o "$lab_dir/unused-$opt.s"
+      g++ -std=c++20 "-O$opt" "$lab_dir/unused.cpp" -o "$lab_dir/unused-$opt"
+      "$lab_dir/unused-$opt" 7
+    done
     ```
 
     ??? success "해설"

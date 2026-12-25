@@ -196,6 +196,8 @@ def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
         return name, result.stdout.splitlines()[0]
     if name == "cpp/30.cpp":
         direct = subprocess.run([str(exe), "sum"], check=True, timeout=10, capture_output=True, text=True, env=env)
+        if direct.stderr:
+            raise AssertionError(f"{name} sum mode wrote to stderr: {direct.stderr!r}")
         check_output(source, direct.stdout)
     return name, result.stdout.strip()
 
