@@ -32,7 +32,7 @@
 
 ### 소유권과 Rule of Zero
 
-원시 포인터로 자원을 직접 소유하는 클래스를 기본 방식으로 복사하면 포인터의 주소 값도 복사된다. 두 객체가 그 주소로 같은 자원을 정리하려 들 수 있다. 12강의 `Session`과 이 강의의 `Exclusive`는 배타적 소유를 위해 복사 생성과 복사 대입이 삭제된 `std::unique_ptr`을 멤버로 둔다. 따라서 `Exclusive`의 기본 복사 연산도 삭제된다. 예제의 `static_assert`는 컴파일 시점에 `Scores`와 `Exclusive`의 복사 생성·대입 가능 여부를 각각 확인한다. [N4861 [class.copy.ctor]](https://timsong-cpp.github.io/cppwp/n4861/class.copy.ctor) · [N4861 [class.copy.assign]](https://timsong-cpp.github.io/cppwp/n4861/class.copy.assign) · [N4861 [unique.ptr.single]](https://timsong-cpp.github.io/cppwp/n4861/unique.ptr.single)
+원시 포인터로 자원을 직접 소유하는 클래스를 기본 방식으로 복사하면 포인터의 주소 값도 복사된다. 두 객체가 그 주소로 같은 자원을 정리하려 들 수 있다. [12강 RAII](raii.md)의 `Session`과 이 강의의 `Exclusive`는 배타적 소유를 위해 복사 생성과 복사 대입이 삭제된 `std::unique_ptr`을 멤버로 둔다. 따라서 `Exclusive`의 기본 복사 연산도 삭제된다. 예제의 `static_assert`는 컴파일 시점에 `Scores`와 `Exclusive`의 복사 생성·대입 가능 여부를 각각 확인한다. [N4861 [class.copy.ctor]](https://timsong-cpp.github.io/cppwp/n4861/class.copy.ctor) · [N4861 [class.copy.assign]](https://timsong-cpp.github.io/cppwp/n4861/class.copy.assign) · [N4861 [unique.ptr.single]](https://timsong-cpp.github.io/cppwp/n4861/unique.ptr.single)
 
 원하는 복사·이동·정리 동작을 이미 제공하는 멤버를 골라, 클래스에서 그 연산을 직접 작성할 필요를 줄이는 설계 지침이 **Rule of Zero**다. `Scores`는 값 목록을 복사할 수 있고 `Exclusive`는 배타적 소유를 지킨다. 둘 다 복사·이동 생성자, 복사·이동 대입 연산자, 소멸자를 직접 선언할 필요가 없다. [C++ Core Guidelines C.20](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-zero)
 

@@ -2,7 +2,7 @@
 
 한국어로 쓴 공개 프로그래밍 강의 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
 
-문서 버전은 v0.4.17이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
+문서 버전은 v0.4.18이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
 
 ## 강의 목차
 
@@ -24,7 +24,9 @@ Ubuntu/WSL GCC 환경 기준이다. 자세한 내용은 [엔지니어링 워크�
 pip install -r requirements.txt -r requirements-data.txt
 python scripts/test_examples.py
 python scripts/test_examples.py --sanitize
+python scripts/lint_lessons.py
 mkdocs build --strict
+python scripts/check_quiz_html.py
 mkdocs serve
 ```
 

@@ -17,10 +17,16 @@ flowchart LR
 ```bash
 python scripts/test_examples.py
 python scripts/test_examples.py --sanitize
+python scripts/lint_lessons.py
 mkdocs build --strict
+python scripts/check_quiz_html.py
 ```
 
-Ubuntu/WSL GCC 환경을 기준으로 한다. ASan/UBSan은 일부 메모리 오류와 UB를 검출하지만 모든 오류나 데이터 경쟁을 검출하지는 않는다. 테스트는 강의에 포함된 예제 파일을 실행해 종료 상태와 표준 출력을 확인한다(Python·데이터 사이언스·Rust의 직접 해 보기 뼈대는 종료 상태만, 의도한 컴파일 실패·패닉 예제는 오류 코드와 문구를 확인한다). 결정적인 출력은 `examples/<lang>/expected/NN.txt`와 비교하고, 시간 측정처럼 실행마다 달라지는 예제(`c/20`, `cpp/30`)는 형식과 불변식만 검사한다. 기대 출력은 64비트 Linux GCC에서 생성했다.
+Ubuntu/WSL GCC 환경을 기준으로 한다. ASan/UBSan은 일부 메모리 오류와 UB를 검출하지만 모든 오류나 데이터 경쟁을 검출하지는 않는다.
+
+Python·데이터 사이언스·Rust와 C·C++ 입문 트랙의 직접 해 보기 뼈대(`*_starter` 소스)는 실행해 종료 상태와 표준 오류(stderr)를 검사한다. 완성 예제의 표준 출력(stdout)은 소스와 같은 디렉터리에 있는 `.expected` 파일과 비교한다. Rust에서 의도한 컴파일 실패나 패닉은 실패 상태와 표준 오류에 지정된 진단이 있는지 확인한다.
+
+C·C++ 심화의 번호가 붙은 예제는 결정적인 출력을 `examples/<lang>/expected/NN.txt`와 비교한다. C 17강은 분리 컴파일한 오브젝트를 링크한 실행 결과도 같은 기대 출력과 비교한다. 시간 측정 예제(`c/20`, `cpp/30`)와 C 지역성 벤치마크(`examples/c/benchmark/locality.c`)는 출력 형식과 실행마다 유지되어야 할 조건을 검사한다. 기대 출력은 64비트 Linux GCC에서 생성했다.
 
 ## 공개 보안
 

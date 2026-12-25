@@ -18,6 +18,18 @@
 - **예외.** 함수 밖의 `catch`로 제어가 이동하는 동안 생성이 끝난 지역 객체가 역순으로 파괴된다. 이를 **스택 풀기**(stack unwinding)라고 한다. 파일을 소유한 멤버의 소멸도 이때 일어나므로 `catch`가 실행되기 전에 파일을 닫는다. [N4861 [except.ctor]](https://timsong-cpp.github.io/cppwp/n4861/except.ctor)
 - **생성 실패.** 예제처럼 다른 생성자에게 위임하지 않는 생성자에서 예외가 나면, 완성되지 않은 전체 객체의 소멸자는 호출되지 않는다. 이미 초기화된 멤버는 정리된다. 파일 열기에 실패하면 소유 멤버가 비어 있으므로 닫을 파일이 없다. 파일을 소유한 뒤 생성자의 다음 작업에서 실패했다면 그 멤버가 파일을 닫는다. 따라서 자원을 얻자마자 소유 멤버에 넣고, 실패할 수 있는 후속 작업은 그 뒤에 한다. [N4861 [except.ctor]](https://timsong-cpp.github.io/cppwp/n4861/except.ctor) · [N4861 [unique.ptr.single.dtor]](https://timsong-cpp.github.io/cppwp/n4861/unique.ptr.single.dtor)
 
+### C 파일 API 먼저 읽기
+
+C++ 입문에서 파일 스트림으로 시작했다면 여기서는 `<cstdio>`가 제공하는 C 표준 입출력 인터페이스를 읽으면 된다. `std::FILE*`는 열린 스트림을 관리하는 객체를 가리키는 포인터다. 파일 이름이나 파일의 내용 자체를 뜻하지 않는다.
+
+| 코드 | 역할 |
+|---|---|
+| `std::tmpfile()` | 읽기와 쓰기가 가능한 임시 이진 파일을 열고 스트림 포인터를 돌려준다. 열지 못하면 `nullptr`를 반환한다. |
+| `std::fputs(..., file)` | 열린 스트림에 문자열을 쓴다. |
+| `std::fclose(file)` | 스트림을 닫으면서 버퍼에 남은 출력을 내보낸다. 성공은 `0`, 오류는 `EOF`로 알린다. `std::tmpfile()`로 만든 파일은 닫힐 때 자동 삭제된다. |
+
+[N4861 [c.files] — C++의 C 파일 API](https://timsong-cpp.github.io/cppwp/n4861/c.files) · [WG14 N1570 §7.21.4.3 — 임시 파일](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=321)
+
 ### 배타적 소유와 표준 도구
 
 이 예제는 파일 하나에 소유자 하나를 둔다. 파일 주소를 담은 원시 포인터 멤버만 있는 소유 클래스를 기본 복사하면 포인터 값도 복사된다. 두 객체가 모두 같은 파일을 닫으려 하면 이중 해제가 된다. 직접 소유 타입을 작성할 때는 복사 생성자와 복사 대입을 모두 `= delete`로 막을 수 있다. 예제의 `Session`은 복사할 수 없는 `std::unique_ptr`을 멤버로 두어 복사 생성과 복사 대입이 모두 금지된다. `std::unique_ptr` 자체의 이동은 자원을 복제하지 않고 정리 책임을 새 소유자에게 넘긴다. [N4861 [class.copy.ctor]](https://timsong-cpp.github.io/cppwp/n4861/class.copy.ctor) · [N4861 [class.copy.assign]](https://timsong-cpp.github.io/cppwp/n4861/class.copy.assign) · [N4861 [unique.ptr]](https://timsong-cpp.github.io/cppwp/n4861/unique.ptr)
@@ -42,7 +54,7 @@
 
 ## 실행 예제
 
-`std::tmpfile()`로 임시 파일을 열고 정상 경로에서 한 줄을 쓴다. 이 임시 파일은 닫을 때 자동 삭제된다. 이미 다른 곳에 반영한 쓰기를 되돌리려면 별도 동작이 필요하다. 마지막 경로는 획득 실패를 재현하기 위해 `std::tmpfile()` 대신 `nullptr`로 소유 멤버를 초기화한다. 나머지 경로는 임시 파일을 만들 수 있는 환경에서 실행한다. [N4861 [c.files]](https://timsong-cpp.github.io/cppwp/n4861/c.files) · [WG14 N1570 §7.21.4.3](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=321)
+정상 경로에서는 임시 파일에 한 줄을 쓴다. 마지막 경로는 획득 실패를 재현하기 위해 `std::tmpfile()` 대신 `nullptr`로 소유 멤버를 초기화한다. 나머지 경로는 임시 파일을 만들 수 있는 환경에서 실행한다.
 
 `file_`은 멤버 초기화 리스트에서 파일을 즉시 인수한다. `FileCloser`는 `unique_ptr`이 비어 있지 않을 때만 호출된다. 실행하기 전에 어느 구간에서 `close file`이 출력될지, 예외 경로에서는 `caught`와 어느 쪽이 먼저일지 적어 보자.
 
@@ -72,7 +84,7 @@ c++ -std=c++20 -Wall -Wextra -Werror examples/cpp/12.cpp -o /tmp/karn-cpp12
 
 ## 흔한 오해
 
-- **“파일을 닫으면 쓰기 작업도 취소된다.”** 닫기는 보유한 파일 자원의 정리다. 이미 다른 파일이나 외부 시스템에 반영한 변경을 되돌리려면 별도의 롤백이나 트랜잭션이 필요하다. 파일을 닫으면서 버퍼를 비우다가 오류가 날 수도 있다. 예제는 닫기에 성공하면 `close file`을 출력하고, 실패하면 표준 오류에 `close failed`를 남긴다. 호출자가 닫기 오류를 처리해야 한다면 결과를 돌려주는 명시적 닫기 메서드를 설계하고, 소멸 경로에서 사용하는 정리 함수는 예외를 던지지 않게 한다. [N4861 [c.files]](https://timsong-cpp.github.io/cppwp/n4861/c.files) · [N4861 [unique.ptr.single.dtor]](https://timsong-cpp.github.io/cppwp/n4861/unique.ptr.single.dtor)
+- **“파일을 닫으면 쓰기 작업도 취소된다.”** 임시 파일의 자동 삭제는 그 파일에 적용된다. 이미 다른 파일이나 외부 시스템에 반영한 변경을 되돌리려면 별도의 롤백이나 트랜잭션이 필요하다. 예제는 닫기에 성공하면 `close file`을 출력하고, 실패하면 표준 오류에 `close failed`를 남긴다. 호출자가 닫기 오류를 처리해야 한다면 결과를 돌려주는 명시적 닫기 메서드를 설계하고, 소멸 경로에서 사용하는 정리 함수는 예외를 던지지 않게 한다. [N4861 [c.files]](https://timsong-cpp.github.io/cppwp/n4861/c.files) · [N4861 [unique.ptr.single.dtor]](https://timsong-cpp.github.io/cppwp/n4861/unique.ptr.single.dtor)
 - **“예외면 언제나 정리된다.”** 예제에는 예외를 받는 바깥 처리기가 있다. 일치하는 처리기가 없어 `std::terminate`가 호출되면 그 전에 스택을 풀지는 구현 정의다. `std::abort()`처럼 프로그램을 즉시 종료하는 경우에도 지역 객체 소멸에 의존할 수 없다. [N4861 [except.terminate]](https://timsong-cpp.github.io/cppwp/n4861/except.terminate) · [N4861 [stmt.jump]](https://timsong-cpp.github.io/cppwp/n4861/stmt.jump)
 
 ## 심화 교재

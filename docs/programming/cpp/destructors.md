@@ -4,7 +4,7 @@
 
 ## 학습 목표
 
-정상 반환과 생성 실패에서 **어디까지 초기화가 완료되었는지**를 근거로, 어떤 소멸자가 어떤 순서로 호출되는지 예측한다.
+정상 반환, 생성 실패, 생성이 끝난 뒤의 예외에서 **어디까지 초기화가 완료되었는지**를 근거로 어떤 소멸자가 어떤 순서로 호출되는지 예측한다.
 
 ## 핵심 개념
 
@@ -14,6 +14,7 @@
 
 - **정상 반환.** `return`으로 블록을 벗어나면 그 블록에서 생성이 끝난 자동 저장 기간 객체가 생성 완료의 역순으로 파괴된다. `Download`는 먼저 `~Download()` 본문을 실행하고, 이어서 멤버 `request`, `connection`을 파괴한다. 기반 클래스가 있는 일반 클래스에서도 소멸자 본문 뒤에 멤버가 먼저 파괴되며, 그 뒤에 기반 클래스 서브객체가 초기화의 역순으로 파괴된다. [N4861 [stmt.jump]](https://timsong-cpp.github.io/cppwp/n4861/stmt.jump) · [N4861 [class.dtor]](https://timsong-cpp.github.io/cppwp/n4861/class.dtor)
 - **생성자 본문에서 실패.** 이 예제의 생성자는 다른 생성자에게 위임하지 않는다. 생성자 본문이 예외로 끝나면 `Download` 자체의 소멸자 본문은 실행되지 않는다. 이미 초기화를 마친 멤버는 생성 완료의 역순인 `request`, `connection` 순으로 파괴된다. 이 정리는 예외 처리기인 `catch`에 도달하기 전에 일어난다. [N4861 [class.base.init]](https://timsong-cpp.github.io/cppwp/n4861/class.base.init) · [N4861 [except.ctor]](https://timsong-cpp.github.io/cppwp/n4861/except.ctor)
+- **생성이 끝난 뒤 예외.** 아래 중급 실습처럼 `Download`의 생성이 끝난 다음 작업에서 예외가 나면, `catch`로 이동하는 동안 완성된 `download`가 파괴된다. `finish download`, `release request`, `release connection` 순서는 정상 반환에서와 같다. [N4861 [except.ctor]](https://timsong-cpp.github.io/cppwp/n4861/except.ctor)
 
 ## 실행 예제
 
@@ -85,6 +86,24 @@ diff -u /tmp/karn-cpp11-O0.txt /tmp/karn-cpp11-O2.txt
 
     ??? success "해설"
         `connection`만 생성이 완료된다. 실패 경로의 머리말 다음에 `acquire connection`, `release connection`, `caught`가 나온다. `request` 자신의 소멸자와 `Download`의 소멸자는 둘 다 호출되지 않는다.
+
+## 확인 퀴즈
+
+??? question "Q1. 정상 경로에서 return 다음에 어떤 로그가 순서대로 나오는가?"
+    ??? success "정답과 해설"
+        `finish download`, `release request`, `release connection` 순이다. 완성된 지역 객체의 소멸자 본문이 먼저 실행되고, 멤버들은 선언 순서의 역순으로 파괴된다.
+
+??? question "Q2. 생성자 본문에서 실패했을 때 caught 직전에는 무엇이 정리되는가?"
+    ??? success "정답과 해설"
+        `release request`, `release connection`이 순서대로 나온다. 멤버 둘의 초기화는 이미 끝났다. 위임하지 않는 `Download` 생성자는 완료되지 않았으므로 `finish download`는 나오지 않는다.
+
+??? question "Q3. 중급 실습에서 생성이 끝난 뒤 던지면 catch에 들어가기 전 무엇이 달라지는가?"
+    ??? success "정답과 해설"
+        `ready`가 출력된 뒤 예외가 난다. 완성된 `download`를 스택 풀기에서 파괴하므로 `finish download`, `release request`, `release connection` 다음에 `caught`가 나온다.
+
+??? question "Q4. 기반 클래스 포인터로 파생 객체 하나를 삭제할 때 가상 소멸자는 어떤 역할을 하는가?"
+    ??? success "정답과 해설"
+        일반적인 단일 객체 `delete`에서 기반 클래스에 접근 가능한 가상 소멸자가 있으면 파생 객체부터 파괴된다. 이 조건에서 가상 소멸자가 없으면 동작이 정의되지 않는다. 이 퀴즈는 `destroying operator delete`를 사용하는 경우를 다루지 않는다.
 
 `Trace`는 언제 정리되는지를 보여준다. [12. RAII](raii.md)에서는 이 수명 규칙을 이용해 실제 자원을 소유 객체에 맡기고, 정상 반환과 예외 양쪽에서 같은 정리 동작을 사용한다.
 
