@@ -182,7 +182,7 @@ nav:
               - '24. 예외': programming/cpp/exceptions.md
               - '25. Ranges': programming/cpp/ranges.md
           - 5단계. 동시성·성능:
-              - '26. 스레드 (초안)': programming/cpp/threads.md
+              - '26. 스레드': programming/cpp/threads.md
               - '27. Atomics (초안)': programming/cpp/atomics.md
               - '28. 메모리 모델 (초안)': programming/cpp/memory-model.md
               - '29. 최적화 (초안)': programming/cpp/optimization.md

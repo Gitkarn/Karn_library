@@ -1,6 +1,6 @@
 # 26. 스레드
 
-알림 처리 도구에서 첫 묶음의 처리 건수를 받아 보고하고, 다음 두 묶음은 각각 다른 작업 스레드에서 집계한다. 마지막 보고에는 작업 완료를 기다리는 방법과 집계 중 공유 변수의 충돌을 막는 방법이 모두 필요하다.
+[25. Ranges](ranges.md)에서는 뷰가 참조하는 원본의 수명을 확인했다. 이번에는 알림 처리 도구에서 첫 묶음의 처리 건수를 받아 보고하고, 다음 두 묶음은 각각 다른 작업 스레드에서 집계한다. 마지막 보고에는 작업 완료를 기다리는 방법과 집계 중 공유 변수의 충돌을 막는 방법이 모두 필요하다.
 
 ## 학습 목표
 
@@ -16,6 +16,8 @@
 스레드는 프로그램 안의 실행 흐름이다. `std::thread worker(...)`를 생성하면 작업이 별도 스레드에서 실행된다. `worker.join()`은 작업이 끝날 때까지 기다리며, 그 완료는 성공한 `join()`의 반환과 동기화된다. 예제에서 작업이 `completed`에 쓴 값을 메인 스레드는 반환 뒤에 읽는다. 작업이 이미 끝났더라도 아직 `joinable()`인 `std::thread` 객체를 소멸시키면 `std::terminate()`가 호출된다. [N4861 [thread.thread.member]](https://timsong-cpp.github.io/cppwp/n4861/thread.thread.member) · [N4861 [thread.thread.destr]](https://timsong-cpp.github.io/cppwp/n4861/thread.thread.destr)
 
 `std::jthread`는 여전히 `joinable()`이면 소멸할 때 `request_stop()`을 호출하고 이어서 `join()`한다. 중지 요청은 협력적이다. 작업이 토큰으로 요청을 확인하고 필요할 때 반환하는 방식이다. 예제의 `record`는 토큰을 받지 않으므로 정해진 횟수를 모두 처리하고 반환한다. [N4861 [thread.jthread.cons]](https://timsong-cpp.github.io/cppwp/n4861/thread.jthread.cons) · [N4861 [thread.jthread.mem]](https://timsong-cpp.github.io/cppwp/n4861/thread.jthread.mem)
+
+작업 함수 밖으로 예외가 빠져나가면 `std::terminate()`가 호출되며, 스레드를 생성하는 쪽에서 생성자를 감싼 `catch`로는 해당 예외를 잡을 수 없다. [N4861 [thread.thread.constr]](https://timsong-cpp.github.io/cppwp/n4861/thread.thread.constr) · [N4861 [thread.jthread.cons]](https://timsong-cpp.github.io/cppwp/n4861/thread.jthread.cons)
 
 ### 공유 갱신을 잠금으로 보호하기
 
@@ -61,7 +63,9 @@ c++ -std=c++20 -pthread -Wall -Wextra -Werror -pedantic examples/cpp/26.cpp -o "
 
 두 작업을 모두 시작하고 나중에 합류하면 두 작업은 합류 전에도 같은 `total`에 접근할 수 있다. 그 구간의 접근은 뮤텍스가 보호한다. 반대로 같은 뮤텍스로 중간에 값을 읽으면 읽기 자체는 보호되지만 어느 작업이 몇 건 끝냈는지는 스케줄에 따라 달라진다. 최종값을 읽으려면 두 작업의 완료를 기다린다. [N4861 [intro.races]](https://timsong-cpp.github.io/cppwp/n4861/intro.races) · [N4861 [thread.jthread.mem]](https://timsong-cpp.github.io/cppwp/n4861/thread.jthread.mem)
 
-반복 실행에서 확인하는 것은 기대 출력과의 일치다. ASan과 UBSan은 지원하는 메모리 오류와 정의되지 않은 동작을 실행 중에 검사한다. 데이터 경쟁의 동적 검사는 별도의 ThreadSanitizer(TSan)가 담당한다. 이 예제의 동기화는 각 공유 접근이 같은 잠금 안에 있거나 합류로 순서가 정해지는지 따라가며 확인할 수 있다. [Clang ThreadSanitizer 문서](https://clang.llvm.org/docs/ThreadSanitizer.html)
+작업에 필요한 뮤텍스를 합류하는 쪽이 쥔 채 `join()`을 호출하면 서로 기다리면서 교착 상태에 빠질 수 있다. [N4861 [thread.thread.member]](https://timsong-cpp.github.io/cppwp/n4861/thread.thread.member) · [N4861 [thread.mutex.requirements.mutex]](https://timsong-cpp.github.io/cppwp/n4861/thread.mutex.requirements.mutex)
+
+ASan과 UBSan은 지원하는 메모리 오류와 정의되지 않은 동작을 실행 중에 검사한다. 데이터 경쟁의 동적 검사는 별도의 ThreadSanitizer(TSan)가 담당한다. 이 예제의 동기화는 각 공유 접근이 같은 잠금 안에 있거나 합류로 순서가 정해지는지 따라가며 확인할 수 있다. [Clang ThreadSanitizer 문서](https://clang.llvm.org/docs/ThreadSanitizer.html)
 
 ## 실습 및 해설
 
@@ -73,6 +77,7 @@ c++ -std=c++20 -pthread -Wall -Wextra -Werror -pedantic examples/cpp/26.cpp -o "
 
     ??? success "해설"
         출력은 두 줄 모두 원본과 같다. 람다는 생성될 때 저장한 값 3을 읽고, 대입문은 메인 스레드의 원래 객체만 변경한다.
+        `batch_size`를 참조 캡처했다면 작업의 읽기와 메인 스레드의 변경이 동기화되지 않아 데이터 경쟁이 생길 수 있다.
 
 ??? question "중급. 첫 작업도 블록에서 합류하기"
     1. `completed` 선언 뒤에서 첫 번째 출력 앞까지의 스레드 생성과 합류 코드를 아래 블록으로 바꾼다.
@@ -103,8 +108,16 @@ c++ -std=c++20 -pthread -Wall -Wextra -Werror -pedantic examples/cpp/26.cpp -o "
     )
     ```
 
+    3. TSan을 지원하는 환경에서 잠금과 합류를 그대로 둔 사본을 별도로 빌드하고 실행한다.
+
+    ```bash
+    c++ -std=c++20 -pthread -g -O1 -fsanitize=thread "$lab_dir/threads-lab.cpp" -o "$lab_dir/threads-tsan"
+    "$lab_dir/threads-tsan"
+    ```
+
     ??? success "해설"
         모든 실행에서 3회와 7회의 증가가 반영되어 집계는 10이다. 두 스레드의 갱신은 같은 잠금으로 보호되고, 출력은 두 스레드가 모두 끝난 뒤에 일어난다. 비교가 성공하면 `diff`는 아무것도 출력하지 않는다.
+        반복 비교는 관찰한 출력만 확인한다. TSan이 경쟁을 보고하지 않았다는 결과도 검사한 실행에 한정된다. 다른 실행에서도 안전한지 판단하려면 공유 접근을 보호하는 잠금과 합류 순서를 확인한다.
 
 ## 확인 퀴즈
 
@@ -138,7 +151,7 @@ c++ -std=c++20 -pthread -Wall -Wextra -Werror -pedantic examples/cpp/26.cpp -o "
     ??? success "정답과 해설"
         출력은 메인 스레드가 각 완료 대기 뒤에 정해진 순서로 한다. 집계는 뮤텍스로 보호되는 증가 횟수의 합이므로 작업 완료 순서와 관계없이 8이다.
 
-[27. Atomics](atomics.md)에서는 공유 값에 대한 연산 자체를 원자적으로 수행하는 방법을 살펴본다.
+[27. Atomics (초안)](atomics.md)에서는 공유 값에 대한 연산 자체를 원자적으로 수행하는 방법을 살펴본다.
 
 ## 참고 자료
 

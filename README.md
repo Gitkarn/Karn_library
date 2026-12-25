@@ -2,7 +2,7 @@
 
 한국어로 쓴 공개 프로그래밍 강의 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
 
-문서 버전은 v0.4.9이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
+문서 버전은 v0.4.10이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
 
 ## 강의 목차
 
@@ -12,7 +12,7 @@
 | [데이터 사이언스 입문](docs/programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](docs/programming/rust/index.md) | 10강 | 00~09강 |
 | [C17 강의](docs/programming/c/index.md) | 28강 | 입문 8강과 후속 20강 |
-| [C++20 강의](docs/programming/cpp/index.md) | 38강 | 입문 8강과 후속 30강(01~25강 심화, 26~30강 초안) |
+| [C++20 강의](docs/programming/cpp/index.md) | 38강 | 입문 8강과 후속 30강(01~26강 심화, 27~30강 초안) |
 
 앞으로의 계획은 [로드맵](docs/roadmap.md)에 있다. 실습 형식은 트랙마다 다르다. Python·데이터 사이언스 강의의 직접 해 보기와 퀴즈 확인 코드는 `.py`, Rust 강의는 `.rs`, C 입문은 `.c`, C++ 입문은 `.cpp` 파일이다. C·C++의 2단계 이후 강의는 본문의 "실습 및 해설" 절에 문제와 해설을 둔다. 어느 트랙에서도 Jupyter 노트북(`.ipynb`)은 쓰지 않는다.
 
