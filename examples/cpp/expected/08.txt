@@ -1,1 +1,4 @@
-alive
+inside: alive
+leaving: inner
+after block: alive
+leaving: outer

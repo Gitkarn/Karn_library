@@ -4,152 +4,127 @@
 
 ## 학습 목표
 
-스코프의 언어 규칙과 구현상의 특성을 구분하고 예제로 검증한다.
+- 중괄호로 만든 블록에서 한정하지 않은 이름이 어느 선언을 찾는지 추적한다.
+- `namespace::이름`으로 이름을 한정하고 중첩 블록의 가림과 구분한다.
+- 바깥 이름이 가려지는 동안에도 바깥 객체가 살아 있음을 설명한다.
 
 ## 핵심 개념
 
-블록 스코프와 이름 탐색은 객체 수명과 별개다. 내부 이름이 외부 이름을 가릴 수 있다.
+스코프는 이름이 쓰일 수 있는 소스 범위다. 이름 탐색은 해당 위치의 코드에서 어느 선언을 뜻하는지 결정한다.
+
+중첩 블록에서 같은 이름을 다시 선언하면 블록 안에서는 안쪽 선언을 찾는다. 그 뒤 바깥 블록으로 돌아가면 바깥 선언을 다시 찾는다. `settings::value`처럼 한정하면 그 네임스페이스에서 이름을 찾을 수 있다. 함수 이름이 여러 후보를 찾으면 [04강 오버로딩](overloading.md)의 선택 규칙을 적용할 수 있다.
 
 ## 실행 예제
+
+`value`가 세 번 선언돼 있다. 안쪽의 한정하지 않은 이름, `settings::value`, 마지막 바깥 이름이 읽을 값을 차례로 예측한다.
 
 ```cpp
 --8<-- "examples/cpp/07.cpp"
 ```
 
-저장소 루트에서 실행:
+저장소 루트에서 빌드·실행한다.
 
 ```bash
-c++ -std=c++20 -pthread -Wall -Wextra examples/cpp/07.cpp -o /tmp/karn-example
-/tmp/karn-example
+lab_dir=$(mktemp -d)
+c++ -std=c++20 -Wall -Wextra -Werror -pedantic examples/cpp/07.cpp -o "$lab_dir/scope"
+"$lab_dir/scope"
 ```
+
+```text
+--8<-- "examples/cpp/expected/07.txt"
+```
+
+첫 줄은 안쪽 선언 `2`를, 둘째 줄은 네임스페이스의 `9`를 읽는다. 마지막 줄의 `1`은 계속 살아 있던 바깥 객체의 값이다.
 
 ## 시스템 및 CPU 관점
 
-스코프 종료는 자동 객체 파괴와 관련된다. 언어 표준의 보장과 특정 컴파일러의 구현을 구분한다.
+컴파일러는 이름을 번역 중에 찾는다. 이름마다 실행 시 검색을 하는 것이 아니므로, 고정값은 생성한 명령에서 상수로 남을 수도 있다.
 
 ## 실습 및 해설
 
-**문제 1.** 출력은?
-
-**해설:** 21.
-
-**문제 2.** 예제의 입력 또는 초기값을 변경하고 결과를 먼저 예측한 뒤 실행한다. -O0과 -O2에서 생성된 어셈블리를 비교한다.
-
-**해설:** 표준과 입력이 결과를 하나로 결정하는 정의된 프로그램은 최적화 수준을 바꿔도 관찰 가능한 결과가 같아야 한다. 평가 순서처럼 표준이 여러 결과를 허용하는 지점이나 부동소수점 축약(`-ffp-contract`) 같은 옵션이 허용하는 차이는 달라질 수 있다. 명령 수나 저장 위치는 달라질 수 있다. 시간 측정값과 주소처럼 환경에 의존하는 결과는 예외적으로 달라질 수 있다.
+실습마다 원본을 `cp examples/cpp/07.cpp "$lab_dir/scope-lab.cpp"`로 복사한다. 실행 예제의 빌드 명령으로 사본을 컴파일하고 예상값을 대조한다.
 
 ## 참고 자료
 
-- [언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
+- [N4861 [basic.scope.block] — 블록 스코프](https://timsong-cpp.github.io/cppwp/n4861/basic.scope.block) · [N4861 [basic.lookup] — 이름 탐색](https://timsong-cpp.github.io/cppwp/n4861/basic.lookup)
 
 ## 심화 교재: 스코프와 이름 탐색
-
-블록 스코프, 클래스 스코프, 네임스페이스 스코프는 이름 탐색에 영향을 준다. 이름 가림은 다른 객체의 수명을 종료하지 않는다. unqualified lookup과 qualified lookup을 구분한다. ADL은 함수 인자 타입의 연관 네임스페이스 등을 고려한다.
-
-블록, 클래스, 네임스페이스 스코프는 이름 탐색에 영향을 준다. 이름 가림과 객체 수명은 별개다. ADL은 인자 타입의 연관 네임스페이스를 고려한다. using directive는 이름 충돌 가능성을 높인다.
 
 ### 동작 모델
 
 ```mermaid
 flowchart LR
-    N0["이름 사용"]
-    N1["이름 탐색"]
-    N2["선언 선택"]
-    N3["코드 생성"]
-    N0 --> N1
-    N1 --> N2
-    N2 --> N3
-```
-
-```mermaid
-flowchart LR
-    N0["이름 사용"]
-    N1["스코프 탐색"]
-    N2["선언 선택"]
-    N3["코드 생성"]
-    N0 --> N1
-    N1 --> N2
-    N2 --> N3
+    A["이름 사용"] --> B{"한정 이름인가?"}
+    B -->|예| C["지정한 곳에서 탐색"]
+    B -->|아니오| D["현재 블록부터 탐색"]
 ```
 
 ### 독립 컴파일러 실험
 
 #### 실험 1
 
-```cpp
-int f(){int x=1;{int x=2;return x;} }
-```
-
-lab.cpp로 저장한다. Ubuntu/WSL에서 AArch64 크로스 컴파일러를 설치하고 main 없이 번역한다.
+같은 소스를 두 최적화 수준에서 실행해 어떤 이름을 읽는지가 그대로인지 확인한다.
 
 ```bash
-sudo apt install g++-aarch64-linux-gnu
-aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
-aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
-diff -u O0.s O2.s || true
-```
-
-대표 AArch64 명령 조각 (설명용이며 실제 컴파일 출력이 아님):
-
-```asm
-mov w0,#2
-ret
+for opt in O0 O2; do
+  c++ -std=c++20 -Wall -Wextra -Werror -pedantic "-$opt" examples/cpp/07.cpp -o "$lab_dir/scope-$opt"
+  "$lab_dir/scope-$opt" > "$lab_dir/scope-$opt.txt"
+done
+diff -u "$lab_dir/scope-O0.txt" "$lab_dir/scope-O2.txt"
 ```
 
 #### 실험 2
 
-```cpp
-int f(){int x=1;{int x=2;return x;}}
-```
-
-lab.cpp로 저장한다. Ubuntu/WSL에서 g++-aarch64-linux-gnu 설치 후 실행한다.
+GCC의 `-Wshadow`로 의도적인 이름 가림을 확인한다. 이 진단 실험에서는 해당 경고만 오류로 승격하지 않는다.
 
 ```bash
-aarch64-linux-gnu-g++ -std=c++20 -O0 -S lab.cpp -o O0.s
-aarch64-linux-gnu-g++ -std=c++20 -O2 -S lab.cpp -o O2.s
-diff -u O0.s O2.s || true
-```
-
-대표 AArch64 명령 조각 (설명용, 실제 컴파일 출력 아님):
-
-```asm
-mov w0,#2
-ret
+c++ -std=c++20 -Wall -Wextra -Werror -pedantic -Wshadow -Wno-error=shadow \
+  -fsyntax-only examples/cpp/07.cpp
 ```
 
 ### CPU 실행 및 성능 분석
 
-이름 탐색은 컴파일 시간에 결정되며 스코프 자체가 CPU 명령을 요구하지 않는다. 최적화로 사용되지 않는 객체는 제거될 수 있다.
-
-이름 탐색은 컴파일 시간에 이루어진다. 최적화 후 지역 객체가 사라질 수 있다.
+이름을 가리는 것만으로 바깥 객체가 파괴되지는 않는다. 블록을 빠져나갈 때 자동 객체가 파괴되는 순서는 스코프에 있는 이름을 찾는 규칙과 별개다.
 
 ### 난이도별 실습 및 해설
 
-**초급 1:** 내부 x가 외부 x를 가리면 외부 객체는 파괴되는가?
+??? question "초급. 안쪽 값만 5로 바꾸기"
+    사본의 `int value = 2;`를 `int value = 5;`로 바꾸고 실행한다.
 
-해설: 아니다.
+    ??? success "해설"
+        `inner: 5`만 달라진다. `qualified: 9`와 `outer: 1`은 다른 선언을 읽는다.
 
-**초급 2:** 내부 x가 외부 x를 가리면 외부 객체가 파괴되는가?
+??? question "중급. 안쪽 이름을 바깥 이름과 다르게 짓기"
+    안쪽 선언과 `inner:`를 찍는 식의 `value`만 `inner_value`로 바꾼다. 다시 실행한 후 실험 2에서 소스 경로를 사본으로 바꿔 진단을 확인한다.
 
-해설: 아니다. 이름 가시성만 변경된다.
+    ??? success "해설"
+        출력은 그대로다. 안쪽 이름이 더 이상 바깥 이름을 가리지 않으므로 `-Wshadow`의 가림 경고가 사라진다.
 
-**중급 1:** -O0과 -O2의 어셈블리에서 스택 접근, 분기, 호출을 비교하라.
+??? question "고급. 가려진 바깥 객체를 참조로 갱신하기"
+    원본 사본에서 바깥 선언 바로 뒤에 `int& outer = value;`를 추가한다. 안쪽 블록의 마지막에 `outer = 8;`을 추가하고 마지막 출력을 예상한다.
 
-해설: 이름 탐색은 컴파일 시간에 결정되며 스코프 자체가 CPU 명령을 요구하지 않는다. 최적화로 사용되지 않는 객체는 제거될 수 있다. 실제 출력에 근거하여 차이를 기록한다.
-
-**중급 2:** -O0과 -O2의 메모리 접근, 호출 및 반환을 비교한다.
-
-해설: 이름 탐색은 컴파일 시간에 이루어진다. 최적화 후 지역 객체가 사라질 수 있다. 실제 출력에 근거해 기록한다.
-
-**고급 1:** -Wshadow로 가림을 탐지하고 네임스페이스 한정 이름으로 모호성을 제거하라.
-
-해설: 경고는 이름 가림을 찾는 보조 수단이다. :: 또는 namespace::로 의도한 선언을 선택한다.
-
-**고급 2:** -Wshadow로 가림을 검출하고 네임스페이스 함수의 qualified call과 ADL을 비교한다.
-
-해설: 가림 경고는 컴파일러 옵션에 의존한다. qualified call은 일반적으로 ADL을 수행하지 않는다.
+    ??? success "해설"
+        `outer: 8`이 나온다. `outer`는 안쪽 `value`가 선언되기 전에 바깥 객체에 결합했다. 안쪽에서 가려져도 참조의 결합은 유지된다.
 
 ### 참고 자료
 
-- [C++ 언어 레퍼런스](https://en.cppreference.com/w/cpp/language.html)
-- [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)
-- [GCC 최적화 옵션](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)
+- [N4861 [basic.lookup.qual] — 한정 이름 탐색](https://timsong-cpp.github.io/cppwp/n4861/basic.lookup.qual) · [N4861 [basic.lookup.argdep] — 인자 의존 탐색](https://timsong-cpp.github.io/cppwp/n4861/basic.lookup.argdep)
+- 클래스 스코프는 [09강 클래스](classes.md), 이름과 객체 수명의 차이는 [08강 객체 수명](object-lifetime.md)에서 이어서 다룬다.
+
+## 확인 퀴즈
+
+??? question "Q1. 안쪽 value가 바깥 value를 가리면 바깥 객체가 사라지는가?"
+    ??? success "정답과 해설"
+        가림은 안쪽 위치에서 어느 선언을 찾는지에 영향을 준다. 바깥 객체는 바깥 블록에 계속 살아 있다.
+
+??? question "Q2. settings::value는 어느 선언을 찾는가?"
+    ??? success "정답과 해설"
+        이름을 한정했으므로 `settings` 네임스페이스의 선언을 찾는다.
+
+??? question "Q3. 안쪽 블록을 벗어나면 마지막 value는 무엇인가?"
+    ??? success "정답과 해설"
+        바깥 블록의 선언을 찾아 값 `1`을 읽는다.
+
+??? question "Q4. 가림 경고가 곧 문법 오류라는 뜻인가?"
+    ??? success "정답과 해설"
+        예제의 중첩 선언은 유효하다. `-Wshadow`는 같은 이름이 바깥 선언을 가리는 곳을 알려 준다.

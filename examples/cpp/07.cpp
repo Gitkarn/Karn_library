@@ -1,20 +1,15 @@
 #include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
+
+namespace settings {
+constexpr int value = 9;
+}
 
 int main() {
-    int x=1; {int x=2; std::cout<<x;} std::cout<<x;
-    return 0;
+    int value = 1;
+    {
+        int value = 2;
+        std::cout << "inner: " << value << '\n';
+        std::cout << "qualified: " << settings::value << '\n';
+    }
+    std::cout << "outer: " << value << '\n';
 }

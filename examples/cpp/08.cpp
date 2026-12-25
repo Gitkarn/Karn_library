@@ -1,20 +1,27 @@
 #include <iostream>
-#include <array>
-#include <vector>
 #include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
+
+struct Trace {
+    const char* name;
+
+    ~Trace() {
+        std::cout << "leaving: " << name << '\n';
+    }
+};
+
+std::string make_label() {
+    std::string local = "alive";
+    return local;
+}
 
 int main() {
-    std::string s="alive"; {std::string t=s; std::cout<<t;}
-    return 0;
+    const Trace outer{"outer"};
+    const std::string label = make_label();
+
+    {
+        const Trace inner{"inner"};
+        std::cout << "inside: " << label << '\n';
+    }
+
+    std::cout << "after block: " << label << '\n';
 }

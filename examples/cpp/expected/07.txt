@@ -1,1 +1,3 @@
-21
+inner: 2
+qualified: 9
+outer: 1
