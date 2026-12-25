@@ -1,20 +1,24 @@
 #include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
+
+int make_score() {
+    return 9;
+}
 
 int main() {
-    int x=1,y=2; int& r=x; r=y; std::cout<<x;
-    return 0;
+    int first = 1;
+    int second = 2;
+    int& alias = first;
+    const int& view = first;
+
+    alias = second;
+    std::cout << "assigned: first=" << first << " second=" << second << '\n';
+
+    second = 4;
+    std::cout << "after second changes: alias=" << alias << " second=" << second << '\n';
+
+    first = 6;
+    std::cout << "after first changes: view=" << view << '\n';
+
+    const int& temporary = make_score();
+    std::cout << "direct binding: " << temporary << '\n';
 }

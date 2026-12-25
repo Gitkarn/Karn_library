@@ -1,1 +1,4 @@
-2
+assigned: first=2 second=2
+after second changes: alias=2 second=4
+after first changes: view=6
+direct binding: 9
