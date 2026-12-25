@@ -48,7 +48,7 @@ c++ -std=c++20 -pthread -Wall -Wextra -Werror -pedantic examples/cpp/28.cpp -o "
 --8<-- "examples/cpp/expected/28.txt"
 ```
 
-유효한 입력이면 생산자가 두 필드를 쓰고 `ready`를 저장한다. 잘못된 입력은 작업 실패를 재현하는 값이다. 이때 생산자는 결과 작성을 건너뛰고 `failed`를 저장한다. 양쪽 경로 모두 release 저장 뒤 `notify_one()`을 호출하고, 소비자는 `ready`에서만 결과를 읽는다.
+유효한 입력이면 생산자가 두 필드를 쓰고 `ready`를 저장한다. 잘못된 입력은 작업 실패를 재현하는 값이다. 이때 생산자는 결과 작성을 건너뛰고 `failed`를 저장한다. 이 작업 실패는 상태와 표준 출력으로 표현하며 프로그램은 정상 종료한다. 스레드 생성 실패는 별도의 `std::system_error` 경로로 처리한다. 성공과 작업 실패 모두 release 저장 뒤 `notify_one()`을 호출하고, 소비자는 `ready`에서만 결과를 읽는다.
 
 ## 시스템 및 CPU 관점
 
@@ -66,7 +66,7 @@ c++ -std=c++20 -pthread -Wall -Wextra -Werror -pedantic examples/cpp/28.cpp -o "
 
 ### 스레드 생성 실패와 객체 수명
 
-두 스레드가 빌리는 객체를 먼저 선언하고 생산자를 먼저 생성한다. 생산자 생성이 실패하면 소비자를 시작하지 않는다. 소비자 생성이 실패하면 스택을 되감는 동안 생산자 `jthread`가 파괴되면서 `join`한다. 생산자는 소비자에게서 받아야 할 응답이 없고 저장과 통지를 마친 뒤 종료하므로 이 정리에 순환 대기가 생기지 않는다. 공유 객체는 스레드 정리가 끝난 뒤 파괴된다. [N4861 [thread.jthread.cons]](https://timsong-cpp.github.io/cppwp/n4861/thread.jthread.cons)
+두 스레드가 빌리는 객체를 먼저 선언하고 생산자를 먼저 생성한다. 생산자 생성이 실패하면 소비자를 시작하지 않는다. 소비자 생성이 실패하면 `std::system_error`가 `main`의 처리기로 전파된다. 처리기에 들어가기 전에 스택을 되감으므로 이미 생성된 생산자 `jthread`가 파괴되면서 `join`한다. 생산자는 소비자에게서 받아야 할 응답이 없고 저장과 통지를 마친 뒤 종료하므로 이 정리에 순환 대기가 생기지 않는다. 공유 객체는 스레드 정리가 끝난 뒤 파괴된다. `main`은 표준 오류에 진단을 쓰고 `EXIT_FAILURE`를 반환한다. 일치하는 처리기가 없으면 `std::terminate`가 호출되며, 호출 전에 스택을 되감는지는 구현 정의다. [N4861 [thread.jthread.cons]](https://timsong-cpp.github.io/cppwp/n4861/thread.jthread.cons) · [N4861 [except.handle]](https://timsong-cpp.github.io/cppwp/n4861/except.handle)
 
 ## 실습 및 해설
 
@@ -114,9 +114,9 @@ c++ -std=c++20 -pthread -Wall -Wextra -Werror -pedantic examples/cpp/28.cpp -o "
     ??? success "정답과 해설"
         생산자의 종료는 메인에서 호출한 해당 `join`의 반환과 동기화한다. 소비자의 `published` 읽기는 release/acquire 경로로 보호되고, 메인의 `received` 읽기는 `consumer.join()`으로 보호된다.
 
-??? question "Q5. 소비자 생성에 실패했을 때 생산자는 무엇을 기다리는가?"
+??? question "Q5. 소비자 생성에 실패하면 생산자는 언제 합류하는가?"
     ??? success "정답과 해설"
-        생산자의 작업에는 소비자를 기다리는 단계가 없다. 최종 상태를 저장하고 종료하면 메인이 스택을 되감으며 수행하는 `jthread`의 정리가 끝난다.
+        생산자는 소비자의 응답을 기다리지 않고 최종 상태를 저장한 뒤 종료한다. `main`의 처리기로 전파되는 동안 스택을 되감고, 생산자 `jthread`의 소멸자가 합류를 마친 뒤 처리기가 진단을 출력한다. 일치하는 처리기가 없으면 `std::terminate` 전에 스택을 되감을지는 구현 정의다. [N4861 [except.handle]](https://timsong-cpp.github.io/cppwp/n4861/except.handle)
 
 [29. 최적화](optimization.md)에서는 정의된 동작의 범위 안에서 컴파일러가 바꿀 수 있는 실행을 살펴본다.
 

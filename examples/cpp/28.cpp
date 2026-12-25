@@ -1,5 +1,7 @@
 #include <atomic>
+#include <cstdlib>
 #include <iostream>
+#include <system_error>
 #include <thread>
 
 enum class State { pending, ready, failed };
@@ -44,6 +46,11 @@ void run_publication(bool input_valid) {
 }
 
 int main() {
-    run_publication(true);
-    run_publication(false);
+    try {
+        run_publication(true);
+        run_publication(false);
+    } catch (const std::system_error& error) {
+        std::cerr << "thread operation failed: " << error.what() << '\n';
+        return EXIT_FAILURE;
+    }
 }

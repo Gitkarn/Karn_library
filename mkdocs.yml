@@ -183,8 +183,8 @@ nav:
               - '25. Ranges': programming/cpp/ranges.md
           - 5단계. 동시성·성능:
               - '26. 스레드': programming/cpp/threads.md
-              - '27. Atomics (초안)': programming/cpp/atomics.md
-              - '28. 메모리 모델 (초안)': programming/cpp/memory-model.md
+              - '27. Atomics': programming/cpp/atomics.md
+              - '28. 메모리 모델': programming/cpp/memory-model.md
               - '29. 최적화 (초안)': programming/cpp/optimization.md
               - '30. 프로파일링 (초안)': programming/cpp/profiling.md
   - 집필 가이드: meta/lesson-template.md
