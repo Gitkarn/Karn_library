@@ -1,20 +1,30 @@
 #include <iostream>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-#include <utility>
-#include <concepts>
-#include <algorithm>
-#include <iterator>
-#include <stdexcept>
-#include <ranges>
-#include <thread>
-#include <atomic>
-#include <numeric>
-#include <chrono>
+
+unsigned record(const char* member, unsigned value) {
+    std::cout << "init " << member << ": " << value << '\n';
+    return value;
+}
+
+class Reading {
+    const unsigned base_;
+    unsigned total_;
+
+public:
+    explicit Reading(unsigned input)
+        : base_{record("base", input)}, total_{record("total", base_ + 1u)} {
+        std::cout << "constructor body\n";
+    }
+
+    unsigned base() const {
+        return base_;
+    }
+
+    unsigned total() const {
+        return total_;
+    }
+};
 
 int main() {
-    struct S{int x; explicit S(int v):x(v){}}; S s{3}; std::cout<<s.x;
-    return 0;
+    const Reading reading{3u};
+    std::cout << "reading: " << reading.base() << ", " << reading.total() << '\n';
 }

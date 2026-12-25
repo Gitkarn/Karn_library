@@ -1,1 +1,4 @@
-3
+init base: 3
+init total: 4
+constructor body
+reading: 3, 4

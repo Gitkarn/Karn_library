@@ -1,1 +1,5 @@
-1
+start: 0
+incremented: 1
+incremented: 2
+limit reached: 2
+second: 0
