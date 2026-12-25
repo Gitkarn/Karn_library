@@ -1,1 +1,3 @@
-4
+const snapshot and view: 16 5
+constexpr result and slots: 16 4
+constinit counter: 1

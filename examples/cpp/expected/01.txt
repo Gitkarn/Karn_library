@@ -1,1 +1,3 @@
-10
+initial: 10 0 3
+const and copy: 20 21
+count and snapshots: 12 10 10
