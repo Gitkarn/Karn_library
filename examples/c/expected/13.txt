@@ -1,1 +1,2 @@
-callback
+decline: rejected first=7
+realloc: ok first=7 second=9

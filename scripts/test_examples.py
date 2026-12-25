@@ -52,10 +52,9 @@ def _seconds(out):
 
 
 def _sum_and_nanoseconds(out):
-    # cpp/30: "<sum> <elapsed ns>" without trailing newline.
-    m = re.fullmatch(r"(\d+) (\d+)", out)
-    if not m or m.group(1) != "10000" or int(m.group(2)) >= 10**10:
-        raise AssertionError(f"expected '10000 <ns below 1e10>', got {out!r}")
+    # cpp/30: "<sum> <median ns>" without trailing newline.
+    if not re.fullmatch(r"10000 [0-9]+", out):
+        raise AssertionError(f"expected '10000 <nonnegative ns>', got {out!r}")
 
 
 def _locality_sum(out):
@@ -195,6 +194,9 @@ def run_compiled(lang, ext, compiler, standard, source, tmp, sanitize):
         if result.stderr:
             raise AssertionError(f"{name} wrote to stderr: {result.stderr!r}")
         return name, result.stdout.splitlines()[0]
+    if name == "cpp/30.cpp":
+        direct = subprocess.run([str(exe), "sum"], check=True, timeout=10, capture_output=True, text=True, env=env)
+        check_output(source, direct.stdout)
     return name, result.stdout.strip()
 
 

@@ -1,1 +1,4 @@
-4 4
+first offset zero: 1
+array stride aligned: 1
+equal fields: 1
+after count change: 0
