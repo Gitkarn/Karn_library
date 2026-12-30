@@ -1,0 +1,6 @@
+static
+order=pickup
+stock=8
+dynamic
+order=pickup
+stock=8

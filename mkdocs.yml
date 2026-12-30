@@ -111,6 +111,8 @@ nav:
           - 중급 준비 실습: programming/rust-intermediate/preparation.md
           - 01. 소유권·이동 심화: programming/rust-intermediate/ownership-and-partial-moves.md
           - 02. 참조·라이프타임: programming/rust-intermediate/references-and-lifetimes.md
+          - 03. 제네릭: programming/rust-intermediate/generics.md
+          - 04. Trait·다형성: programming/rust-intermediate/traits-and-polymorphism.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

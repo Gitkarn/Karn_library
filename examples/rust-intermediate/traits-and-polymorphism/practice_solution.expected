@@ -1,0 +1,5 @@
+one: order=pickup
+one: stock=8
+queue: stock=8
+queue: order=pickup
+still owned: pickup
