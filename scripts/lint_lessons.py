@@ -22,13 +22,15 @@ ROOT = Path(__file__).resolve().parents[1]
 # 새 템플릿을 쓰는 트랙: 강의 폴더 -> 예제 폴더. 여기에 없으면 검사하지 않는다.
 TRACKS = {"python": (ROOT / "docs/programming/python", ROOT / "examples/python"),
           "python-intermediate": (ROOT / "docs/programming/python-intermediate", ROOT / "examples/python-intermediate"),
+          "python-advanced": (ROOT / "docs/programming/python-advanced", ROOT / "examples/python-advanced"),
           "rust": (ROOT / "docs/programming/rust", ROOT / "examples/rust"),
           "rust-intermediate": (ROOT / "docs/programming/rust-intermediate", ROOT / "examples/rust-intermediate"),
           "rust-advanced": (ROOT / "docs/programming/rust-advanced", ROOT / "examples/rust-advanced"),
           "data-science": (ROOT / "docs/programming/data-science", ROOT / "examples/data-science"),
           "c-basics": (ROOT / "docs/programming/c-basics", ROOT / "examples/c-basics"),
           "cpp-basics": (ROOT / "docs/programming/cpp-basics", ROOT / "examples/cpp-basics")}
-SOURCE_EXT = {"python": "py", "python-intermediate": "py", "rust": "rs", "rust-intermediate": "rs", "rust-advanced": "rs",
+SOURCE_EXT = {"python": "py", "python-intermediate": "py", "python-advanced": "py",
+              "rust": "rs", "rust-intermediate": "rs", "rust-advanced": "rs",
               "data-science": "py", "c-basics": "c", "cpp-basics": "cpp"}  # 트랙의 예제 소스 확장자
 MIN_KB, MAX_KB = 5, 10
 MAX_READ_BYTES = 200 * 1024  # 이보다 큰 파일은 읽지 않고 크기 오류만 보고한다

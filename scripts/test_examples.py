@@ -6,7 +6,7 @@ examples/<lang>/expected/NN.txt. Examples whose output varies between runs
 (timing) are checked against invariants instead.
 The C track also builds lesson 17 from separate objects and runs the locality benchmark.
 
-python runs every examples/python/<lesson>/*.py with `python -I` and compares
+The Python tracks run every examples/<track>/<lesson>/*.py with `python -I` and compare
 stdout with the sibling <name>.expected. stderr must be empty and the exit
 status 0. A *_starter.py (lesson skeleton) is only run, it has no .expected.
 stdin is the sibling <name>.stdin (UTF-8) if it exists, otherwise empty, so
@@ -108,7 +108,8 @@ def check_output(source, stdout):
 
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
 RUST_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err")
-MARKERS = {"python": (".expected",), "python-intermediate": (".expected",), "data-science": (".expected",), "rust": RUST_MARKERS,
+MARKERS = {"python": (".expected",), "python-intermediate": (".expected",), "python-advanced": (".expected",),
+           "data-science": (".expected",), "rust": RUST_MARKERS,
            "rust-intermediate": RUST_MARKERS, "rust-advanced": RUST_MARKERS,
            "c-basics": (".expected",), "cpp-basics": (".expected",)}
 COMPANIONS = {track: (".test",) for track in ("rust", "rust-intermediate", "rust-advanced")}
@@ -424,6 +425,7 @@ TRACKS = {
 }
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
 TRACKS["python-intermediate"] = (lambda: collect_lessons("python-intermediate", "py"), run_python)
+TRACKS["python-advanced"] = (lambda: collect_lessons("python-advanced", "py"), run_python)
 TRACKS["data-science"] = (collect_data_science, run_python)
 TRACKS["rust"] = (lambda: collect_rust("rust"), run_rust)
 TRACKS["rust-intermediate"] = (

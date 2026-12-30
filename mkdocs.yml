@@ -86,6 +86,10 @@ nav:
           - 15. 종합 프로젝트 · 문서 검사 CLI: programming/python-intermediate/document-check-cli.md
       - Python 심화:
           - 심화 학습 경로: programming/python-advanced/index.md
+          - 01. 속성 탐색과 Descriptor: programming/python-advanced/attribute-lookup-and-descriptors.md
+          - 02. MRO와 협력적 상속: programming/python-advanced/mro-and-cooperative-inheritance.md
+          - 03. 참조·순환·약한 참조: programming/python-advanced/cycles-and-weak-references.md
+          - 04. 코루틴과 이벤트 루프: programming/python-advanced/coroutines-and-event-loop.md
       - 데이터 사이언스:
           - 개요: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md

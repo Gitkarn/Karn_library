@@ -1,0 +1,3 @@
+MRO: Report → Normalize → Label → Scan → object
+직접 호출: normalize, scan
+협력 호출: normalize, label, scan

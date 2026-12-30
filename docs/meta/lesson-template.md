@@ -80,9 +80,9 @@ search:
 - 직접 해 보기의 `practice_starter.py`도 `input()`을 쓰면 `.stdin`이 필요합니다(러너는 뼈대를 실행만 확인합니다).
 - 입력의 앞뒤 공백이 결과에 영향을 주면 본문의 인라인 코드가 공백을 지워 보여 주므로 "앞뒤 공백 두 칸"처럼 말로 설명합니다. 편집기가 줄 끝 공백을 지울 수 있으니 줄 끝 공백에 기대는 입력은 피하고, 쓰더라도 러너의 출력 비교가 변경을 잡는다는 점을 압니다.
 
-### Python 중급 예제
+### Python 중급·심화 예제
 
-강의는 `docs/programming/python-intermediate/`, 예제는 `examples/python-intermediate/<강의 슬러그>/`에 둡니다. 입문과 같은 표준 라이브러리 실행 환경과 파일 구성을 쓰며, 중급만 실행하려면 `python3 -I scripts/test_examples.py --track python-intermediate`를 사용합니다. 집필 예정인 강의는 학습 경로의 표에 표시합니다.
+중급과 심화 강의는 각각 `docs/programming/python-intermediate/`와 `docs/programming/python-advanced/`에 두고, 예제는 `examples/<트랙>/<강의 슬러그>/`에 둡니다. 입문과 같은 표준 라이브러리 실행 환경과 파일 구성을 사용합니다. 트랙별로 실행하려면 `python3 -I scripts/test_examples.py --track python-intermediate` 또는 `python3 -I scripts/test_examples.py --track python-advanced`를 사용합니다. 집필 예정인 강의는 학습 경로의 표에 표시합니다.
 
 ### Rust 예제 (`examples/rust/<강의 슬러그>/`)
 

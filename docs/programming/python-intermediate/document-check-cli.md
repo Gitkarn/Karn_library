@@ -174,7 +174,7 @@ python3 examples/python-intermediate/document-check-cli/practice_starter.py
     - 읽기 오류가 난 뒤 최종 상태를 위반 상태 1로 덮어씀
     - 표준 출력만 비교해 인자 오류와 정상 출력을 혼동
 
-[Python 중급 학습 경로](index.md)에서 전체 설계를 복습할 수 있습니다. 이 순차 검사기를 동시 처리로 확장하는 주제는 [Python 심화 학습 경로](../python-advanced/index.md)에 집필 예정으로 소개합니다.
+[심화 01강](../python-advanced/attribute-lookup-and-descriptors.md)에서 너비 설정의 읽기와 검증을, [심화 04강](../python-advanced/coroutines-and-event-loop.md)에서 `check_lines`의 비동기 예제 적용을 다룹니다. [중급 학습 경로](index.md)에서 복습하세요.
 
 ## 더 읽기
 
