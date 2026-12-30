@@ -1,0 +1,13 @@
+"A": bytes=1 scalars=["U+0041"]
+"한": bytes=3 scalars=["U+D55C"]
+"e\u{301}": bytes=3 scalars=["U+0065", "U+0301"]
+start=0 U+0041 width=1
+start=1 U+D55C width=3
+start=4 U+0065 width=1
+start=5 U+0301 width=2
+limit=0: ""
+limit=2: "A"
+limit=4: "A한"
+limit=6: "A한e"
+limit=7: "A한e\u{301}"
+limit=20: "A한e\u{301}"

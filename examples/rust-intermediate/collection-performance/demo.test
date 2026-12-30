@@ -1,0 +1,3 @@
+test tests::empty_input ... ok
+test tests::repeated_and_distinct_keys ... ok
+test result: ok. 2 passed

@@ -1,0 +1,3 @@
+n=4000 k=16: equal
+n=16000 k=16: equal
+n=16000 k=512: equal

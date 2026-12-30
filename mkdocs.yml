@@ -117,6 +117,8 @@ nav:
           - 06. 패턴 매칭: programming/rust-intermediate/pattern-matching.md
           - 07. 클로저: programming/rust-intermediate/closures.md
           - 08. Iterator: programming/rust-intermediate/iterators.md
+          - 09. 컬렉션 성능: programming/rust-intermediate/collection-performance.md
+          - 10. 문자열 UTF-8: programming/rust-intermediate/strings-and-utf8.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

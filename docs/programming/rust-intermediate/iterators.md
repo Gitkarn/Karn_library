@@ -224,7 +224,7 @@ rustc --edition 2024 -D warnings examples/rust-intermediate/iterators/practice_s
 - `iter()`는 읽을 참조, `iter_mut()`는 수정할 참조, `into_iter()`는 소유한 원소를 내놓습니다.
 - `filter`와 `map`을 잇는 동안에는 원소별 코드가 실행되지 않습니다. `sum`에서 원소를 하나씩 집계합니다.
 - 중간 벡터를 만들지 않는 반복자와 반복문의 합계가 일반 입력과 빈 입력에서 일치합니다.
-- 다음 09강 컬렉션 성능은 집필 예정입니다. [중급 학습 경로](index.md#학습-경로)를 참고합니다.
+- [09강 컬렉션 성능](collection-performance.md)에서는 같은 키를 벡터와 해시 맵에 집계하고 연산 비용을 비교합니다.
 
 ## 더 읽기
 

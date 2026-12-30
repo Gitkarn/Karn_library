@@ -1,0 +1,8 @@
+composed: bytes=2 scalars=1
+decomposed: bytes=3 scalars=2
+limit=5: ""
+limit=0: ""
+limit=2: "A"
+limit=4: "A한"
+limit=6: "A한e"
+limit=20: "A한e\u{301}"

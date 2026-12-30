@@ -1,0 +1,3 @@
+limit=2: None
+limit=4: Some("A한")
+limit=5: None
