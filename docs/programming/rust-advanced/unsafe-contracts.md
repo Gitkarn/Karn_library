@@ -182,7 +182,7 @@ rustc --edition 2024 -D warnings target/practice.rs --out-dir target
 
 - unsafe fn에는 호출자가 만족할 조건을 문서화하고, unsafe 블록에는 적용 가능한 근거를 남깁니다.
 - 안전한 인터페이스는 유효한 자료형과 실행 전 검사로 내부 조건을 충족합니다.
-- [Rust 심화 학습 경로](index.md#공개-예정)에서 13강 FFI부터 이어지는 예정 강의를 확인할 수 있습니다.
+- [13강 C FFI와 안전한 래퍼](c-ffi.md)에서 같은 안전 계약을 C와 Rust의 경계에 적용합니다.
 
 ## 더 읽기
 

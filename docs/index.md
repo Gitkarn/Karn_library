@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.5.10**
+**프로그래밍 강의 모음 · 문서 버전 v0.5.11**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -30,13 +30,15 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
     [Rust 중급 학습 순서](programming/rust-intermediate/index.md)
 
-- **Rust 심화 · 01~12강 공개**
+- **Rust 심화 · 01~15강 공개**
 
     [01강 메모리 배치·정렬](programming/rust-advanced/memory-layout-and-alignment.md) → [02강 Drop과 자원 관리](programming/rust-advanced/drop-and-resource-management.md) → [03강 Cell·RefCell 내부 가변성](programming/rust-advanced/cell-and-refcell.md) → [04강 Send·Sync](programming/rust-advanced/send-and-sync.md)
 
     [05강 스레드 spawn·scope·join](programming/rust-advanced/threads.md) → [06강 Arc·Mutex로 공유 상태 다루기](programming/rust-advanced/arc-and-mutex.md) → [07강 mpsc 채널의 송신과 수신 종료](programming/rust-advanced/mpsc-channels.md) → [08강 Atomic 카운터와 메모리 순서](programming/rust-advanced/atomics-and-ordering.md)
 
     [09강 async·await와 지연 실행](programming/rust-advanced/async-and-await.md) → [10강 Future·Pin·Waker와 실행기](programming/rust-advanced/future-pin-and-waker.md) → [11강 macro_rules! 위생과 평가 횟수](programming/rust-advanced/macro-rules.md) → [12강 unsafe 안전 계약과 안전한 API 경계](programming/rust-advanced/unsafe-contracts.md)
+
+    [13강 C FFI와 안전한 래퍼](programming/rust-advanced/c-ffi.md) → [14강 결과를 유지하는 최적화와 측정](programming/rust-advanced/optimization.md) → [15강 병렬 파일 분석기](programming/rust-advanced/parallel-file-analyzer.md)
 
     [Rust 심화 학습 순서](programming/rust-advanced/index.md)
 

@@ -25,7 +25,9 @@ with `rustc --test` (what `cargo test` does) and run. Every line of the file mus
 be empty, and exactly one line must start with `test result: ok.` (exit status 0) or `test result: FAILED.` (exit status
 101). Test lines come out in varying order and the summary carries a time, so list single lines, never the whole output.
 A missing or too old rustc (edition 2024 needs 1.85) is a FAILURE, never a silent skip, so CI cannot go green
-without running these examples; to work without Rust use --track python (or c, cpp). --sanitize does not apply to rust.
+without running these examples; to work without Rust use --track python (or c, cpp).
+Rust advanced also checks a C17 object linked into Rust (the C object is instrumented under --sanitize),
+release timing invariants, and the parallel analyzer's CLI against the sequential mode and input errors.
 The Rust intermediate Cargo projects are checked separately with cargo test.
 To add a track, write collect_<track> and run_<track> functions and add one entry to TRACKS.
 """
@@ -139,7 +141,10 @@ def collect_lessons(track, ext, *, excluded_projects=()):
     # Anything outside examples/<track>/<lesson>/ (deeper, or a marker file without its source) would never run.
     source_set = set(sources)
     orphans = sorted(p for m in ALL_MARKERS for p in lesson_paths(folder.rglob(f"*{m}")) if p.with_suffix(f".{ext}") not in source_set)
-    orphans += sorted(p for p in lesson_paths(folder.rglob(f"*.{ext}")) if p not in source_set)
+    modules = {folder / lesson / "support" / module for lesson, module in (
+        ("c-ffi", "ffi.rs"), ("optimization", "sum.rs"), ("parallel-file-analyzer", "analyzer.rs"),
+    )} if track == "rust-advanced" else set()
+    orphans += sorted(p for p in lesson_paths(folder.rglob(f"*.{ext}")) if p not in source_set | modules)
     orphans += sorted(p for m in ALL_MARKERS for p in lesson_paths(folder.rglob(f"*{m}")) if m not in MARKERS[track] + COMPANIONS.get(track, ()) + (".stdin",))
     if orphans:
         raise RuntimeError(f"{track} files not run (must be examples/{track}/<lesson>/<name>.{ext} with one of {MARKERS[track]}; <name>.stdin and {COMPANIONS.get(track, ())} need <name>.{ext}): {sorted({p.relative_to(ROOT).as_posix() for p in orphans})}")
@@ -234,11 +239,75 @@ def run_python(source, tmp, sanitize):
     return name, ""
 
 
+def rust_build_flags(source, tmp, sanitize):
+    lesson = source.parent.relative_to(ROOT / "examples").as_posix()
+    if lesson == "rust-advanced/optimization":
+        return ["-C", "opt-level=3"]
+    if lesson != "rust-advanced/c-ffi":
+        return []
+
+    obj = Path(tmp) / "byte_stats.o"
+    compile_flags = ["-std=c17", "-Wall", "-Wextra", "-Werror", "-pedantic"]
+    link_flags = ["-C", f"link-arg={obj}"]
+    if sanitize:
+        instrumentation = "-fsanitize=address,undefined"
+        compile_flags += [instrumentation, "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", "-g"]
+        # rustc links with -nodefaultlibs, so name GCC's runtimes explicitly.
+        link_flags += ["-l", "dylib=asan", "-l", "dylib=ubsan", "-C", "link-arg=-no-pie"]
+    subprocess.run(["cc", *compile_flags, "-c", source.parent / "support/byte_stats.c", "-o", obj],
+                   check=True, timeout=60)
+    return link_flags
+
+
+ANALYZER = "rust-advanced/parallel-file-analyzer/demo.rs"
+
+
+def analyzer_args():
+    folder = "examples/rust-advanced/parallel-file-analyzer/fixtures"
+    return [f"{folder}/{name}.csv" for name in ("beta", "empty", "alpha")]
+
+
+def check_analyzer_cli(exe, tmp, expected):
+    def run(*args):
+        return subprocess.run([exe, *args], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+
+    paths = analyzer_args()
+    for mode in (["--sequential"], ["--workers", "1"], ["--workers", "100"]):
+        result = run(*mode, *paths)
+        if result.returncode or result.stderr or result.stdout != expected:
+            raise AssertionError(f"analyzer mode {mode} did not match parallel output: {result}")
+
+    invalid = Path(tmp) / "invalid.txt"
+    invalid.write_bytes(b"\xff")
+    missing = Path(tmp) / "missing.txt"
+    failures = [
+        ([], "usage:"),
+        (["--workers", "0", *paths], "--workers needs a positive integer"),
+        (["--workers", "2", paths[0], missing, invalid], "missing.txt"),
+        ([paths[0], invalid], "invalid.txt"),
+    ]
+    for args, message in failures:
+        result = run(*args)
+        if result.returncode != 1 or result.stdout or message not in result.stderr:
+            raise AssertionError(f"analyzer did not reject input with {message!r}: {result}")
+
+
+def check_rust_timings(exe, expected, labels):
+    result = subprocess.run([exe, "--timings"], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+    pattern = re.escape(expected) + "".join(rf"{label}=[0-9]+\n" for label in labels)
+    if result.returncode or result.stderr or not re.fullmatch(pattern, result.stdout):
+        raise AssertionError(f"unexpected release timing output: {result}")
+
+
 def run_rust(source, tmp, sanitize):
     name = source.relative_to(ROOT / "examples").as_posix()
     exe = Path(tmp) / "example"
     exe.unlink(missing_ok=True)
-    build = [str(arg) for arg in ("rustc", "--edition", "2024", "-D", "warnings", "--crate-name", "example", "-o", exe, source)]
+    flags = rust_build_flags(source, tmp, sanitize)
+    env = os.environ.copy()
+    if sanitize and name.startswith("rust-advanced/c-ffi/"):
+        env.update(ASAN_OPTIONS="detect_leaks=1:halt_on_error=1", UBSAN_OPTIONS="halt_on_error=1")
+    build = ["rustc", "--edition", "2024", "-D", "warnings", "--crate-name", "example", *flags, "-o", exe, source]
     try:
         built = subprocess.run(build, timeout=60, capture_output=True, encoding="utf-8", cwd=ROOT)
     except subprocess.TimeoutExpired:
@@ -263,7 +332,8 @@ def run_rust(source, tmp, sanitize):
     stdin_file = source.with_suffix(".stdin")
     stdin_text = stdin_file.read_text(encoding="utf-8") if stdin_file.exists() else ""
     try:
-        result = subprocess.run([str(exe)], input=stdin_text, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT)
+        args = analyzer_args() if name == ANALYZER else []
+        result = subprocess.run([exe, *args], input=stdin_text, timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT, env=env)
     except subprocess.TimeoutExpired:
         raise AssertionError(f"{name} timed out after 10 seconds") from None
     for suffix, status in ((".panic", 101), (".main_err", 1)):
@@ -281,11 +351,17 @@ def run_rust(source, tmp, sanitize):
         if result.stdout != expected:
             raise AssertionError(f"{name} output {_clip(result.stdout)!r} != expected {_clip(expected)!r}")
         if source.with_suffix(".test").exists():
-            run_rust_tests(source, name, tmp)
+            run_rust_tests(source, name, tmp, flags, env)
+        if name == ANALYZER:
+            check_analyzer_cli(exe, tmp, expected)
+        if name == "rust-advanced/optimization/demo.rs":
+            check_rust_timings(exe, expected, ("staged_median_ns", "fused_median_ns"))
+        if name == "rust-advanced/optimization/practice_solution.rs":
+            check_rust_timings(exe, expected, ("median_ns",))
     return name, ""
 
 
-def run_rust_tests(source, name, tmp):
+def run_rust_tests(source, name, tmp, flags, env):
     """Build the example as a test harness (`rustc --test`, like `cargo test`) and check the .test lines."""
     want = [ln for ln in source.with_suffix(".test").read_text(encoding="utf-8").splitlines() if ln.strip()]
     verdicts = [ln for ln in want if ln.startswith(("test result: ok.", "test result: FAILED."))]
@@ -293,10 +369,10 @@ def run_rust_tests(source, name, tmp):
         raise AssertionError(f"{name}: the .test file needs exactly one 'test result: ok.' or 'test result: FAILED.' line, found {verdicts}")
     exe = Path(tmp) / "example_test"
     exe.unlink(missing_ok=True)
-    build = [str(arg) for arg in ("rustc", "--edition", "2024", "-D", "warnings", "--test", "--crate-name", "example", "-o", exe, source)]
+    build = ["rustc", "--edition", "2024", "-D", "warnings", "--test", "--crate-name", "example", *flags, "-o", exe, source]
     try:
         built = subprocess.run(build, timeout=60, capture_output=True, encoding="utf-8", cwd=ROOT)
-        result = subprocess.run([str(exe)], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT) if not built.returncode else None
+        result = subprocess.run([exe], timeout=10, capture_output=True, encoding="utf-8", cwd=ROOT, env=env) if not built.returncode else None
     except subprocess.TimeoutExpired:
         raise AssertionError(f"{name} test build or run timed out") from None
     if result is None or built.stderr:

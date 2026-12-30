@@ -138,6 +138,9 @@ nav:
           - 10. Future·Pin·Waker와 실행기: programming/rust-advanced/future-pin-and-waker.md
           - 11. macro_rules! 위생과 평가 횟수: programming/rust-advanced/macro-rules.md
           - 12. unsafe 안전 계약과 안전한 API 경계: programming/rust-advanced/unsafe-contracts.md
+          - 13. C FFI와 안전한 래퍼: programming/rust-advanced/c-ffi.md
+          - 14. 결과를 유지하는 최적화와 측정: programming/rust-advanced/optimization.md
+          - 15. 병렬 파일 분석기: programming/rust-advanced/parallel-file-analyzer.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

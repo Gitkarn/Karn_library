@@ -1,0 +1,2 @@
+test ffi::tests::c_rejects_null_nonempty_without_writing ... ok
+test result: ok. 1 passed

@@ -157,7 +157,8 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal --no-self-update
           rustup default 1.100.1
           rustc --version --verbose
-      - name: Compile and run all examples
+      - name: Compile and run all examples, including Rust advanced capstone
+        # Includes C17 object linkage, release timing invariants and parallel/sequential CLI comparison.
         run: python scripts/test_examples.py
       - name: Test Rust intermediate Cargo projects
         env:
@@ -167,7 +168,7 @@ jobs:
           for project in prepare testing-and-documentation word-frequency-cli; do
             cargo test --locked --manifest-path "examples/rust-intermediate/$project/Cargo.toml" || exit 1
           done
-      - name: Address and undefined behavior sanitizer
+      - name: Address and undefined behavior sanitizer for C and C++ (including the C FFI object)
         run: python scripts/test_examples.py --sanitize
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
