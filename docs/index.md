@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.5.0**
+**프로그래밍 강의 모음 · 문서 버전 v0.5.1**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -24,9 +24,9 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
     [Rust 입문 시작](programming/rust/index.md)
 
-- **Rust 중급 · 15강 예정**
+- **Rust 중급 · 2강 공개**
 
-    소유권과 라이프타임부터 CLI 프로젝트까지. 학습 경로와 준비 실습을 공개했다.
+    [준비 실습](programming/rust-intermediate/preparation.md) → [01강 소유권·이동 심화](programming/rust-intermediate/ownership-and-partial-moves.md) → [02강 참조·라이프타임](programming/rust-intermediate/references-and-lifetimes.md)
 
     [Rust 중급 학습 순서](programming/rust-intermediate/index.md)
 
@@ -52,7 +52,7 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
 ## 예정
 
-Rust 중급 01강 소유권·이동 심화와 02강 참조·라이프타임은 다음 문서 버전에서 공개할 예정이다. 입문 09강을 마치면 [중급 준비 실습](programming/rust-intermediate/preparation.md)을 진행할 수 있다.
+Rust 중급 [03~15강](programming/rust-intermediate/index.md#학습-경로)은 제네릭부터 CLI 종합 프로젝트까지 이어질 예정이다.
 
 ## C/C++ 심화 시리즈
 

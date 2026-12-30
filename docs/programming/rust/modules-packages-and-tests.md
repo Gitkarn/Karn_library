@@ -138,7 +138,7 @@ rustc --edition 2024 --test --out-dir target --crate-name demo_test examples/rus
     - `use`로 비공개 항목을 가져오려 한다.
     - 테스트 출력의 줄 순서에 기대거나 `tests`의 `use super::*;`를 빠뜨린다.
 
-다음 단계는 [중급 준비 실습](../rust-intermediate/preparation.md)과 [중급 학습 경로](../rust-intermediate/index.md)입니다.
+[중급 준비 실습](../rust-intermediate/preparation.md)을 거쳐 [중급 01강](../rust-intermediate/ownership-and-partial-moves.md)으로 이어집니다.
 
 ## 더 읽기
 

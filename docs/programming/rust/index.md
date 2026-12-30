@@ -33,6 +33,6 @@ title: Rust 개요
 2. [08강 오류 처리](error-handling-with-result.md)처럼 실패할 수 있는 입력 변환을 `Result`로 반환합니다.
 3. [09강 모듈과 테스트](modules-packages-and-tests.md)처럼 변환 함수를 모듈로 분리하고 성공·실패 사례를 `cargo test`로 검사합니다.
 
-[Rust 중급 개요](../rust-intermediate/index.md)에서 01~15강의 목표와 선수 지식, 실습 결과를 확인할 수 있습니다.
+이어서 [중급 01강 소유권·이동 심화](../rust-intermediate/ownership-and-partial-moves.md)와 [02강 참조·라이프타임](../rust-intermediate/references-and-lifetimes.md)을 읽습니다. 후속 주제는 [Rust 중급 개요](../rust-intermediate/index.md)에 있습니다.
 
 강의를 쓰는 규칙은 [강의 템플릿](../../meta/lesson-template.md)에 있습니다.

@@ -82,6 +82,8 @@ search:
 
 ### Rust 예제 (`examples/rust/<강의 슬러그>/`)
 
+입문 강의는 `examples/rust/<강의 슬러그>/`, 중급 강의는 `examples/rust-intermediate/<강의 슬러그>/`에 예제를 둡니다. 중급 준비 실습의 `prepare/` 프로젝트는 별도로 `cargo test`로 검사합니다.
+
 Rust 입문은 다른 언어를 알고 있다고 가정하지 않는 **독립 트랙**입니다. 다른 언어와의 대응·비교 서술은 쓰지 않습니다(그런 비교는 중급 이후에 별도 절로 다룹니다). 위 표의 파일은 확장자만 `.rs`로 바뀝니다(`demo.rs`, `practice_starter.rs`, `practice_solution.rs`, `quiz_check.rs`와 각각의 `.expected`). 린터가 트랙의 소스 확장자(`SOURCE_EXT`)로 일곱 파일을 확인합니다.
 
 - 러너는 `rustc --edition 2024 -D warnings --crate-name example`로 예제마다 빌드하고(60초 제한, 결과는 임시 폴더) 저장소 루트에서 실행해 종료 코드 0, 빈 stderr, 출력 = `.expected`를 확인합니다(10초 제한). 경고도 오류라서 뼈대(`*_starter.rs`)도 경고 없이 컴파일되고 종료 코드 0으로 끝나야 합니다. 그래서 뼈대에 `todo!()`(실행하면 패닉)를 두지 않고 주석 `TODO`를 쓰며, 아직 쓰지 않는 값 때문에 경고가 나면 맨 위에 `#![allow(unused)]`를 두고 본문에서 그 줄을 한 번 설명합니다.
@@ -89,7 +91,7 @@ Rust 입문은 다른 언어를 알고 있다고 가정하지 않는 **독립 �
 - **실행 중 패닉해야 하는 예제**는 `<이름>.rs`와 `<이름>.panic`입니다. 러너는 종료 코드 101과, 비어 있지 않은 짝 파일의 모든 줄이 stderr에 있는지를 확인합니다. `1/0`처럼 컴파일 시 오류로 진단되는 산술 연산을 런타임 패닉으로 보이려면 값을 런타임 입력으로 받거나 `std::hint::black_box`로 가립니다(리터럴을 인자로 넘긴 함수 호출은 컴파일되고 실행 중에 패닉할 수 있습니다). 패닉 메시지의 스레드 번호처럼 매번 달라지는 부분은 단언하지 않습니다.
 - **`main`이 `Err`를 돌려주며 끝나는 예제**는 `<이름>.rs`와 `<이름>.main_err`입니다. 러너는 종료 코드 1(Linux에서 확인)과, 비어 있지 않은 짝 파일의 모든 줄이 stderr에 있는지를 확인합니다.
 - **테스트 하니스를 시험하는 예제**(`#[test]`, `cargo test` 출력)는 `<이름>.rs`의 `.expected`(일반 빌드의 출력)와 짝 파일 `<이름>.test`를 함께 둡니다. 러너는 일반 빌드를 확인한 뒤 같은 소스를 `rustc --edition 2024 -D warnings --test`로 다시 빌드해(`cargo test`가 하는 일) 실행합니다. 짝 파일의 모든 줄이 stdout에 들어 있고 stderr가 비어 있어야 하며, `test result: ok.`로 시작하는 줄이 정확히 하나면 종료 코드 0, `test result: FAILED.`로 시작하는 줄이 정확히 하나면 종료 코드 101을 요구합니다. 테스트 줄의 순서는 실행마다 달라지고 요약 줄 끝에 걸린 시간(`finished in …`)이 붙으므로 출력 전체가 아니라 `test a::b ... ok`, `test result: ok. 3 passed; 0 failed` 같은 줄 단위로 적습니다.
-- 소스 하나에는 `.expected`, `.compile_fail`, `.panic`, `.main_err` 중 정확히 하나만 있어야 합니다(뼈대는 없어야 합니다). `.test`는 `.expected`가 있는 소스에만 둘 수 있습니다. 짝 없는 파일과 `examples/rust/<강의>/` 밖의 `.rs`는 오류입니다. `.stdin`은 python과 같게 동작합니다.
+- 소스 하나에는 `.expected`, `.compile_fail`, `.panic`, `.main_err` 중 정확히 하나만 있어야 합니다(뼈대는 없어야 합니다). `.test`는 `.expected`가 있는 소스에만 둘 수 있습니다. 짝 없는 파일과 각 트랙의 강의 예제 폴더 밖의 `.rs`는 오류입니다(별도로 검사하는 `prepare/` 프로젝트 제외). `.stdin`은 python과 같게 동작합니다.
 - Rust가 없을 때: `rustc`가 없거나 1.85 미만(에디션 2024의 최소 버전)이면 러너는 **실패**하고 이유를 출력합니다. 조용히 건너뛰면 CI가 예제를 한 번도 실행하지 않고 통과할 수 있어서입니다. 로컬에서 Rust 없이 나머지만 확인할 때는 `--track python`처럼 트랙을 지정합니다. CI는 고정한 버전을 설치합니다. `--sanitize`는 Rust 예제에 적용되지 않습니다.
 - 강의 본문의 컴파일·실행 안내는 공통 파일 `snippets/lesson/rust-run-intro.md`를 포함합니다(`--out-dir target`의 `target/`은 `.gitignore` 대상).
 

@@ -13,7 +13,7 @@ stdin is the sibling <name>.stdin (UTF-8) if it exists, otherwise empty, so
 input() never waits for a terminal.
 data-science is run like python (examples/data-science/<lesson>/*.py) but needs the numpy, pandas and scikit-learn versions pinned in
 requirements-data.txt; a missing or different one is a FAILURE, not a skip (other tracks never import them).
-rust runs every examples/rust/<lesson>/*.rs: rustc --edition 2024 -D warnings, then the same checks as python
+rust and rust-intermediate run every examples/<track>/<lesson>/*.rs: rustc --edition 2024 -D warnings, then the same checks as python
 (exit 0, empty stderr, stdout == <name>.expected, stdin from <name>.stdin, 10 second limit, 60 second build limit).
 Two more kinds of file replace <name>.expected: <name>.compile_fail lists, one per line, substrings that rustc's
 stderr must contain (an error code such as E0382, a core phrase); rustc must fail and no other error code or
@@ -26,6 +26,7 @@ be empty, and exactly one line must start with `test result: ok.` (exit status 0
 101). Test lines come out in varying order and the summary carries a time, so list single lines, never the whole output.
 A missing or too old rustc (edition 2024 needs 1.85) is a FAILURE, never a silent skip, so CI cannot go green
 without running these examples; to work without Rust use --track python (or c, cpp). --sanitize does not apply to rust.
+The separate rust-intermediate/prepare Cargo project is checked with cargo test.
 To add a track, write collect_<track> and run_<track> functions and add one entry to TRACKS.
 """
 import argparse
@@ -104,17 +105,22 @@ def check_output(source, stdout):
 
 
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
-MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": (".expected", ".compile_fail", ".panic", ".main_err"), "c-basics": (".expected",), "cpp-basics": (".expected",)}
-COMPANIONS = {"rust": (".test",)}  # allowed only next to .expected
+RUST_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err")
+MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": RUST_MARKERS,
+           "rust-intermediate": RUST_MARKERS, "c-basics": (".expected",), "cpp-basics": (".expected",)}
+COMPANIONS = {"rust": (".test",), "rust-intermediate": (".test",)}  # allowed only next to .expected
 ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err", ".test", ".stdin")
 
 
-def collect_lessons(track, ext):
+def collect_lessons(track, ext, *, excluded_project=None):
     folder = ROOT / "examples" / track
     stray = sorted(p.name for p in folder.glob(f"*.{ext}"))
     if stray:
         raise RuntimeError(f"{track} examples must be in examples/{track}/<lesson>/, found: {stray}")
-    sources = sorted(folder.glob(f"*/*.{ext}"))
+    def lesson_paths(paths):
+        return [p for p in paths if p.relative_to(folder).parts[0] != excluded_project]
+
+    sources = sorted(lesson_paths(folder.glob(f"*/*.{ext}")))
     if not sources:
         raise RuntimeError(f"No examples found in {folder}")
     for source in sources:
@@ -130,15 +136,16 @@ def collect_lessons(track, ext):
         elif extra and found != [".expected"]:
             raise RuntimeError(f"{rel} may have {extra} only next to {source.with_suffix('.expected').name}, found {found}")
     # Anything outside examples/<track>/<lesson>/ (deeper, or a marker file without its source) would never run.
-    orphans = sorted(p for m in ALL_MARKERS for p in folder.rglob(f"*{m}") if p.with_suffix(f".{ext}") not in set(sources))
-    orphans += sorted(p for p in folder.rglob(f"*.{ext}") if p not in set(sources))
-    orphans += sorted(p for m in ALL_MARKERS for p in folder.rglob(f"*{m}") if m not in MARKERS[track] + COMPANIONS.get(track, ()) + (".stdin",))
+    source_set = set(sources)
+    orphans = sorted(p for m in ALL_MARKERS for p in lesson_paths(folder.rglob(f"*{m}")) if p.with_suffix(f".{ext}") not in source_set)
+    orphans += sorted(p for p in lesson_paths(folder.rglob(f"*.{ext}")) if p not in source_set)
+    orphans += sorted(p for m in ALL_MARKERS for p in lesson_paths(folder.rglob(f"*{m}")) if m not in MARKERS[track] + COMPANIONS.get(track, ()) + (".stdin",))
     if orphans:
         raise RuntimeError(f"{track} files not run (must be examples/{track}/<lesson>/<name>.{ext} with one of {MARKERS[track]}; <name>.stdin and {COMPANIONS.get(track, ())} need <name>.{ext}): {sorted({p.relative_to(ROOT).as_posix() for p in orphans})}")
     return sources
 
 
-def collect_rust():
+def collect_rust(track, *, excluded_project=None):
     try:
         out = subprocess.run(["rustc", "--version"], check=True, capture_output=True, text=True, timeout=30).stdout
     except (OSError, subprocess.SubprocessError) as e:
@@ -146,7 +153,7 @@ def collect_rust():
     m = re.match(r"rustc (\d+)\.(\d+)", out)
     if not m or (int(m.group(1)), int(m.group(2))) < (1, 85):
         raise RuntimeError(f"edition 2024 needs rustc >= 1.85, found {out.strip()!r}")
-    return collect_lessons("rust", "rs")
+    return collect_lessons(track, "rs", excluded_project=excluded_project)
 
 
 def collect_data_science():
@@ -340,7 +347,8 @@ TRACKS = {
 }
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
 TRACKS["data-science"] = (collect_data_science, run_python)
-TRACKS["rust"] = (collect_rust, run_rust)
+TRACKS["rust"] = (lambda: collect_rust("rust"), run_rust)
+TRACKS["rust-intermediate"] = (lambda: collect_rust("rust-intermediate", excluded_project="prepare"), run_rust)
 TRACKS["c-basics"] = (lambda: collect_lessons("c-basics", "c"), lambda source, tmp, sanitize: run_compiled_basics("cc", "c17", source, tmp, sanitize))
 TRACKS["cpp-basics"] = (lambda: collect_lessons("cpp-basics", "cpp"), lambda source, tmp, sanitize: run_compiled_basics("c++", "c++20", source, tmp, sanitize))
 

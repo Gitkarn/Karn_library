@@ -1,0 +1,5 @@
+moved=sample, copied=42, remaining=42
+borrowed=sample, order=Order { label: "sample", quantity: 42 }
+original=sample, edited=sample-copy, quantity=42
+closed pickup
+saved=pickup

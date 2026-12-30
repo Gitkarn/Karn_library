@@ -23,7 +23,9 @@
 
 <span id="현재-구성-문서-버전-v0419"></span>
 
-## 현재 구성 (문서 버전 v0.5.0)
+<span id="현재-구성-문서-버전-v050"></span>
+
+## 현재 구성 (문서 버전 v0.5.1)
 
 문서 버전은 강의 편집본의 버전이다. 사이트의 저장소 배지는 GitHub의 최신 정식 릴리스 버전을 표시한다.
 
@@ -32,7 +34,7 @@
 | [Python 입문](programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
 | [데이터 사이언스 입문](programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](programming/rust/index.md) | 10강 | 00~09강 |
-| [Rust 중급](programming/rust-intermediate/index.md) | 15강 예정 | 01~15강 학습 경로와 [준비 실습](programming/rust-intermediate/preparation.md) 공개 |
+| [Rust 중급](programming/rust-intermediate/index.md) | 2강 공개 · 13강 예정 | [준비 실습](programming/rust-intermediate/preparation.md), [01강 소유권·이동 심화](programming/rust-intermediate/ownership-and-partial-moves.md), [02강 참조·라이프타임](programming/rust-intermediate/references-and-lifetimes.md) |
 | [C](programming/c/index.md) | 28강 | 입문 8강(00~07) → 언어 심화·메모리·저수준·성능 20강(01~20) |
 | [C++](programming/cpp/index.md) | 38강 | 입문 8강(00~07) → 핵심 언어부터 동시성·성능까지 30강(01~30강 심화) |
 
@@ -49,4 +51,4 @@
 
 ## 예정
 
-다음 문서 버전에서 Rust 중급 01강 소유권·이동 심화와 02강 참조·라이프타임을 공개할 예정이다. 03~15강의 목표, 선수 지식, 실습 결과는 [중급 학습 경로](programming/rust-intermediate/index.md#학습-경로)에서 확인할 수 있다.
+Rust 중급은 03강 제네릭부터 15강 CLI 종합 프로젝트까지 집필할 예정이다. 강의별 목표, 선수 지식, 실습 결과는 [중급 학습 경로](programming/rust-intermediate/index.md#학습-경로)에서 확인할 수 있다.

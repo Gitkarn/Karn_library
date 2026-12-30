@@ -22,10 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 새 템플릿을 쓰는 트랙: 강의 폴더 -> 예제 폴더. 여기에 없으면 검사하지 않는다.
 TRACKS = {"python": (ROOT / "docs/programming/python", ROOT / "examples/python"),
           "rust": (ROOT / "docs/programming/rust", ROOT / "examples/rust"),
+          "rust-intermediate": (ROOT / "docs/programming/rust-intermediate", ROOT / "examples/rust-intermediate"),
           "data-science": (ROOT / "docs/programming/data-science", ROOT / "examples/data-science"),
           "c-basics": (ROOT / "docs/programming/c-basics", ROOT / "examples/c-basics"),
           "cpp-basics": (ROOT / "docs/programming/cpp-basics", ROOT / "examples/cpp-basics")}
-SOURCE_EXT = {"python": "py", "rust": "rs", "data-science": "py", "c-basics": "c", "cpp-basics": "cpp"}  # 트랙의 예제 소스 확장자
+SOURCE_EXT = {"python": "py", "rust": "rs", "rust-intermediate": "rs", "data-science": "py", "c-basics": "c", "cpp-basics": "cpp"}  # 트랙의 예제 소스 확장자
 MIN_KB, MAX_KB = 5, 10
 MAX_READ_BYTES = 200 * 1024  # 이보다 큰 파일은 읽지 않고 크기 오류만 보고한다
 MAX_INLINE_LINES = 8  # 파일 포함 없이 본문에 직접 쓸 수 있는 코드 블록의 최대 줄 수
@@ -231,6 +232,13 @@ def sentences(text):
         yield i + 1, s
 
 
+def lesson_files(lesson_dir):
+    # 준비 실습은 개요와 별도로 제공하는 Cargo 실습이며 번호가 붙은 강의가 아니다.
+    preparation = ROOT / "docs/programming/rust-intermediate/preparation.md"
+    return [f for f in sorted(lesson_dir.glob("*.md"))
+            if f.name != "index.md" and f != preparation]
+
+
 def main():
     bad = count = 0
     seen = {}
@@ -252,7 +260,7 @@ def main():
             return None
 
     for track, (lesson_dir, examples_dir) in TRACKS.items():
-        files = [f for f in sorted(lesson_dir.glob("*.md")) if f.name != "index.md"]
+        files = lesson_files(lesson_dir)
         index = lesson_dir / "index.md"
         if index.is_file():  # 트랙 index도 포함은 공통 안내 폴더에서만
             text = read_limited(index, fail)
