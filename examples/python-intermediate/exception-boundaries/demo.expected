@@ -1,0 +1,5 @@
+cause: UnicodeDecodeError
+skipped: cannot read missing.md
+skipped: cannot read broken.md
+valid.md: 1 line(s)
+status: 1

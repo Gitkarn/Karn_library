@@ -1,0 +1,8 @@
+ready
+read 'heading'
+read ''
+preview: [('intro', 2)]
+read 'body'
+read ' '
+read 'end'
+rest: [('notes', 1)]

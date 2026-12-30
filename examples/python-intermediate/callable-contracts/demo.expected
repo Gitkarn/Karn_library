@@ -1,0 +1,5 @@
+matches: [2]
+findings: ['2: blank line']
+runtime check: True
+call rejected: number keyword
+retry: ['2: blank line']

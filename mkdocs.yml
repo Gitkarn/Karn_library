@@ -77,6 +77,10 @@ nav:
           - 06. 데이터 모델과 특수 메서드: programming/python-intermediate/special-methods.md
           - 07. 데이터 클래스와 구성: programming/python-intermediate/dataclasses-and-composition.md
           - 08. Iterable·Iterator·Generator: programming/python-intermediate/iterables-and-generators.md
+          - 09. 지연 처리 파이프라인: programming/python-intermediate/lazy-pipelines.md
+          - 10. 컨텍스트 매니저: programming/python-intermediate/context-managers.md
+          - 11. 예외 경계와 복구: programming/python-intermediate/exception-boundaries.md
+          - 12. 타입 힌트와 호출 계약: programming/python-intermediate/callable-contracts.md
       - Python 심화:
           - 심화 학습 경로: programming/python-advanced/index.md
       - 데이터 사이언스:

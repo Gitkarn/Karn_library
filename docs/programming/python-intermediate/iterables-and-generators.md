@@ -154,7 +154,7 @@ python3 examples/python-intermediate/iterables-and-generators/practice_starter.p
     - 첫 순회에서 전체를 소비한 뒤 같은 결과를 다시 요청
     - 크기를 알 수 없는 입력 전체를 목록으로 저장
 
-현재 공개 강의를 마쳤습니다. [중급 학습 경로의 09. 지연 처리 파이프라인](index.md#학습-경로)부터는 집필 예정입니다.
+[09. 지연 처리 파이프라인](lazy-pipelines.md)에서는 문서별 입력을 이어 붙이고 미리보기와 전체 검사에서 각각 얼마나 소비할지 정합니다.
 
 ## 더 읽기
 
