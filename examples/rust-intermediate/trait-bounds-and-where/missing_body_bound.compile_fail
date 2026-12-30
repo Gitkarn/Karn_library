@@ -1,0 +1,2 @@
+E0277
+`T` doesn't implement `std::fmt::Display`

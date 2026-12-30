@@ -1,0 +1,6 @@
+high: north=20
+normal: south=19
+offline
+sensor: north
+sensor: south
+original: high: north=20

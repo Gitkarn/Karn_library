@@ -113,6 +113,8 @@ nav:
           - 02. 참조·라이프타임: programming/rust-intermediate/references-and-lifetimes.md
           - 03. 제네릭: programming/rust-intermediate/generics.md
           - 04. Trait·다형성: programming/rust-intermediate/traits-and-polymorphism.md
+          - 05. Trait Bound·where: programming/rust-intermediate/trait-bounds-and-where.md
+          - 06. 패턴 매칭: programming/rust-intermediate/pattern-matching.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

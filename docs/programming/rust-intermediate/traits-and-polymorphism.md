@@ -201,7 +201,7 @@ rustc --edition 2024 -D warnings examples/rust-intermediate/traits-and-polymorph
 - 트레이트는 서로 다른 타입이 공유할 동작을 선언하고 각 구현이 본문을 제공합니다.
 - 제네릭 함수의 `T: Output`은 사용할 동작을 보장하며 구체 타입별로 정적 디스패치합니다.
 - `&dyn Output`을 사용하면 한 배열에서 다양한 구현을 빌리고 vtable로 동적 디스패치할 수 있습니다.
-- 다음 [05강 Trait Bound·where](index.md#학습-경로)는 집필 예정입니다. `T: Output` 같은 조건을 여러 개 조합하고 긴 조건을 `where`로 정리하는 법을 다룹니다.
+- 다음 [05강 Trait Bound·where](trait-bounds-and-where.md)에서 `T: Output` 같은 조건을 여러 개 조합하고 긴 조건을 `where`로 정리합니다.
 
 ## 더 읽기
 
