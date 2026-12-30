@@ -203,7 +203,7 @@ rustc --edition 2024 -D warnings target/practice.rs --out-dir target
 
 - `Send`는 값의 이동, `Sync`는 공유 참조의 이동을 말합니다.
 - 작은 컴파일 예제로 바운드를 검증하고, 진단에서 래퍼와 내부 타입의 조건을 확인합니다.
-- [Rust 심화 학습 경로](index.md#학습-경로)에서 다음 스레드 강의부터 이어질 주제를 확인합니다.
+- [05강 스레드 spawn·scope·join](threads.md)에서 이동과 빌림을 두 가지 스레드 생성 방식에 적용합니다.
 
 ## 더 읽기
 

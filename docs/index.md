@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.5.8**
+**프로그래밍 강의 모음 · 문서 버전 v0.5.9**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -30,9 +30,11 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
     [Rust 중급 학습 순서](programming/rust-intermediate/index.md)
 
-- **Rust 심화 · 01~04강 공개**
+- **Rust 심화 · 01~08강 공개**
 
     [01강 메모리 배치·정렬](programming/rust-advanced/memory-layout-and-alignment.md) → [02강 Drop과 자원 관리](programming/rust-advanced/drop-and-resource-management.md) → [03강 Cell·RefCell 내부 가변성](programming/rust-advanced/cell-and-refcell.md) → [04강 Send·Sync](programming/rust-advanced/send-and-sync.md)
+
+    [05강 스레드 spawn·scope·join](programming/rust-advanced/threads.md) → [06강 Arc·Mutex로 공유 상태 다루기](programming/rust-advanced/arc-and-mutex.md) → [07강 mpsc 채널의 송신과 수신 종료](programming/rust-advanced/mpsc-channels.md) → [08강 Atomic 카운터와 메모리 순서](programming/rust-advanced/atomics-and-ordering.md)
 
     [Rust 심화 학습 순서](programming/rust-advanced/index.md)
 
