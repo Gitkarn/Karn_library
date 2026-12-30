@@ -35,6 +35,11 @@ QUIZ_RANGE = (4, 6)
 MIN_ANSWER_CHARS = 5  # 정답 본문(공백 제외)의 최소 글자 수
 REQUIRED_EXAMPLES = ("demo.{ext}", "demo.expected", "practice_starter.{ext}", "practice_solution.{ext}",
                      "practice_solution.expected", "quiz_check.{ext}", "quiz_check.expected")
+REQUIRED_CARGO_FILES = {
+    "testing-and-documentation": ("Cargo.toml", "Cargo.lock", "src/lib.rs", "tests/public_api.rs"),
+    "word-frequency-cli": ("Cargo.toml", "Cargo.lock", "src/lib.rs", "src/main.rs", "tests/cli.rs",
+                           "fixtures/sample.txt", "fixtures/sample.expected"),
+}
 # 이 줄로 시작하는 문장은 강의마다 값이 달라도 형식이 같아 중복 검사에서 뺀다.
 DUP_EXEMPT_PREFIX = ("예상 소요",)
 DUP_MIN_CHARS = 30  # 중복 검사 단위: 물리적 한 줄(목록 표시를 떼고 공백을 정리한 뒤 이 글자 수 이상)
@@ -209,7 +214,9 @@ def check(name, text, examples_dir):
             errs.append((a + 1, f"{len(body)}줄 코드 블록은 examples/의 파일을 --8<--로 포함해야 함(최대 {MAX_INLINE_LINES}줄)"))
     errs += check_includes(lines, [ROOT / "snippets/lesson", examples_dir / Path(name).stem])
     ex = examples_dir / Path(name).stem
-    for f in (r.format(ext=SOURCE_EXT[examples_dir.name]) for r in REQUIRED_EXAMPLES):
+    cargo_files = REQUIRED_CARGO_FILES.get(ex.name) if examples_dir.name == "rust-intermediate" else None
+    required = cargo_files or (r.format(ext=SOURCE_EXT[examples_dir.name]) for r in REQUIRED_EXAMPLES)
+    for f in required:
         if not (ex / f).is_file():
             errs.append((0, f"예제 파일 없음: examples/{examples_dir.name}/{ex.name}/{f}"))
     return errs

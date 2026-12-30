@@ -121,6 +121,9 @@ nav:
           - 10. 문자열 UTF-8: programming/rust-intermediate/strings-and-utf8.md
           - 11. 사용자 정의 오류: programming/rust-intermediate/custom-errors.md
           - 12. Box: programming/rust-intermediate/box.md
+          - 13. Rc·RefCell: programming/rust-intermediate/rc-and-refcell.md
+          - 14. 테스트·문서화: programming/rust-intermediate/testing-and-documentation.md
+          - 15. CLI 종합 프로젝트: programming/rust-intermediate/word-frequency-cli.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

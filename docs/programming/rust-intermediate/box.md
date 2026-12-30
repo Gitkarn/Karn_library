@@ -187,7 +187,7 @@ rustc --edition 2024 -D warnings examples/rust-intermediate/box/practice_solutio
 - `Box<T>`는 값을 단독으로 소유하고, 박스를 이동하면 그 소유권도 옮겨 갑니다.
 - `Box<List>`를 쓰면 다음 리스트를 간접 참조할 수 있어 재귀 타입의 크기가 정해집니다.
 - `&List`로 노드를 세면 리스트를 재사용할 수 있습니다. 깊은 리스트를 해제할 때는 기본 소멸의 호출 깊이도 고려합니다.
-- 다음 13강 Rc·RefCell은 예정입니다. [중급 학습 경로](index.md#학습-경로)에서 이후 강의를 확인할 수 있습니다.
+- [13강 Rc·RefCell](rc-and-refcell.md)에서 한 스레드의 공유 소유권과 실행 중 빌림 검사를 살펴봅니다.
 
 ## 더 읽기
 

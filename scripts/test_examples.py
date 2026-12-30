@@ -26,7 +26,7 @@ be empty, and exactly one line must start with `test result: ok.` (exit status 0
 101). Test lines come out in varying order and the summary carries a time, so list single lines, never the whole output.
 A missing or too old rustc (edition 2024 needs 1.85) is a FAILURE, never a silent skip, so CI cannot go green
 without running these examples; to work without Rust use --track python (or c, cpp). --sanitize does not apply to rust.
-The separate rust-intermediate/prepare Cargo project is checked with cargo test.
+The Rust intermediate Cargo projects are checked separately with cargo test.
 To add a track, write collect_<track> and run_<track> functions and add one entry to TRACKS.
 """
 import argparse
@@ -112,13 +112,13 @@ COMPANIONS = {"rust": (".test",), "rust-intermediate": (".test",)}  # allowed on
 ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err", ".test", ".stdin")
 
 
-def collect_lessons(track, ext, *, excluded_project=None):
+def collect_lessons(track, ext, *, excluded_projects=()):
     folder = ROOT / "examples" / track
     stray = sorted(p.name for p in folder.glob(f"*.{ext}"))
     if stray:
         raise RuntimeError(f"{track} examples must be in examples/{track}/<lesson>/, found: {stray}")
     def lesson_paths(paths):
-        return [p for p in paths if p.relative_to(folder).parts[0] != excluded_project]
+        return [p for p in paths if p.relative_to(folder).parts[0] not in excluded_projects]
 
     sources = sorted(lesson_paths(folder.glob(f"*/*.{ext}")))
     if not sources:
@@ -145,7 +145,7 @@ def collect_lessons(track, ext, *, excluded_project=None):
     return sources
 
 
-def collect_rust(track, *, excluded_project=None):
+def collect_rust(track, *, excluded_projects=()):
     try:
         out = subprocess.run(["rustc", "--version"], check=True, capture_output=True, text=True, timeout=30).stdout
     except (OSError, subprocess.SubprocessError) as e:
@@ -153,7 +153,7 @@ def collect_rust(track, *, excluded_project=None):
     m = re.match(r"rustc (\d+)\.(\d+)", out)
     if not m or (int(m.group(1)), int(m.group(2))) < (1, 85):
         raise RuntimeError(f"edition 2024 needs rustc >= 1.85, found {out.strip()!r}")
-    return collect_lessons(track, "rs", excluded_project=excluded_project)
+    return collect_lessons(track, "rs", excluded_projects=excluded_projects)
 
 
 def collect_data_science():
@@ -348,7 +348,12 @@ TRACKS = {
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
 TRACKS["data-science"] = (collect_data_science, run_python)
 TRACKS["rust"] = (lambda: collect_rust("rust"), run_rust)
-TRACKS["rust-intermediate"] = (lambda: collect_rust("rust-intermediate", excluded_project="prepare"), run_rust)
+TRACKS["rust-intermediate"] = (
+    lambda: collect_rust(
+        "rust-intermediate", excluded_projects=("prepare", "testing-and-documentation", "word-frequency-cli")
+    ),
+    run_rust,
+)
 TRACKS["c-basics"] = (lambda: collect_lessons("c-basics", "c"), lambda source, tmp, sanitize: run_compiled_basics("cc", "c17", source, tmp, sanitize))
 TRACKS["cpp-basics"] = (lambda: collect_lessons("cpp-basics", "cpp"), lambda source, tmp, sanitize: run_compiled_basics("c++", "c++20", source, tmp, sanitize))
 

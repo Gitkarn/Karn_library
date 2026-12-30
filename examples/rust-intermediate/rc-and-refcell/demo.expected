@@ -1,0 +1,5 @@
+owners: 2
+shared value: 5
+write blocked: true
+after retry: 6
+owners after drop: 1

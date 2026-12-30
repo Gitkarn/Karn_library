@@ -1,0 +1,3 @@
+tests::shared_owners_see_the_same_value ... ok
+tests::write_can_be_retried_after_read_guard_ends ... ok
+test result: ok. 2 passed; 0 failed
