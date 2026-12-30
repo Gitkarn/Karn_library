@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.6.2**
+**프로그래밍 강의 모음 · 문서 버전 v0.6.3**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -12,11 +12,11 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
     [Python 입문 시작](programming/python/index.md)
 
-- **Python 중급 · 15강 중 12강 공개**
+- **Python 중급 · 15강 공개**
 
-    객체와 함수 설계에 이어 지연 처리, 자원 정리, 예외 복구와 검사 규칙의 호출 계약을 다룬다.
+    객체와 함수 설계, 지연 처리, 자원 정리와 예외 복구를 익혀 문서 검사 CLI를 만들고 테스트한다.
 
-    [Python 중급 시작](programming/python-intermediate/index.md)
+    [Python 중급 시작](programming/python-intermediate/index.md) · [15강 문서 검사 CLI](programming/python-intermediate/document-check-cli.md)
 
 - **Python 심화 · 10강 집필 예정**
 

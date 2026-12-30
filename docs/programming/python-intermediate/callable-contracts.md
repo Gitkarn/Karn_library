@@ -154,7 +154,7 @@ python3 examples/python-intermediate/callable-contracts/practice_starter.py
     - isinstance 결과만 보고 호출 서명이나 반환값을 신뢰
     - None을 구분해야 하는 자리에 참·거짓 검사만 사용
 
-현재 공개 강의를 마쳤습니다. [중급 학습 경로의 13. 모듈 경계와 명령줄 인터페이스](index.md#학습-경로)부터는 집필 예정입니다. 15강 문서 검사 CLI에서는 문서 읽기, 규칙 호출, 결과 보고를 하나의 진입점에 연결합니다.
+다음 [13강. 모듈 경계와 명령줄 인터페이스](modules-and-cli.md)에서는 검사 규칙을 import로 재사용하고 명령줄 인자를 진입점에서 처리합니다.
 
 ## 더 읽기
 

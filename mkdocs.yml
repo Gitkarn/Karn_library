@@ -81,6 +81,9 @@ nav:
           - 10. 컨텍스트 매니저: programming/python-intermediate/context-managers.md
           - 11. 예외 경계와 복구: programming/python-intermediate/exception-boundaries.md
           - 12. 타입 힌트와 호출 계약: programming/python-intermediate/callable-contracts.md
+          - 13. 모듈 경계와 명령줄 인터페이스: programming/python-intermediate/modules-and-cli.md
+          - 14. unittest와 경계 테스트: programming/python-intermediate/unittest-boundaries.md
+          - 15. 종합 프로젝트 · 문서 검사 CLI: programming/python-intermediate/document-check-cli.md
       - Python 심화:
           - 심화 학습 경로: programming/python-advanced/index.md
       - 데이터 사이언스:
