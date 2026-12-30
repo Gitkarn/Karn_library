@@ -1,0 +1,6 @@
+bound: True True
+findings: ['제목 누락', '끝 줄 누락'] []
+shadow: stdin file file
+lookup: file
+error: ValueError
+recovered: PreviewCheck preview notes.md

@@ -1,0 +1,2 @@
+Finding('guide.md', 3, 'heading')
+{('guide.md', 3, 'heading'): 2, ('guide.md', 4, 'heading'): 1}

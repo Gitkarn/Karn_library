@@ -156,7 +156,7 @@ python3 examples/python-intermediate/decorators-and-wraps/practice_starter.py
     - 사이에서 원래 함수의 반환값을 잃음
     - 메타데이터 복사를 호출 검증으로 착각
 
-현재 공개 강의를 마쳤습니다. [중급 학습 경로의 05. 인스턴스·클래스·메서드](index.md#학습-경로)는 집필 예정입니다.
+다음 강의는 [05. 인스턴스·클래스·메서드](classes-and-methods.md)입니다.
 
 ## 더 읽기
 

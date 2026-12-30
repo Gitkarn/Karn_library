@@ -73,6 +73,10 @@ nav:
           - 02. 함수 인자 설계와 가변 기본값: programming/python-intermediate/parameter-design.md
           - 03. 함수 객체·스코프·클로저: programming/python-intermediate/functions-and-closures.md
           - 04. 데코레이터와 wraps: programming/python-intermediate/decorators-and-wraps.md
+          - 05. 인스턴스·클래스·메서드: programming/python-intermediate/classes-and-methods.md
+          - 06. 데이터 모델과 특수 메서드: programming/python-intermediate/special-methods.md
+          - 07. 데이터 클래스와 구성: programming/python-intermediate/dataclasses-and-composition.md
+          - 08. Iterable·Iterator·Generator: programming/python-intermediate/iterables-and-generators.md
       - Python 심화:
           - 심화 학습 경로: programming/python-advanced/index.md
       - 데이터 사이언스:

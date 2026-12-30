@@ -1,0 +1,13 @@
+same iterator: True
+visit: 1
+visit: 2
+first: (2, 'too long')
+visit: 3
+remaining: [(3, 'also long')]
+error: StopIteration
+reused: []
+visit: 1
+visit: 2
+visit: 3
+recovered: [(2, 'too long'), (3, 'also long')]
+count and report: 2 [2, 3]

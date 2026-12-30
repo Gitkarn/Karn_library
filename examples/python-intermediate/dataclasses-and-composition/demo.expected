@@ -1,0 +1,4 @@
+error: ValueError
+recovered: Report(path='guide.md', findings=[Finding(line=2, code='line-length')])
+independent: [] False
+value: True

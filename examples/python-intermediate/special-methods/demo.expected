@@ -1,0 +1,6 @@
+repr: FindingKey('guide.md', 3, 'heading')
+str: guide.md:3 [heading]
+same: False True True
+foreign: True False
+error: TypeError
+recovered: 1 2
