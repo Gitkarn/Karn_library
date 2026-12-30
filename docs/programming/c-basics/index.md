@@ -10,16 +10,16 @@ title: C 입문 개요
 
 컴파일러 설치와 첫 실행 → 변수와 입출력 → 조건문과 반복문 → 함수와 프로그램 나누기 → 배열과 문자열 → 포인터 기초 → 구조체와 파일 입출력 → 디버깅과 동적 메모리 맛보기. C는 컴파일 단계에서 타입을 확인하지만 메모리와 입출력 오류는 개발자가 직접 챙겨야 하므로, 처음부터 경고 옵션(`-Wall -Wextra -std=c17`)을 켜고 작은 예제를 직접 컴파일·실행하며 익힙니다.
 
-| 강의 | 주제 | 상태 |
-|---|---|---|
-| [00. 컴파일러 설치와 첫 실행](install-and-first-run.md) | `gcc`/`clang`, `-Wall -Wextra -std=c17`, 오류 메시지 읽기 | 공개 |
-| [01. 변수, 기본 자료형, 입출력](variables-and-io.md) | `int`·`double`·`char`, `printf`/`scanf` 기초와 흔한 실수 | 공개 |
-| [02. 조건문과 반복문](conditionals-and-loops.md) | `if`/`else`, `switch`와 fall-through, `for`·`while`·`do-while`, `break`/`continue` | 공개 |
-| [03. 함수와 프로그램 나누기](functions-and-headers.md) | 값 전달, 반환값, 함수 선언·정의, 헤더와 소스 파일 분리 기초 | 공개 |
-| [04. 배열과 문자열 기초](arrays-and-strings.md) | 고정 크기 배열, 경계 밖 접근 UB, 널 종료 문자열(`\0`), `strlen`/`strcmp`/`snprintf` | 공개 |
-| [05. 포인터 첫걸음](pointers-basics.md) | 주소(`&`)와 역참조(`*`), `NULL` 검사, 함수 주소 전달, 배열과 포인터 구분 | 공개 |
-| [06. 구조체와 파일 입출력](structs-and-files.md) | `struct`·`.`/`->`, `fopen`/`fprintf`/`fgets`/`fclose`, 입출력 오류 검사 | 공개 |
-| [07. 디버깅과 동적 메모리 맛보기](debugging-and-malloc.md) | `malloc`/`free`, `NULL` 검사, ASan/UBSan으로 메모리 버그 잡기, 심화 연결 | 공개 |
+| 강의 | 주제 | 난이도 | 선수 지식 |
+|---|---|---|---|
+| [00. 컴파일러 설치와 첫 실행](install-and-first-run.md) | `gcc`/`clang`, `-Wall -Wextra -std=c17`, 오류 메시지 읽기 | 입문 | 선수 지식 없음. 00강에서 소스 파일 저장과 터미널 실행부터 안내한다. |
+| [01. 변수, 기본 자료형, 입출력](variables-and-io.md) | `int`·`double`·`char`, `printf`/`scanf` 기초와 흔한 실수 | 입문 | 입문 00강의 소스 저장, 경고를 켠 컴파일, 실행 파일 실행. |
+| [02. 조건문과 반복문](conditionals-and-loops.md) | `if`/`else`, `switch`와 fall-through, `for`·`while`·`do-while`, `break`/`continue` | 입문 | 입문 01강의 정수 변수, 비교식에 쓸 값, `printf`로 결과 확인하기. |
+| [03. 함수와 프로그램 나누기](functions-and-headers.md) | 값 전달, 반환값, 함수 선언·정의, 헤더와 소스 파일 분리 기초 | 입문 | 입문 01~02강의 타입 있는 변수, 조건 분기, 반복문 안의 지역 변수. |
+| [04. 배열과 문자열 기초](arrays-and-strings.md) | 고정 크기 배열, 경계 밖 접근 UB, 널 종료 문자열(`\0`), `strlen`/`strcmp`/`snprintf` | 입문 | 입문 01~02강의 `char`와 `for` 인덱스, 03강의 함수 호출. |
+| [05. 포인터 첫걸음](pointers-basics.md) | 주소(`&`)와 역참조(`*`), `NULL` 검사, 함수 주소 전달, 배열과 포인터 구분 | 기초 | 입문 03강의 값 전달, 04강의 배열 인덱스와 널 종료 문자열. |
+| [06. 구조체와 파일 입출력](structs-and-files.md) | `struct`·`.`/`->`, `fopen`/`fprintf`/`fgets`/`fclose`, 입출력 오류 검사 | 기초 | 입문 03강의 함수 반환값, 04강의 문자 버퍼, 05강의 주소와 `NULL` 검사. |
+| [07. 디버깅과 동적 메모리 맛보기](debugging-and-malloc.md) | `malloc`/`free`, `NULL` 검사, ASan/UBSan으로 메모리 버그 잡기, 심화 연결 | 기초 | 입문 04~06강의 배열 경계, 역참조, 파일 열기 실패와 닫기 처리. |
 
 ## 기존 C 심화 시리즈와의 연결
 

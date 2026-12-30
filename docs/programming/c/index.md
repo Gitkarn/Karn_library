@@ -8,50 +8,69 @@ C를 처음 배우면 1단계 00강부터, C 기초 문법과 포인터에 익�
 
 단계 안에서 강의 번호 순으로 읽는다. 01~07강은 입문과 다음 단계에 각각 있으므로 단계명을 함께 확인한다.
 
+난이도는 **입문**(첫 실행과 문법), **기초**(배운 문법의 적용), **중급**(여러 개념의 결합), **심화**(수명·동시성·성능 등 겉으로 드러나지 않는 규칙) 순이다. 선수 지식에는 먼저 복습할 개념과 해당 강의를 적었다. 이 표에서 ‘심화’ 뒤의 강의 번호는 2단계부터 이어지는 번호를 가리킨다.
+
 ## 1단계. 입문
 
 강의별 주제와 실습 환경은 [C 입문 개요](../c-basics/index.md)에서 확인한다.
 
-- [00. 컴파일러 설치와 첫 실행](../c-basics/install-and-first-run.md)
-- [01. 변수, 기본 자료형, 입출력](../c-basics/variables-and-io.md)
-- [02. 조건문과 반복문](../c-basics/conditionals-and-loops.md)
-- [03. 함수와 프로그램 나누기](../c-basics/functions-and-headers.md)
-- [04. 배열과 문자열 기초](../c-basics/arrays-and-strings.md)
-- [05. 포인터 첫걸음](../c-basics/pointers-basics.md)
-- [06. 구조체와 파일 입출력](../c-basics/structs-and-files.md)
-- [07. 디버깅과 동적 메모리 맛보기](../c-basics/debugging-and-malloc.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [00. 컴파일러 설치와 첫 실행](../c-basics/install-and-first-run.md) | 입문 | 선수 지식 없음. 00강에서 소스 파일 저장과 터미널 실행부터 안내한다. |
+| [01. 변수, 기본 자료형, 입출력](../c-basics/variables-and-io.md) | 입문 | 입문 00강의 소스 저장, 경고를 켠 컴파일, 실행 파일 실행. |
+| [02. 조건문과 반복문](../c-basics/conditionals-and-loops.md) | 입문 | 입문 01강의 정수 변수, 비교식에 쓸 값, `printf`로 결과 확인하기. |
+| [03. 함수와 프로그램 나누기](../c-basics/functions-and-headers.md) | 입문 | 입문 01~02강의 타입 있는 변수, 조건 분기, 반복문 안의 지역 변수. |
+| [04. 배열과 문자열 기초](../c-basics/arrays-and-strings.md) | 입문 | 입문 01~02강의 `char`와 `for` 인덱스, 03강의 함수 호출. |
+| [05. 포인터 첫걸음](../c-basics/pointers-basics.md) | 기초 | 입문 03강의 값 전달, 04강의 배열 인덱스와 널 종료 문자열. |
+| [06. 구조체와 파일 입출력](../c-basics/structs-and-files.md) | 기초 | 입문 03강의 함수 반환값, 04강의 문자 버퍼, 05강의 주소와 `NULL` 검사. |
+| [07. 디버깅과 동적 메모리 맛보기](../c-basics/debugging-and-malloc.md) | 기초 | 입문 04~06강의 배열 경계, 역참조, 파일 열기 실패와 닫기 처리. |
 
 ## 2단계. 언어 심화
 
 기초 문법과 자료형의 규칙을 더 깊이 살펴본다.
 
-- [01. 자료형과 변수](types-and-variables.md)
-- [02. 연산자와 변환](operators-and-conversions.md)
-- [03. 조건문](conditionals.md)
-- [04. 반복문](loops.md)
-- [05. 함수](functions.md)
-- [06. 배열](arrays.md)
-- [07. 포인터](pointers.md)
-- [08. 문자열](strings.md)
-- [09. 구조체](structs.md)
-- [10. 공용체와 열거형](unions-and-enums.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [01. 자료형과 변수](types-and-variables.md) | 기초 | 입문 01강의 기본 자료형과 초기화, 07강까지의 함수·배열·포인터 기초. |
+| [02. 연산자와 변환](operators-and-conversions.md) | 중급 | 심화 01강의 정수 부호와 폭, 실수형, `sizeof`로 타입 크기 살피기. |
+| [03. 조건문](conditionals.md) | 기초 | 입문 02강의 `if`와 `switch`, 심화 02강의 부호가 다른 정수 비교. |
+| [04. 반복문](loops.md) | 기초 | 심화 02~03강의 비교식과 분기, 입문 02강의 루프 초기값·종료 조건. |
+| [05. 함수](functions.md) | 기초 | 입문 03강의 함수 선언과 값 전달, 심화 01강의 타입, 03강의 분기별 반환. |
+| [06. 배열](arrays.md) | 기초 | 입문 04강의 고정 크기 배열, 심화 04~05강의 반복 인덱스와 매개변수. |
+| [07. 포인터](pointers.md) | 중급 | 심화 05강의 값 전달, 06강의 배열 경계와 함수 매개변수의 배열 표기. |
+| [08. 문자열](strings.md) | 중급 | 심화 06~07강의 배열 길이와 포인터 이동, 입문 04강의 널 종료. |
+| [09. 구조체](structs.md) | 기초 | 입문 06강의 구조체 멤버 접근, 심화 05~07강의 값 전달과 포인터. |
+| [10. 공용체와 열거형](unions-and-enums.md) | 중급 | 심화 01강의 정수 타입, 03강의 `switch`, 09강의 구조체 멤버와 묶음. |
 
 ## 3단계. 메모리·저수준
 
 메모리 수명, 저수준 표현, 빌드와 정의되지 않은 동작을 다룬다.
 
-- [11. 저장 기간과 스코프](storage-duration-and-scope.md)
-- [12. 동적 메모리](dynamic-memory.md)
-- [13. 함수 포인터](function-pointers.md)
-- [14. 전처리기](preprocessor.md)
-- [15. 비트 연산](bit-operations.md)
-- [16. 정렬과 패딩](alignment-and-padding.md)
-- [17. 컴파일과 링킹](compilation-and-linking.md)
-- [18. 정의되지 않은 동작](undefined-behavior.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [11. 저장 기간과 스코프](storage-duration-and-scope.md) | 중급 | 심화 05강의 지역 변수와 반환, 07강의 주소, 입문 03강의 헤더 분리. |
+| [12. 동적 메모리](dynamic-memory.md) | 중급 | 입문 07강의 `malloc`/`free`, 심화 06~07강의 배열과 포인터, 11강의 수명. |
+| [13. 함수 포인터](function-pointers.md) | 중급 | 심화 05강의 함수 선언과 매개변수 타입, 07강의 포인터 선언·간접 접근. |
+| [14. 전처리기](preprocessor.md) | 중급 | 입문 03강의 헤더 포함, 심화 02강의 연산자 우선순위와 05강의 함수 호출. |
+| [15. 비트 연산](bit-operations.md) | 중급 | 심화 01~02강의 부호 있는/없는 정수, 정수 승격과 변환. |
+| [16. 정렬과 패딩](alignment-and-padding.md) | 심화 | 심화 01강의 크기와 표현, 06~07강의 배열·주소, 09강의 구조체 멤버. |
+| [17. 컴파일과 링킹](compilation-and-linking.md) | 중급 | 입문 03강의 헤더와 소스 분리, 심화 11강의 연결성, 14강의 포함 가드. |
+| [18. 정의되지 않은 동작](undefined-behavior.md) | 심화 | 심화 02강의 정수 변환, 06~07강의 경계와 배열 포인터, 11~12강의 수명과 해제. |
 
 ## 4단계. 성능
 
 캐시의 영향을 살펴보고 성능을 측정한다.
 
-- [19. 캐시와 지역성](cache-and-locality.md)
-- [20. 성능 측정](performance-measurement.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [19. 캐시와 지역성](cache-and-locality.md) | 심화 | 심화 04강의 중첩 반복, 06강의 배열 배치, 16강의 객체 크기와 패딩. |
+| [20. 성능 측정](performance-measurement.md) | 심화 | 심화 04강의 반복, 18강의 정의되지 않은 동작, 19강의 순회 순서와 지역성. |
+
+## 다른 과목으로 이어 읽기
+
+| C에서 익힌 내용 | 이어 읽을 강의 |
+|---|---|
+| [입문 04강의 배열](../c-basics/arrays-and-strings.md#한-장-요약)과 [심화 07강의 포인터](pointers.md#핵심-개념) | [C++ 입문 04강](../cpp-basics/vectors-and-containers.md)에서 함수에 길이를 따로 전달하는 C 배열과 크기를 기억하는 `std::vector`를 비교한다. |
+| [입문 06강의 파일 닫기](../c-basics/structs-and-files.md#한-장-요약)와 [심화 12강의 메모리 해제](dynamic-memory.md#핵심-개념) | [C++ 심화 12강 RAII](../cpp/raii.md)에서 자원 정리를 객체 수명에 묶고, [Rust 입문 03강](../rust/ownership-and-move.md)에서 소유자가 스코프를 벗어날 때 값을 정리하는 규칙을 비교한다. |
+| [심화 07강의 주소와 역참조](pointers.md#핵심-개념)와 [11강의 저장 기간](storage-duration-and-scope.md#핵심-개념) | [Rust 입문 04강](../rust/references-and-borrowing.md)에서 참조에 적용되는 빌림과 수명 규칙을 익힌다. |
+| [심화 19~20강의 지역성과 측정](#4단계-성능) | [C++ 심화 29강](../cpp/optimization.md)과 [30강](../cpp/profiling.md)에서 최적화 가설을 세우고 병목을 측정한다. |

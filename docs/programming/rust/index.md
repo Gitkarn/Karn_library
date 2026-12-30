@@ -23,6 +23,16 @@ title: Rust 개요
 | [08. 오류 처리와 `Result`](error-handling-with-result.md) | `panic!`과 `Result`, `unwrap`·`expect`, `?` | 공개 |
 | [09. 모듈, 패키지, `cargo test`](modules-packages-and-tests.md) | `mod`, `pub`, `use`, 크레이트와 패키지, `#[test]` | 공개 |
 
-이 표의 00~09강이 입문 과정의 전부입니다. 중급 과정은 별도로 예정되어 있습니다.
+이 표의 00~09강이 입문 과정의 전부입니다.
+
+## 입문 다음 단계
+
+Rust 중급 과정은 공개 예정입니다. 입문을 마치면 아래 순서로 하나의 작은 프로그램을 완성해 보세요.
+
+1. [03강 소유권과 이동](ownership-and-move.md)과 [04강 참조와 빌림](references-and-borrowing.md)을 복습하고, 값을 읽기만 하는 함수에 참조를 전달합니다.
+2. [08강 오류 처리](error-handling-with-result.md)처럼 실패할 수 있는 입력 변환을 `Result`로 반환합니다.
+3. [09강 모듈과 테스트](modules-packages-and-tests.md)처럼 변환 함수를 모듈로 분리하고 성공·실패 사례를 `cargo test`로 검사합니다.
+
+공개 계획은 [로드맵](../../roadmap.md#예정)에서 확인할 수 있습니다.
 
 강의를 쓰는 규칙은 [강의 템플릿](../../meta/lesson-template.md)에 있습니다.

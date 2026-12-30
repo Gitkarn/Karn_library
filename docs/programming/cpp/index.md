@@ -8,65 +8,86 @@ C++를 처음 배우면 1단계 00강부터, C++ 기초 문법과 표준 컨테�
 
 심화 01~30강 전체에는 실습 해설과 별도로 확인 퀴즈가 있다. 단계 안에서 강의 번호 순으로 읽는다. 01~07강은 입문과 다음 단계에 각각 있으므로 단계명을 함께 확인한다.
 
+난이도는 **입문**(첫 실행과 문법), **기초**(배운 문법의 적용), **중급**(여러 개념의 결합), **심화**(수명·동시성·성능 등 겉으로 드러나지 않는 규칙) 순이다. 선수 지식에는 먼저 복습할 개념과 해당 강의를 적었다. 이 표에서 ‘심화’ 뒤의 강의 번호는 2단계부터 이어지는 번호를 가리킨다.
+
 ## 1단계. 입문
 
 강의별 주제와 실습 환경은 [C++ 입문 개요](../cpp-basics/index.md)에서 확인한다.
 
-- [00. 컴파일러 설치와 첫 실행](../cpp-basics/install-and-first-run.md)
-- [01. 변수, auto, 문자열과 입출력](../cpp-basics/variables-and-io.md)
-- [02. 조건문과 반복문](../cpp-basics/conditionals-and-loops.md)
-- [03. 함수와 참조 기초](../cpp-basics/functions-and-references.md)
-- [04. `std::vector`와 표준 컨테이너 첫걸음](../cpp-basics/vectors-and-containers.md)
-- [05. 클래스와 객체 기초](../cpp-basics/classes-and-objects.md)
-- [06. 표준 알고리즘과 람다 맛보기](../cpp-basics/algorithms-and-lambdas.md)
-- [07. 파일 입출력, 예외, 스마트 포인터 맛보기](../cpp-basics/files-exceptions-and-smart-pointers.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [00. 컴파일러 설치와 첫 실행](../cpp-basics/install-and-first-run.md) | 입문 | 선수 지식 없음. 00강에서 소스 파일 저장과 터미널 실행부터 안내한다. |
+| [01. 변수, auto, 문자열과 입출력](../cpp-basics/variables-and-io.md) | 입문 | 입문 00강의 C++20 소스 컴파일과 실행, 경고와 출력 구분. |
+| [02. 조건문과 반복문](../cpp-basics/conditionals-and-loops.md) | 입문 | 입문 01강의 변수, 비교에 쓰는 값, `std::cout`으로 결과 확인하기. |
+| [03. 함수와 참조 기초](../cpp-basics/functions-and-references.md) | 기초 | 입문 01강의 변수와 `const`, 02강의 분기와 결과를 출력하는 반복문. |
+| [04. `std::vector`와 표준 컨테이너 첫걸음](../cpp-basics/vectors-and-containers.md) | 기초 | 입문 02강의 반복과 조건 검사, 03강의 참조 매개변수와 값 전달. |
+| [05. 클래스와 객체 기초](../cpp-basics/classes-and-objects.md) | 기초 | 입문 01강의 값 초기화, 03강의 함수와 `const` 참조, 04강의 표준 타입 사용. |
+| [06. 표준 알고리즘과 람다 맛보기](../cpp-basics/algorithms-and-lambdas.md) | 기초 | 입문 02강의 비교식, 03강의 함수 호출, 04강의 벡터 순회와 `begin()`/`end()`. |
+| [07. 파일 입출력, 예외, 스마트 포인터 맛보기](../cpp-basics/files-exceptions-and-smart-pointers.md) | 기초 | 입문 03강의 `const` 참조, 04강의 표준 라이브러리 사용, 05강의 스코프 안 객체. |
 
 ## 2단계. 핵심 언어
 
 타입, 함수, 참조와 객체 수명에 적용되는 언어 규칙을 다룬다.
 
-- [01. 타입과 초기화](types-and-initialization.md)
-- [02. const와 constexpr](const-and-constexpr.md)
-- [03. 함수](functions.md)
-- [04. 오버로딩](overloading.md)
-- [05. 참조](references.md)
-- [06. 포인터](pointers.md)
-- [07. 스코프](scope.md)
-- [08. 객체 수명](object-lifetime.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [01. 타입과 초기화](types-and-initialization.md) | 기초 | 입문 01강의 기본 타입과 `auto`, 03강의 값과 참조 매개변수, 04강의 컨테이너. |
+| [02. const와 constexpr](const-and-constexpr.md) | 중급 | 심화 01강의 타입 추론과 초기화, 입문 03강의 `const` 참조와 함수 호출. |
+| [03. 함수](functions.md) | 기초 | 입문 03강의 선언·정의와 기본 인자, 심화 01~02강의 초기화와 `const`. |
+| [04. 오버로딩](overloading.md) | 중급 | 심화 01강의 타입과 초기화, 03강의 함수 시그니처와 기본 인자. |
+| [05. 참조](references.md) | 중급 | 심화 01~02강의 타입과 `const`, 03강의 매개변수·반환 타입. |
+| [06. 포인터](pointers.md) | 중급 | 심화 01강의 초기화, 03강의 매개변수, 05강의 별칭과 참조 수명. |
+| [07. 스코프](scope.md) | 기초 | 입문 02강의 블록과 루프 변수, 심화 03강의 매개변수, 05~06강의 참조와 포인터. |
+| [08. 객체 수명](object-lifetime.md) | 심화 | 심화 05~07강의 참조·포인터와 스코프, 입문 05강의 클래스 객체. |
 
 ## 3단계. 객체·자원
 
 클래스와 생성자, 소멸자를 살펴보고 객체의 수명과 자원 관리를 이어서 학습한다.
 
-- [09. 클래스](classes.md)
-- [10. 생성자](constructors.md)
-- [11. 소멸자](destructors.md)
-- [12. RAII](raii.md)
-- [13. 복사](copying.md)
-- [14. 이동](moving.md)
-- [15. 스마트 포인터](smart-pointers.md)
-- [16. 상속](inheritance.md)
-- [17. 다형성](polymorphism.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [09. 클래스](classes.md) | 중급 | 입문 05강의 멤버와 접근 제어, 심화 02강의 `const`, 08강의 객체 수명. |
+| [10. 생성자](constructors.md) | 중급 | 심화 01강의 초기화, 04강의 오버로딩, 09강의 멤버와 불변식. |
+| [11. 소멸자](destructors.md) | 심화 | 심화 08강의 수명 종료, 09~10강의 멤버와 생성 순서, 입문 07강의 예외 처리. |
+| [12. RAII](raii.md) | 심화 | 입문 07강의 파일·예외, 심화 06강의 포인터, 08·11강의 수명과 소멸 순서. |
+| [13. 복사](copying.md) | 심화 | 심화 05강의 `const T&`, 09~10강의 클래스·생성, 11~12강의 정리와 소유권. |
+| [14. 이동](moving.md) | 심화 | 심화 04~05강의 오버로드와 참조, 12~13강의 단독 소유와 복사 제어. |
+| [15. 스마트 포인터](smart-pointers.md) | 심화 | 심화 06강의 포인터, 11~12강의 소멸과 RAII, 14강의 이동. |
+| [16. 상속](inheritance.md) | 중급 | 심화 09강의 접근 제어, 10~11강의 생성·소멸 순서. |
+| [17. 다형성](polymorphism.md) | 심화 | 심화 05~06강의 기반 참조·포인터 사용, 11강의 가상 소멸자, 16강의 상속. |
 
 ## 4단계. 템플릿·표준 라이브러리
 
 템플릿과 Concepts부터 STL 컨테이너, 알고리즘, 예외와 Ranges까지 학습한다.
 
-- [18. 템플릿](templates.md)
-- [19. Concepts](concepts.md)
-- [20. STL 컨테이너](stl-containers.md)
-- [21. 반복자](iterators.md)
-- [22. 알고리즘](algorithms.md)
-- [23. 람다](lambdas.md)
-- [24. 예외](exceptions.md)
-- [25. Ranges](ranges.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [18. 템플릿](templates.md) | 중급 | 심화 01강의 타입 추론, 03~04강의 함수 선언과 오버로딩. |
+| [19. Concepts](concepts.md) | 심화 | 심화 02강의 컴파일 타임 평가, 04강의 오버로드 선택, 18강의 템플릿 매개변수. |
+| [20. STL 컨테이너](stl-containers.md) | 중급 | 입문 04강의 벡터와 맵, 심화 08강의 수명, 14·18강의 이동과 타입 매개변수. |
+| [21. 반복자](iterators.md) | 중급 | 심화 06강의 포인터, 08강의 수명, 20강의 컨테이너 순회와 변경. |
+| [22. 알고리즘](algorithms.md) | 중급 | 입문 06강의 정렬·탐색, 심화 20~21강의 컨테이너와 반열린 반복자 구간. |
+| [23. 람다](lambdas.md) | 중급 | 심화 03·05강의 함수·참조, 08강의 수명, 22강의 비교 함수와 조건 함수. |
+| [24. 예외](exceptions.md) | 심화 | 입문 07강의 `try`/`catch`, 심화 11~12강의 스택 풀기와 RAII, 14강의 이동. |
+| [25. Ranges](ranges.md) | 심화 | 심화 19강의 Concepts, 21~23강의 반복자·알고리즘·람다와 캡처 수명. |
 
 ## 5단계. 동시성·성능
 
 스레드와 메모리 모델을 익히고 최적화와 프로파일링을 살펴본다.
 
-- [26. 스레드](threads.md)
-- [27. Atomics](atomics.md)
-- [28. 메모리 모델](memory-model.md)
-- [29. 최적화](optimization.md)
-- [30. 프로파일링](profiling.md)
+| 강의 | 난이도 | 선수 지식 |
+|---|---|---|
+| [26. 스레드](threads.md) | 심화 | 심화 08·12강의 수명과 정리, 15강의 소유권, 23강의 람다 캡처. |
+| [27. Atomics](atomics.md) | 심화 | 심화 26강의 스레드·공유 상태와 뮤텍스, 비원자적 공유 접근의 데이터 경쟁. |
+| [28. 메모리 모델](memory-model.md) | 심화 | 심화 26~27강의 데이터 경쟁, 원자적 읽기·쓰기와 읽기-수정-쓰기. |
+| [29. 최적화](optimization.md) | 심화 | 심화 08강의 객체 수명, 20~22강의 컨테이너 배치와 순회, 27~28강의 공유 상태. |
+| [30. 프로파일링](profiling.md) | 심화 | 심화 20~22강의 컨테이너·알고리즘, 29강의 최적화 가설과 측정 기준. |
+
+## 다른 과목으로 이어 읽기
+
+| C++에서 익힌 내용 | 이어 읽을 강의 |
+|---|---|
+| [입문 04강의 컨테이너](../cpp-basics/vectors-and-containers.md#한-장-요약)와 [심화 06강의 포인터](pointers.md#핵심-개념) | [C 심화 06강](../c/arrays.md)과 [07강](../c/pointers.md)에서 배열의 크기 정보가 함수 호출에서 어떻게 달라지는지 살펴본다. |
+| [심화 12강의 RAII](raii.md#핵심-개념) | [C 입문 06강](../c-basics/structs-and-files.md)과 [C 심화 12강](../c/dynamic-memory.md)에서 `fclose`와 `free`를 호출할 위치를 추적해 객체가 맡는 정리 책임을 확인한다. |
+| [심화 14강의 이동](moving.md#핵심-개념)과 [15강의 스마트 포인터](smart-pointers.md#핵심-개념) | [Rust 입문 03강의 소유권·이동](../rust/ownership-and-move.md)과 [04강의 빌림](../rust/references-and-borrowing.md)에서 이동 후 원본 사용과 공유·가변 참조 규칙을 비교한다. |
+| [심화 29~30강의 최적화와 프로파일링](#5단계-동시성성능) | [C 심화 19강](../c/cache-and-locality.md)과 [20강](../c/performance-measurement.md)을 보면서 같은 연산을 수행하는 배열 순회 순서의 비용을 비교한다. |
