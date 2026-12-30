@@ -124,6 +124,12 @@ nav:
           - 13. Rc·RefCell: programming/rust-intermediate/rc-and-refcell.md
           - 14. 테스트·문서화: programming/rust-intermediate/testing-and-documentation.md
           - 15. CLI 종합 프로젝트: programming/rust-intermediate/word-frequency-cli.md
+      - Rust 심화:
+          - 심화 개요: programming/rust-advanced/index.md
+          - 01. 메모리 배치·정렬: programming/rust-advanced/memory-layout-and-alignment.md
+          - 02. Drop과 자원 관리: programming/rust-advanced/drop-and-resource-management.md
+          - 03. Cell·RefCell 내부 가변성: programming/rust-advanced/cell-and-refcell.md
+          - 04. Send·Sync: programming/rust-advanced/send-and-sync.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

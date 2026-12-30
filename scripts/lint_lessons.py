@@ -23,10 +23,12 @@ ROOT = Path(__file__).resolve().parents[1]
 TRACKS = {"python": (ROOT / "docs/programming/python", ROOT / "examples/python"),
           "rust": (ROOT / "docs/programming/rust", ROOT / "examples/rust"),
           "rust-intermediate": (ROOT / "docs/programming/rust-intermediate", ROOT / "examples/rust-intermediate"),
+          "rust-advanced": (ROOT / "docs/programming/rust-advanced", ROOT / "examples/rust-advanced"),
           "data-science": (ROOT / "docs/programming/data-science", ROOT / "examples/data-science"),
           "c-basics": (ROOT / "docs/programming/c-basics", ROOT / "examples/c-basics"),
           "cpp-basics": (ROOT / "docs/programming/cpp-basics", ROOT / "examples/cpp-basics")}
-SOURCE_EXT = {"python": "py", "rust": "rs", "rust-intermediate": "rs", "data-science": "py", "c-basics": "c", "cpp-basics": "cpp"}  # 트랙의 예제 소스 확장자
+SOURCE_EXT = {"python": "py", "rust": "rs", "rust-intermediate": "rs", "rust-advanced": "rs",
+              "data-science": "py", "c-basics": "c", "cpp-basics": "cpp"}  # 트랙의 예제 소스 확장자
 MIN_KB, MAX_KB = 5, 10
 MAX_READ_BYTES = 200 * 1024  # 이보다 큰 파일은 읽지 않고 크기 오류만 보고한다
 MAX_INLINE_LINES = 8  # 파일 포함 없이 본문에 직접 쓸 수 있는 코드 블록의 최대 줄 수
@@ -38,7 +40,7 @@ REQUIRED_EXAMPLES = ("demo.{ext}", "demo.expected", "practice_starter.{ext}", "p
 REQUIRED_CARGO_FILES = {
     "testing-and-documentation": ("Cargo.toml", "Cargo.lock", "src/lib.rs", "tests/public_api.rs"),
     "word-frequency-cli": ("Cargo.toml", "Cargo.lock", "src/lib.rs", "src/main.rs", "tests/cli.rs",
-                           "fixtures/sample.txt", "fixtures/sample.expected"),
+                           "fixtures/sample.csv", "fixtures/sample.expected"),
 }
 # 이 줄로 시작하는 문장은 강의마다 값이 달라도 형식이 같아 중복 검사에서 뺀다.
 DUP_EXEMPT_PREFIX = ("예상 소요",)

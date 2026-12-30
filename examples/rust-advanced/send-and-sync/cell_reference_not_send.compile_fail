@@ -1,0 +1,4 @@
+E0277
+&Cell<u32>
+cannot be sent between threads safely
+trait `Sync` is not implemented for `Cell<u32>`

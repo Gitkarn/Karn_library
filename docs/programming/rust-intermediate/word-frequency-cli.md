@@ -64,13 +64,13 @@
 
 ```bash
 project=examples/rust-intermediate/word-frequency-cli
-cargo run --quiet --locked --manifest-path "$project/Cargo.toml" -- "$project/fixtures/sample.txt"
+cargo run --quiet --locked --manifest-path "$project/Cargo.toml" -- "$project/fixtures/sample.csv"
 ```
 
-입력 파일과 표준 출력입니다. 각 출력 줄에서 숫자와 단어 사이에는 탭 한 개가 있습니다.
+프로그램은 예시 CSV를 UTF-8 텍스트로 읽습니다. 출력에서 숫자와 단어 사이에는 탭 한 개가 있습니다.
 
 ```text
---8<-- "examples/rust-intermediate/word-frequency-cli/fixtures/sample.txt"
+--8<-- "examples/rust-intermediate/word-frequency-cli/fixtures/sample.csv"
 ```
 
 ```text
@@ -171,7 +171,7 @@ cp -R "$project"/{Cargo.toml,Cargo.lock,src,tests,fixtures} "$work/"
 - 경로와 본문 인코딩을 따로 처리하고 읽기·변환 오류에 경로를 포함합니다.
 - 라이브러리에서 토큰을 세고 두 정렬 기준으로 반복 가능한 결과를 만듭니다.
 - 실행 파일의 성공과 실패를 출력 채널 및 종료 상태로 검사합니다.
-- [Rust 중급 학습 경로](index.md#학습-경로)에서 프로젝트에 사용한 주제를 복습할 수 있습니다.
+- [중급 복습](index.md#학습-경로) · [Rust 심화 시작](../rust-advanced/index.md)
 
 ## 더 읽기
 

@@ -13,7 +13,7 @@ stdin is the sibling <name>.stdin (UTF-8) if it exists, otherwise empty, so
 input() never waits for a terminal.
 data-science is run like python (examples/data-science/<lesson>/*.py) but needs the numpy, pandas and scikit-learn versions pinned in
 requirements-data.txt; a missing or different one is a FAILURE, not a skip (other tracks never import them).
-rust and rust-intermediate run every examples/<track>/<lesson>/*.rs: rustc --edition 2024 -D warnings, then the same checks as python
+rust, rust-intermediate and rust-advanced run every examples/<track>/<lesson>/*.rs: rustc --edition 2024 -D warnings, then the same checks as python
 (exit 0, empty stderr, stdout == <name>.expected, stdin from <name>.stdin, 10 second limit, 60 second build limit).
 Two more kinds of file replace <name>.expected: <name>.compile_fail lists, one per line, substrings that rustc's
 stderr must contain (an error code such as E0382, a core phrase); rustc must fail and no other error code or
@@ -107,8 +107,9 @@ def check_output(source, stdout):
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
 RUST_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err")
 MARKERS = {"python": (".expected",), "data-science": (".expected",), "rust": RUST_MARKERS,
-           "rust-intermediate": RUST_MARKERS, "c-basics": (".expected",), "cpp-basics": (".expected",)}
-COMPANIONS = {"rust": (".test",), "rust-intermediate": (".test",)}  # allowed only next to .expected
+           "rust-intermediate": RUST_MARKERS, "rust-advanced": RUST_MARKERS,
+           "c-basics": (".expected",), "cpp-basics": (".expected",)}
+COMPANIONS = {track: (".test",) for track in ("rust", "rust-intermediate", "rust-advanced")}
 ALL_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err", ".test", ".stdin")
 
 
@@ -354,6 +355,7 @@ TRACKS["rust-intermediate"] = (
     ),
     run_rust,
 )
+TRACKS["rust-advanced"] = (lambda: collect_rust("rust-advanced"), run_rust)
 TRACKS["c-basics"] = (lambda: collect_lessons("c-basics", "c"), lambda source, tmp, sanitize: run_compiled_basics("cc", "c17", source, tmp, sanitize))
 TRACKS["cpp-basics"] = (lambda: collect_lessons("cpp-basics", "cpp"), lambda source, tmp, sanitize: run_compiled_basics("c++", "c++20", source, tmp, sanitize))
 

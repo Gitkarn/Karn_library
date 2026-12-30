@@ -180,6 +180,7 @@ rustc --edition 2024 -D warnings target/practice.rs --out-dir target
 - `RefCell`의 가드로 빌리며, 여러 읽기와 단독 쓰기를 실행 중에 구분합니다.
 - `try_borrow_mut`으로 충돌을 값으로 받고, 읽기 가드를 모두 반납한 뒤 쓰기를 재시도합니다.
 - [14강 테스트·문서화](testing-and-documentation.md)에서 성공과 실패를 세 종류의 테스트로 검사합니다.
+- [심화 03강 Cell·RefCell 내부 가변성](../rust-advanced/cell-and-refcell.md)에서 값 교체와 런타임 빌림을 비교합니다.
 
 ## 더 읽기
 

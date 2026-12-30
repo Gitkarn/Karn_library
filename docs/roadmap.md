@@ -25,7 +25,9 @@
 
 <span id="현재-구성-문서-버전-v050"></span>
 
-## 현재 구성 (문서 버전 v0.5.7)
+<span id="현재-구성-문서-버전-v057"></span>
+
+## 현재 구성 (문서 버전 v0.5.8)
 
 문서 버전은 강의 편집본의 버전이다. 사이트의 저장소 배지는 GitHub의 최신 정식 릴리스 버전을 표시한다.
 
@@ -35,6 +37,7 @@
 | [데이터 사이언스 입문](programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](programming/rust/index.md) | 10강 | 00~09강 |
 | [Rust 중급](programming/rust-intermediate/index.md) | 15강 공개 | [준비 실습](programming/rust-intermediate/preparation.md), [01강 소유권·이동 심화](programming/rust-intermediate/ownership-and-partial-moves.md), [02강 참조·라이프타임](programming/rust-intermediate/references-and-lifetimes.md), [03강 제네릭](programming/rust-intermediate/generics.md), [04강 Trait·다형성](programming/rust-intermediate/traits-and-polymorphism.md), [05강 Trait Bound·where](programming/rust-intermediate/trait-bounds-and-where.md), [06강 패턴 매칭](programming/rust-intermediate/pattern-matching.md), [07강 클로저](programming/rust-intermediate/closures.md), [08강 Iterator](programming/rust-intermediate/iterators.md), [09강 컬렉션 성능](programming/rust-intermediate/collection-performance.md), [10강 문자열 UTF-8](programming/rust-intermediate/strings-and-utf8.md), [11강 사용자 정의 오류](programming/rust-intermediate/custom-errors.md), [12강 Box](programming/rust-intermediate/box.md), [13강 Rc·RefCell](programming/rust-intermediate/rc-and-refcell.md), [14강 테스트·문서화](programming/rust-intermediate/testing-and-documentation.md), [15강 CLI 종합 프로젝트](programming/rust-intermediate/word-frequency-cli.md) |
+| [Rust 심화](programming/rust-advanced/index.md) | 4강 공개 | [01강 메모리 배치·정렬](programming/rust-advanced/memory-layout-and-alignment.md) → [02강 Drop과 자원 관리](programming/rust-advanced/drop-and-resource-management.md) → [03강 Cell·RefCell 내부 가변성](programming/rust-advanced/cell-and-refcell.md) → [04강 Send·Sync](programming/rust-advanced/send-and-sync.md) · 05~15강 예정 |
 | [C](programming/c/index.md) | 28강 | 입문 8강(00~07) → 언어 심화·메모리·저수준·성능 20강(01~20) |
 | [C++](programming/cpp/index.md) | 38강 | 입문 8강(00~07) → 핵심 언어부터 동시성·성능까지 30강(01~30강 심화) |
 
@@ -52,3 +55,7 @@
 ## Rust 중급 프로젝트
 
 Rust 중급은 15강 CLI 종합 프로젝트에서 UTF-8 파일의 단어 빈도를 집계하고 실행 파일을 테스트하며 마무리한다. 강의별 목표, 선수 지식, 실습 결과는 [중급 학습 경로](programming/rust-intermediate/index.md#학습-경로)에서 확인할 수 있다.
+
+## Rust 심화
+
+[Rust 심화 학습 경로](programming/rust-advanced/index.md#학습-경로)에는 공개한 01~04강과 05~15강의 예정 주제가 있다. 중급 CLI 프로젝트 이후에 메모리 배치, 자원 관리, 내부 가변성과 스레드 경계의 타입 조건을 익힌다.

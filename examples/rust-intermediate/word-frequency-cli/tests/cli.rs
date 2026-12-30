@@ -42,7 +42,7 @@ impl Drop for ScratchDir {
 // --8<-- [start:success]
 #[test]
 fn prints_sorted_utf8_counts() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/sample.txt");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/sample.csv");
     let output = run(&[path.as_os_str()]);
     assert!(output.status.success());
     assert_eq!(output.stdout, include_bytes!("../fixtures/sample.expected"));

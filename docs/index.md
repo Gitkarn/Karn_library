@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.5.7**
+**프로그래밍 강의 모음 · 문서 버전 v0.5.8**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -29,6 +29,12 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
     [준비 실습](programming/rust-intermediate/preparation.md) → [01강 소유권·이동 심화](programming/rust-intermediate/ownership-and-partial-moves.md) → [02강 참조·라이프타임](programming/rust-intermediate/references-and-lifetimes.md) → [03강 제네릭](programming/rust-intermediate/generics.md) → [04강 Trait·다형성](programming/rust-intermediate/traits-and-polymorphism.md) → [05강 Trait Bound·where](programming/rust-intermediate/trait-bounds-and-where.md) → [06강 패턴 매칭](programming/rust-intermediate/pattern-matching.md) → [07강 클로저](programming/rust-intermediate/closures.md) → [08강 Iterator](programming/rust-intermediate/iterators.md) → [09강 컬렉션 성능](programming/rust-intermediate/collection-performance.md) → [10강 문자열 UTF-8](programming/rust-intermediate/strings-and-utf8.md) → [11강 사용자 정의 오류](programming/rust-intermediate/custom-errors.md) → [12강 Box](programming/rust-intermediate/box.md) → [13강 Rc·RefCell](programming/rust-intermediate/rc-and-refcell.md) → [14강 테스트·문서화](programming/rust-intermediate/testing-and-documentation.md) → [15강 CLI 종합 프로젝트](programming/rust-intermediate/word-frequency-cli.md)
 
     [Rust 중급 학습 순서](programming/rust-intermediate/index.md)
+
+- **Rust 심화 · 01~04강 공개**
+
+    [01강 메모리 배치·정렬](programming/rust-advanced/memory-layout-and-alignment.md) → [02강 Drop과 자원 관리](programming/rust-advanced/drop-and-resource-management.md) → [03강 Cell·RefCell 내부 가변성](programming/rust-advanced/cell-and-refcell.md) → [04강 Send·Sync](programming/rust-advanced/send-and-sync.md)
+
+    [Rust 심화 학습 순서](programming/rust-advanced/index.md)
 
 - **C · C17 · 28강**
 

@@ -29,3 +29,7 @@ Rust 1.85 이상(에디션 2024)과 Cargo가 필요합니다. [중급 준비 실
 | [13. Rc·RefCell](rc-and-refcell.md) | `Rc`의 단일 스레드 공유 소유권과 `RefCell`의 런타임 빌림 검사를 구분한다. | 중급 01~02강 소유권과 참조, 12강 `Box`. | 두 소유자가 공유하는 값을 갱신하고 `try_borrow_mut`으로 빌림 충돌을 감지한다. | 공개 |
 | [14. 테스트·문서화](testing-and-documentation.md) | 단위·통합·문서 테스트의 역할을 구분하고 공개 API의 사용 예를 문서에 담는다. | 입문 09강 모듈과 `cargo test`, 중급 11강 사용자 정의 오류. | 라이브러리에서 성공·실패 단위 테스트, 통합 테스트, `///` 예제를 작성해 `cargo test`로 실행한다. | 공개 |
 | [15. CLI 종합 프로젝트](word-frequency-cli.md) | 인자 파싱, 파일 처리, 결과 출력, 오류 보고를 나누고 전체 동작을 검증한다. | 중급 08~11강 순회·컬렉션·문자열·오류, 14강 테스트와 문서. | UTF-8 텍스트 파일을 읽어 단어 빈도를 출력하는 CLI를 완성하고 정상 입력과 파일 열기 실패를 통합 테스트한다. | 공개 |
+
+## 중급 다음 단계
+
+[15강 CLI 종합 프로젝트](word-frequency-cli.md)를 마쳤다면 [Rust 심화 개요](../rust-advanced/index.md)로 이어갑니다. [심화 01강 메모리 배치·정렬](../rust-advanced/memory-layout-and-alignment.md)에서 구조체가 메모리에 놓이는 규칙을, [심화 02강 Drop과 자원 관리](../rust-advanced/drop-and-resource-management.md)에서 자원 정리 시점을 확인합니다. [중급 13강](rc-and-refcell.md)의 공유 소유권과 빌림은 [심화 03강 Cell·RefCell 내부 가변성](../rust-advanced/cell-and-refcell.md)과 [심화 04강 Send·Sync](../rust-advanced/send-and-sync.md)로 이어집니다.

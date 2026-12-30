@@ -82,7 +82,7 @@ search:
 
 ### Rust 예제 (`examples/rust/<강의 슬러그>/`)
 
-입문 강의는 `examples/rust/<강의 슬러그>/`, 중급 강의는 `examples/rust-intermediate/<강의 슬러그>/`에 예제를 둡니다. 중급 준비 실습의 `prepare/` 프로젝트는 별도로 `cargo test`로 검사합니다.
+입문 강의는 `examples/rust/<강의 슬러그>/`, 중급 강의는 `examples/rust-intermediate/<강의 슬러그>/`, 심화 강의는 `examples/rust-advanced/<강의 슬러그>/`에 예제를 둡니다. 중급 준비 실습의 `prepare/` 프로젝트는 별도로 `cargo test`로 검사합니다.
 
 Rust 입문은 다른 언어를 알고 있다고 가정하지 않는 **독립 트랙**입니다. 다른 언어와의 대응·비교 서술은 쓰지 않습니다(그런 비교는 중급 이후에 별도 절로 다룹니다). 위 표의 파일은 확장자만 `.rs`로 바뀝니다(`demo.rs`, `practice_starter.rs`, `practice_solution.rs`, `quiz_check.rs`와 각각의 `.expected`). 린터가 트랙의 소스 확장자(`SOURCE_EXT`)로 일곱 파일을 확인합니다.
 
