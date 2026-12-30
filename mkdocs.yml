@@ -119,6 +119,8 @@ nav:
           - 08. Iterator: programming/rust-intermediate/iterators.md
           - 09. 컬렉션 성능: programming/rust-intermediate/collection-performance.md
           - 10. 문자열 UTF-8: programming/rust-intermediate/strings-and-utf8.md
+          - 11. 사용자 정의 오류: programming/rust-intermediate/custom-errors.md
+          - 12. Box: programming/rust-intermediate/box.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

@@ -1,0 +1,4 @@
+accepts_normal_values_and_both_limits ... ok
+parse_failure_keeps_its_cause_and_display ... ok
+validation_failure_keeps_value_without_cause ... ok
+test result: ok. 3 passed

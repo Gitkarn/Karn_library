@@ -202,7 +202,7 @@ rustc --edition 2024 -D warnings examples/rust-intermediate/strings-and-utf8/pra
 
 - `len()`은 바이트를, `chars()`는 스칼라를 다룹니다. 결합 문자는 여러 스칼라가 한 자소 군집을 이루는 예입니다.
 - `char_indices()`의 시작 위치와 `len_utf8()`을 더해 스칼라 끝을 찾고, 예산을 넘지 않는 마지막 끝을 `get`에 전달합니다.
-- 다음 11강 사용자 정의 오류는 집필 예정입니다. [중급 학습 경로](index.md#학습-경로)에서 이후 내용을 확인할 수 있습니다.
+- 다음 [11강 사용자 정의 오류](custom-errors.md)에서는 문자열을 수량으로 변환하고 변환 실패와 검증 실패를 구분합니다.
 
 ## 더 읽기
 

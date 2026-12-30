@@ -47,4 +47,4 @@ cargo test --locked --manifest-path "$work/Cargo.toml"
 
     `trim()` 뒤에 빈 문자열이 남습니다. `u32`로 읽을 숫자가 없으므로 `parse`는 `Err`를 돌려줍니다.
 
-실습을 마쳤으면 [01강 소유권·이동 심화](ownership-and-partial-moves.md)에서 주문 라벨과 수량을 구조체로 묶어 봅니다. 전체 순서는 [중급 학습 경로](index.md#학습-경로)에서 확인합니다.
+실습을 마쳤으면 [01강 소유권·이동 심화](ownership-and-partial-moves.md)에서 주문 라벨과 수량을 구조체로 묶어 봅니다. 이 수량 파서는 [11강 사용자 정의 오류](custom-errors.md)에서 주문 범위를 검사하도록 확장합니다. 전체 순서는 [중급 학습 경로](index.md#학습-경로)에서 확인합니다.
