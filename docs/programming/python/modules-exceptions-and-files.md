@@ -145,7 +145,7 @@ python3 examples/python/modules-exceptions-and-files/demo.py
     - `"w"`로 열어 기존 내용을 날린다.
     - `except:`로 모든 오류를 삼켜 버그를 숨긴다.
 
-입문 8강을 마쳤습니다. 다음 과정은 [NumPy 입문](../data-science/index.md)입니다.
+[Python 중급](../python-intermediate/index.md) · [데이터 입문](../data-science/index.md)
 
 ## 더 읽기
 

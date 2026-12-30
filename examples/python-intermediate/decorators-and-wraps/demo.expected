@@ -1,0 +1,6 @@
+함수 정보: title 제목을 만든다.
+시그니처: (text, /, *, suffix='!')
+호출: title
+잘못된 호출: TypeError
+호출: title
+복구: Draft?

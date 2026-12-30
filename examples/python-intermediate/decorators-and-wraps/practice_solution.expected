@@ -1,0 +1,3 @@
+render (text, /, *, suffix) draft?
+DRAFT ['outer', 'inner', 'end']
+ValueError ['outer', 'inner', 'end']

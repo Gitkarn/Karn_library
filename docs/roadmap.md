@@ -27,13 +27,17 @@
 
 <span id="현재-구성-문서-버전-v057"></span>
 
-## 현재 구성 (문서 버전 v0.5.11)
+<span id="현재-구성-문서-버전-v0511"></span>
+
+## 현재 구성 (문서 버전 v0.6.0)
 
 문서 버전은 강의 편집본의 버전이다. 사이트의 저장소 배지는 GitHub의 최신 정식 릴리스 버전을 표시한다.
 
 | 트랙 | 강의 | 비고 |
 |---|---|---|
 | [Python 입문](programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
+| [Python 중급](programming/python-intermediate/index.md) | 15강 중 4강 공개 | 객체·함수 설계부터 문서 검사 CLI까지 |
+| [Python 심화](programming/python-advanced/index.md) | 10강 집필 예정 | 객체 모델·비동기·성능과 동시 문서 검사기 |
 | [데이터 사이언스 입문](programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](programming/rust/index.md) | 10강 | 00~09강 |
 | [Rust 중급](programming/rust-intermediate/index.md) | 15강 공개 | [준비 실습](programming/rust-intermediate/preparation.md), [01강 소유권·이동 심화](programming/rust-intermediate/ownership-and-partial-moves.md), [02강 참조·라이프타임](programming/rust-intermediate/references-and-lifetimes.md), [03강 제네릭](programming/rust-intermediate/generics.md), [04강 Trait·다형성](programming/rust-intermediate/traits-and-polymorphism.md), [05강 Trait Bound·where](programming/rust-intermediate/trait-bounds-and-where.md), [06강 패턴 매칭](programming/rust-intermediate/pattern-matching.md), [07강 클로저](programming/rust-intermediate/closures.md), [08강 Iterator](programming/rust-intermediate/iterators.md), [09강 컬렉션 성능](programming/rust-intermediate/collection-performance.md), [10강 문자열 UTF-8](programming/rust-intermediate/strings-and-utf8.md), [11강 사용자 정의 오류](programming/rust-intermediate/custom-errors.md), [12강 Box](programming/rust-intermediate/box.md), [13강 Rc·RefCell](programming/rust-intermediate/rc-and-refcell.md), [14강 테스트·문서화](programming/rust-intermediate/testing-and-documentation.md), [15강 CLI 종합 프로젝트](programming/rust-intermediate/word-frequency-cli.md) |

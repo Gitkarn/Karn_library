@@ -1,0 +1,5 @@
+공유 기본값: ['open', 'close'] ['open', 'close']
+호출별 목록: ['open'] ['close']
+잘못된 호출: TypeError
+복구: ['save']
+같은 목록: True

@@ -1,0 +1,6 @@
+동일성: True False
+처음 값: True True
+얕은 복사 뒤: ['todo', 'doing']
+스냅샷: ['todo']
+복구 뒤 원본: ['todo', 'doing']
+복구 뒤 편집본: ['todo', 'doing', 'done']

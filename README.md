@@ -2,13 +2,15 @@
 
 한국어로 쓴 공개 프로그래밍 강의 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
 
-문서 버전은 v0.5.11이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
+문서 버전은 v0.6.0이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
 
 ## 강의 목차
 
 | 트랙 | 강의 | 비고 |
 |---|---|---|
 | [Python 입문](docs/programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
+| [Python 중급](docs/programming/python-intermediate/index.md) | 15강 중 4강 공개 | 객체·함수 설계부터 문서 검사 CLI까지 |
+| [Python 심화](docs/programming/python-advanced/index.md) | 10강 집필 예정 | 객체 모델·비동기·성능과 동시 문서 검사기 |
 | [데이터 사이언스 입문](docs/programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](docs/programming/rust/index.md) | 10강 | 00~09강 |
 | [Rust 중급](docs/programming/rust-intermediate/index.md) | 15강 공개 | [준비 실습](docs/programming/rust-intermediate/preparation.md) → [01강 소유권·이동 심화](docs/programming/rust-intermediate/ownership-and-partial-moves.md) → [02강 참조·라이프타임](docs/programming/rust-intermediate/references-and-lifetimes.md) → [03강 제네릭](docs/programming/rust-intermediate/generics.md) → [04강 Trait·다형성](docs/programming/rust-intermediate/traits-and-polymorphism.md) → [05강 Trait Bound·where](docs/programming/rust-intermediate/trait-bounds-and-where.md) → [06강 패턴 매칭](docs/programming/rust-intermediate/pattern-matching.md) → [07강 클로저](docs/programming/rust-intermediate/closures.md) → [08강 Iterator](docs/programming/rust-intermediate/iterators.md) → [09강 컬렉션 성능](docs/programming/rust-intermediate/collection-performance.md) → [10강 문자열 UTF-8](docs/programming/rust-intermediate/strings-and-utf8.md) → [11강 사용자 정의 오류](docs/programming/rust-intermediate/custom-errors.md) → [12강 Box](docs/programming/rust-intermediate/box.md) → [13강 Rc·RefCell](docs/programming/rust-intermediate/rc-and-refcell.md) → [14강 테스트·문서화](docs/programming/rust-intermediate/testing-and-documentation.md) → [15강 CLI 종합 프로젝트](docs/programming/rust-intermediate/word-frequency-cli.md) |

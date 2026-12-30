@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.5.11**
+**프로그래밍 강의 모음 · 문서 버전 v0.6.0**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -11,6 +11,18 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
     프로그래밍이 처음인 독자를 위한 입문. 값에서 파일까지.
 
     [Python 입문 시작](programming/python/index.md)
+
+- **Python 중급 · 15강 중 4강 공개**
+
+    객체 복사, 인자 설계, 클로저, 데코레이터부터 시작한다.
+
+    [Python 중급 시작](programming/python-intermediate/index.md)
+
+- **Python 심화 · 10강 집필 예정**
+
+    객체 모델, 비동기, 성능 측정과 동시 문서 검사 프로젝트.
+
+    [Python 심화 학습 경로](programming/python-advanced/index.md)
 
 - **데이터 사이언스 입문 · 25강**
 
