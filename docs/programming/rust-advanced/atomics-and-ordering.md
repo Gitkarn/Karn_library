@@ -179,7 +179,7 @@ rustc --edition 2024 -D warnings target/practice.rs --out-dir target
 
 - 단일 카운터의 합산은 원자적 갱신과 합류 이후의 최종 읽기로 표현합니다.
 - 다른 데이터를 공개할 때는 같은 플래그에 Release로 저장한 값을 Acquire가 읽는지 확인합니다.
-- [Rust 심화 학습 경로](index.md#공개-예정)에서 09강 이후 공개 예정인 주제를 확인합니다.
+- [09강 async·await와 지연 실행](async-and-await.md)에서 Future를 만들고 첫 poll로 실행을 시작합니다.
 
 ## 더 읽기
 

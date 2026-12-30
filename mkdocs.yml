@@ -134,6 +134,10 @@ nav:
           - 06. Arc·Mutex로 공유 상태 다루기: programming/rust-advanced/arc-and-mutex.md
           - 07. mpsc 채널의 송신과 수신 종료: programming/rust-advanced/mpsc-channels.md
           - 08. Atomic 카운터와 메모리 순서: programming/rust-advanced/atomics-and-ordering.md
+          - 09. async·await와 지연 실행: programming/rust-advanced/async-and-await.md
+          - 10. Future·Pin·Waker와 실행기: programming/rust-advanced/future-pin-and-waker.md
+          - 11. macro_rules! 위생과 평가 횟수: programming/rust-advanced/macro-rules.md
+          - 12. unsafe 안전 계약과 안전한 API 경계: programming/rust-advanced/unsafe-contracts.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

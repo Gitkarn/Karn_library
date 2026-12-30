@@ -1,0 +1,3 @@
+tests::early_and_repeated_wakes_are_coalesced_and_ready_ends_polling ... ok
+tests::external_wake_after_pending_schedules_another_poll ... ok
+test result: ok. 2 passed

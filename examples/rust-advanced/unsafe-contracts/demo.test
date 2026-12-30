@@ -1,0 +1,3 @@
+tests::edges_and_out_of_bounds ... ok
+tests::empty_and_zero_sized_elements ... ok
+test result: ok. 2 passed
