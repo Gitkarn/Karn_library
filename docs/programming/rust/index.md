@@ -27,12 +27,12 @@ title: Rust 개요
 
 ## 입문 다음 단계
 
-Rust 중급 과정은 공개 예정입니다. 입문을 마치면 아래 순서로 하나의 작은 프로그램을 완성해 보세요.
+입문을 마치면 [중급 준비 실습](../rust-intermediate/preparation.md)에서 아래 내용을 하나의 작은 라이브러리로 복습합니다.
 
 1. [03강 소유권과 이동](ownership-and-move.md)과 [04강 참조와 빌림](references-and-borrowing.md)을 복습하고, 값을 읽기만 하는 함수에 참조를 전달합니다.
 2. [08강 오류 처리](error-handling-with-result.md)처럼 실패할 수 있는 입력 변환을 `Result`로 반환합니다.
 3. [09강 모듈과 테스트](modules-packages-and-tests.md)처럼 변환 함수를 모듈로 분리하고 성공·실패 사례를 `cargo test`로 검사합니다.
 
-공개 계획은 [로드맵](../../roadmap.md#예정)에서 확인할 수 있습니다.
+[Rust 중급 개요](../rust-intermediate/index.md)에서 01~15강의 목표와 선수 지식, 실습 결과를 확인할 수 있습니다.
 
 강의를 쓰는 규칙은 [강의 템플릿](../../meta/lesson-template.md)에 있습니다.

@@ -106,6 +106,9 @@ nav:
           - '07. 컬렉션과 문자열': programming/rust/collections-and-strings.md
           - '08. 오류 처리와 Result': programming/rust/error-handling-with-result.md
           - '09. 모듈, 패키지, cargo test': programming/rust/modules-packages-and-tests.md
+      - Rust 중급:
+          - 중급 개요: programming/rust-intermediate/index.md
+          - 중급 준비 실습: programming/rust-intermediate/preparation.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:

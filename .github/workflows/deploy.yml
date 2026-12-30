@@ -159,6 +159,8 @@ jobs:
           rustc --version --verbose
       - name: Compile and run all examples
         run: python scripts/test_examples.py
+      - name: Test Rust intermediate preparation exercise
+        run: cargo test --locked --manifest-path examples/rust-intermediate/prepare/Cargo.toml
       - name: Address and undefined behavior sanitizer
         run: python scripts/test_examples.py --sanitize
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
