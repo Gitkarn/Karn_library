@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.5.3**
+**프로그래밍 강의 모음 · 문서 버전 v0.5.4**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -24,9 +24,9 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
     [Rust 입문 시작](programming/rust/index.md)
 
-- **Rust 중급 · 6강 공개**
+- **Rust 중급 · 8강 공개**
 
-    [준비 실습](programming/rust-intermediate/preparation.md) → [01강 소유권·이동 심화](programming/rust-intermediate/ownership-and-partial-moves.md) → [02강 참조·라이프타임](programming/rust-intermediate/references-and-lifetimes.md) → [03강 제네릭](programming/rust-intermediate/generics.md) → [04강 Trait·다형성](programming/rust-intermediate/traits-and-polymorphism.md) → [05강 Trait Bound·where](programming/rust-intermediate/trait-bounds-and-where.md) → [06강 패턴 매칭](programming/rust-intermediate/pattern-matching.md)
+    [준비 실습](programming/rust-intermediate/preparation.md) → [01강 소유권·이동 심화](programming/rust-intermediate/ownership-and-partial-moves.md) → [02강 참조·라이프타임](programming/rust-intermediate/references-and-lifetimes.md) → [03강 제네릭](programming/rust-intermediate/generics.md) → [04강 Trait·다형성](programming/rust-intermediate/traits-and-polymorphism.md) → [05강 Trait Bound·where](programming/rust-intermediate/trait-bounds-and-where.md) → [06강 패턴 매칭](programming/rust-intermediate/pattern-matching.md) → [07강 클로저](programming/rust-intermediate/closures.md) → [08강 Iterator](programming/rust-intermediate/iterators.md)
 
     [Rust 중급 학습 순서](programming/rust-intermediate/index.md)
 
@@ -52,7 +52,7 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
 ## 예정
 
-Rust 중급 [07~15강](programming/rust-intermediate/index.md#학습-경로)은 클로저부터 CLI 종합 프로젝트까지 이어질 예정이다.
+Rust 중급 [09~15강](programming/rust-intermediate/index.md#학습-경로)은 컬렉션 성능부터 CLI 종합 프로젝트까지 이어질 예정이다.
 
 ## C/C++ 심화 시리즈
 

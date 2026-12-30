@@ -1,0 +1,2 @@
+E0525
+expected a closure that implements the `Fn` trait, but this closure only implements `FnMut`

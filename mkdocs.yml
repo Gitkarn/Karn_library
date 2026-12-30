@@ -115,6 +115,8 @@ nav:
           - 04. Trait·다형성: programming/rust-intermediate/traits-and-polymorphism.md
           - 05. Trait Bound·where: programming/rust-intermediate/trait-bounds-and-where.md
           - 06. 패턴 매칭: programming/rust-intermediate/pattern-matching.md
+          - 07. 클로저: programming/rust-intermediate/closures.md
+          - 08. Iterator: programming/rust-intermediate/iterators.md
       - C:
           - 학습 순서: programming/c/index.md
           - 1단계. 입문:
