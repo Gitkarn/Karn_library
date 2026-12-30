@@ -154,7 +154,7 @@ python3 examples/python-advanced/timing-and-profiling/quiz_check.py
     - 준비 또는 출력 비용을 한쪽의 측정에만 포함
     - 특정 밀리초 수치를 회귀 검사의 기대값에 기록
 
-09강 메모리 측정과 최적화, 10강 종합 프로젝트는 집필 예정입니다. [Python 심화 학습 경로](index.md)에서 후속 주제를 확인할 수 있습니다.
+다음 · [09강 메모리 측정과 최적화](memory-measurement.md)
 
 ## 더 읽기
 

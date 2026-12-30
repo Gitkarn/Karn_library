@@ -94,6 +94,8 @@ nav:
           - 06. 스레드·프로세스·실행기: programming/python-advanced/threads-processes-and-executors.md
           - 07. 큐·흐름 제어·종료: programming/python-advanced/bounded-queues-and-shutdown.md
           - 08. 실행 시간 측정과 프로파일링: programming/python-advanced/timing-and-profiling.md
+          - 09. 메모리 측정과 최적화: programming/python-advanced/memory-measurement.md
+          - 10. 종합 프로젝트 · 동시 문서 검사기: programming/python-advanced/concurrent-document-checker.md
       - 데이터 사이언스:
           - 개요: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md

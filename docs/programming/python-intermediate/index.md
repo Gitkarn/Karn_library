@@ -26,4 +26,4 @@
 
 05~08강에서는 문서별 검사 상태를 만들고, 지적 사항의 중복을 집계하고, 규칙과 보고서를 구성합니다. 마지막으로 결과를 한 번 소비할지 저장해서 재순회할지 결정합니다. 09~12강에서는 검사 결과를 지연 처리하고, 읽기 자원을 정리하고, 파일 단위 오류에서 복구하고, 규칙의 호출 계약을 표현합니다. 13강에서 모듈 진입점을, 14강에서 임시 경로와 테스트 대역을 익힙니다. 15강에서는 앞선 개념을 합쳐 문서 검사 CLI의 출력과 종료 상태를 검증합니다.
 
-중급을 마치면 [Python 심화 01강 속성 탐색과 Descriptor](../python-advanced/attribute-lookup-and-descriptors.md)에서 검사 설정이 어떻게 읽히는지 살펴볼 수 있습니다. [심화 학습 경로](../python-advanced/index.md)에서 전체 순서를 보고, [심화 05강](../python-advanced/task-groups-and-cancellation.md)에서 검사 작업을 묶어 실패와 취소를 처리하는 법을 살펴보세요.
+중급을 마치면 [Python 심화 01강 속성 탐색과 Descriptor](../python-advanced/attribute-lookup-and-descriptors.md)에서 검사 설정이 어떻게 읽히는지 살펴볼 수 있습니다. [심화 학습 경로](../python-advanced/index.md)에서 전체 순서를 보고, [심화 05강](../python-advanced/task-groups-and-cancellation.md)에서 검사 작업을 묶어 실패와 취소를 처리하는 법을 살펴보세요. [심화 10강 동시 문서 검사기](../python-advanced/concurrent-document-checker.md)에서 같은 CLI를 동시 실행으로 확장합니다.

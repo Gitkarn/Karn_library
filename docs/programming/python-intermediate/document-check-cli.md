@@ -34,7 +34,7 @@ python3 examples/python-intermediate/document-check-cli/doccheck.py 없는문서
 
 `doccheck.py`는 명령줄에서 받은 파일을 입력 순서로 엽니다. 한 파일을 UTF-8로 읽어 디코딩이 끝난 뒤 그 문서의 규칙을 적용합니다. 따라서 뒤쪽에 잘못된 바이트가 있으면 그 문서에는 위반 판정이 나오지 않습니다. 기본 한도는 80입니다. 경로 생략 또는 `-`는 UTF-8 표준 입력을 한 번 읽습니다.
 
-`UnicodeDecodeError`는 잘못된 UTF-8을, `OSError`는 경로 접근이나 읽기의 실패를 보고합니다. 두 오류 모두 표준 오류로 쓰고 다음 문서로 넘어갑니다. 예측 상황에서는 첫 문서의 읽기 오류가 표준 오류에, 두 번째 문서의 규칙 위반과 전체 요약이 표준 출력에 남습니다. 파일 단위 오류를 우선하여 상태 2를 반환합니다.
+`UnicodeDecodeError`는 잘못된 UTF-8을, `OSError`는 경로 접근이나 읽기의 실패를 보고합니다. 두 오류는 표준 오류로 쓰고 다음 문서를 검사합니다. 위반과 전체 요약은 표준 출력에 남고, 읽기 오류가 있으면 상태 2를 반환합니다.
 
 | 결과 | 표준 출력 | 표준 오류 | 종료 상태 |
 |---|---|---|---|
@@ -174,7 +174,7 @@ python3 examples/python-intermediate/document-check-cli/practice_starter.py
     - 읽기 오류가 난 뒤 최종 상태를 위반 상태 1로 덮어씀
     - 표준 출력만 비교해 인자 오류와 정상 출력을 혼동
 
-심화 연결 · [01강 설정](../python-advanced/attribute-lookup-and-descriptors.md) · [04강 비동기](../python-advanced/coroutines-and-event-loop.md) · [07강 제한 큐](../python-advanced/bounded-queues-and-shutdown.md) · [08강 성능](../python-advanced/timing-and-profiling.md)
+심화 연결 · [01강 설정](../python-advanced/attribute-lookup-and-descriptors.md) · [04강 비동기](../python-advanced/coroutines-and-event-loop.md) · [07강 제한 큐](../python-advanced/bounded-queues-and-shutdown.md) · [08강 성능](../python-advanced/timing-and-profiling.md) · [10강 동시 문서 검사기](../python-advanced/concurrent-document-checker.md)
 
 ## 더 읽기
 
