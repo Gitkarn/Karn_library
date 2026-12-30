@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.6.4**
+**프로그래밍 강의 모음 · 문서 버전 v0.6.5**
 
 Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -18,11 +18,11 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
 
     [Python 중급 시작](programming/python-intermediate/index.md) · [15강 문서 검사 CLI](programming/python-intermediate/document-check-cli.md)
 
-- **Python 심화 · 4강 공개 · 6강 집필 예정**
+- **Python 심화 · 8강 공개 · 2강 집필 예정**
 
-    객체 모델, 비동기, 성능 측정과 동시 문서 검사 프로젝트.
+    객체 모델에서 동시 검사 작업의 취소·종료와 성능 측정까지 익힌다.
 
-    [Python 심화 학습 경로](programming/python-advanced/index.md) · [01강 속성 탐색과 Descriptor](programming/python-advanced/attribute-lookup-and-descriptors.md)
+    [Python 심화 학습 경로](programming/python-advanced/index.md) · [01강 속성 탐색과 Descriptor](programming/python-advanced/attribute-lookup-and-descriptors.md) · [05강 TaskGroup·취소·시간 제한](programming/python-advanced/task-groups-and-cancellation.md)
 
 - **데이터 사이언스 입문 · 25강**
 

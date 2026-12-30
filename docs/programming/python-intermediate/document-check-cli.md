@@ -174,7 +174,7 @@ python3 examples/python-intermediate/document-check-cli/practice_starter.py
     - 읽기 오류가 난 뒤 최종 상태를 위반 상태 1로 덮어씀
     - 표준 출력만 비교해 인자 오류와 정상 출력을 혼동
 
-[심화 01강](../python-advanced/attribute-lookup-and-descriptors.md)에서 너비 설정의 읽기와 검증을, [심화 04강](../python-advanced/coroutines-and-event-loop.md)에서 `check_lines`의 비동기 예제 적용을 다룹니다. [중급 학습 경로](index.md)에서 복습하세요.
+심화 연결 · [01강 설정](../python-advanced/attribute-lookup-and-descriptors.md) · [04강 비동기](../python-advanced/coroutines-and-event-loop.md) · [07강 제한 큐](../python-advanced/bounded-queues-and-shutdown.md) · [08강 성능](../python-advanced/timing-and-profiling.md)
 
 ## 더 읽기
 

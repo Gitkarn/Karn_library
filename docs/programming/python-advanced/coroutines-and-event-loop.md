@@ -159,7 +159,7 @@ python3 examples/python-advanced/coroutines-and-event-loop/quiz_check.py
     - 루프 스레드에서 블로킹 읽기를 직접 호출
     - 시간 차이나 예약 직후의 진행 순서를 단언
 
-05강 TaskGroup·취소·시간 제한은 집필 예정입니다. 이어지는 주제는 [Python 심화 학습 경로](index.md)에서 확인할 수 있습니다.
+여러 검사를 함께 실행할 때의 실패 전파와 자원 정리는 [05강 TaskGroup·취소·시간 제한](task-groups-and-cancellation.md)에서 이어집니다.
 
 ## 더 읽기
 
