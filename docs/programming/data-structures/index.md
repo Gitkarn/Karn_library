@@ -6,7 +6,7 @@
 
 - [Python 입문](../python/index.md)의 반복문·리스트·함수를 먼저 익힌다. 노드 클래스를 읽기 어렵다면 [Python 중급](../python-intermediate/index.md)의 객체 지향 부분을 복습한다.
 - 구현을 비교할 때 [C17](../c/index.md)의 배열·포인터·동적 메모리, [C++20](../cpp/index.md)의 컨테이너와 RAII, [Rust](../rust/index.md)의 소유권·빌림·컬렉션을 함께 본다.
-- 순회와 탐색을 더 공부하려면 [알고리즘 학습 경로](../algorithms/index.md)로 이어 간다.
+- 탐색과 정렬을 더 공부하려면 [알고리즘 학습 경로](../algorithms/index.md)의 [01강 명세·불변식·경계 테스트](../algorithms/specifications-invariants-and-boundary-tests.md)로 이어 간다.
 
 ## 학습 경로
 

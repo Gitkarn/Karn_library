@@ -113,7 +113,12 @@ nav:
           - 13. 서로소 집합과 합치기: programming/data-structures/disjoint-set-union.md
           - 14. 구간 질의와 세그먼트 트리: programming/data-structures/segment-tree-range-sums.md
           - 15. 종합 실습 · LRU 캐시: programming/data-structures/lru-cache.md
-      - 알고리즘: programming/algorithms/index.md
+      - 알고리즘:
+          - 알고리즘 학습 경로: programming/algorithms/index.md
+          - 01. 명세·불변식·경계 테스트: programming/algorithms/specifications-invariants-and-boundary-tests.md
+          - 02. 선형 탐색과 이진 탐색: programming/algorithms/linear-and-binary-search.md
+          - 03. 재귀·종료 조건·호출 스택: programming/algorithms/recursion-and-call-stack.md
+          - 04. 삽입 정렬과 안정성: programming/algorithms/insertion-sort-and-stability.md
       - 데이터 사이언스:
           - 개요: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md

@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.7.3**
+**프로그래밍 강의 모음 · 문서 버전 v0.7.4**
 
 Python, Rust, C, C++와 자료구조, 알고리즘, 데이터 사이언스를 한국어로 다룬다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -30,11 +30,11 @@ Python, Rust, C, C++와 자료구조, 알고리즘, 데이터 사이언스를 �
 
     [자료구조 학습 경로](programming/data-structures/index.md) · [01강 추상 자료형과 연산 비용](programming/data-structures/abstract-data-types-and-complexity.md) · [09강 트리와 순회](programming/data-structures/trees-and-traversals.md) · [12강 그래프의 인접 리스트와 행렬](programming/data-structures/graphs-adjacency-lists-and-matrices.md)
 
-- **알고리즘 · 20강 집필 예정**
+- **알고리즘 · 01~04강 공개**
 
-    탐색과 정렬, 설계 기법, 그래프의 학습 순서를 확인한다.
+    입력과 출력의 계약을 정하고, 선형·이진 탐색과 재귀를 손으로 추적한다. 삽입 정렬에서는 중복 키의 순서를 검증한다.
 
-    [알고리즘 학습 경로](programming/algorithms/index.md)
+    [알고리즘 학습 경로](programming/algorithms/index.md) · [01강 명세·불변식·경계 테스트](programming/algorithms/specifications-invariants-and-boundary-tests.md) · [04강 삽입 정렬과 안정성](programming/algorithms/insertion-sort-and-stability.md)
 
 - **데이터 사이언스 입문 · 25강**
 
