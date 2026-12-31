@@ -148,9 +148,7 @@ python3 examples/algorithms/insertion-sort-and-stability/demo.py
 - 같은 키의 상대 순서를 지키려면 엄격히 더 큰 키만 밀어야 한다.
 - 이동 수는 역전 쌍의 개수이며 입력이 정렬에 가까울수록 줄어든다.
 
-[03강 재귀·종료 조건·호출 스택](recursion-and-call-stack.md) · [알고리즘 학습 경로](index.md)
-
-[다음 학습 순서](index.md#학습-경로)에서 05강 병합 정렬과 분할 정복의 목표를 확인한다. 05강 이후는 집필 예정이다.
+[03강 재귀·종료 조건·호출 스택](recursion-and-call-stack.md) · [알고리즘 학습 경로](index.md) · [05강 병합 정렬과 분할 정복](merge-sort-and-divide-and-conquer.md)
 
 ## 더 읽기
 

@@ -119,6 +119,10 @@ nav:
           - 02. 선형 탐색과 이진 탐색: programming/algorithms/linear-and-binary-search.md
           - 03. 재귀·종료 조건·호출 스택: programming/algorithms/recursion-and-call-stack.md
           - 04. 삽입 정렬과 안정성: programming/algorithms/insertion-sort-and-stability.md
+          - 05. 병합 정렬과 분할 정복: programming/algorithms/merge-sort-and-divide-and-conquer.md
+          - 06. 퀵 정렬과 분할: programming/algorithms/quick-sort-and-partitioning.md
+          - 07. 힙 정렬과 상위 K개: programming/algorithms/heap-sort-and-top-k.md
+          - 08. 투 포인터와 슬라이딩 윈도: programming/algorithms/two-pointers-and-sliding-window.md
       - 데이터 사이언스:
           - 개요: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md

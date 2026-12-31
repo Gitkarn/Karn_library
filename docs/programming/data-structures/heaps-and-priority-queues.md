@@ -154,7 +154,7 @@ print([heappop(waiting)[2] for _ in range(3)])
 - 자식 둘 중 더 작은 쪽과 교환해 나머지 자식과의 순서도 지킨다.
 - 비교 키에 중복 없는 도착 번호를 넣어 동률을 처리한다.
 
-[07강 집합·맵과 키 계약](sets-maps-and-key-contracts.md) · [자료구조 학습 경로](index.md) · [09강 트리와 순회](trees-and-traversals.md)
+[07강 집합·맵과 키 계약](sets-maps-and-key-contracts.md) · [자료구조 학습 경로](index.md) · [알고리즘 07강 힙 정렬과 상위 K개](../algorithms/heap-sort-and-top-k.md) · [09강 트리와 순회](trees-and-traversals.md)
 
 ## 더 읽기
 
