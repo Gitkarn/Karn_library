@@ -147,9 +147,7 @@
 - 행렬은 저장 공간이 정점 수의 제곱에 비례하며 간선 한 쌍을 바로 확인한다.
 - 간선 조회와 이웃 열거 중 자주 실행할 연산을 기준으로 표현을 고른다.
 
-[11강 트라이와 접두사](tries-and-prefixes.md) · [자료구조 학습 경로](index.md) · [알고리즘 학습 경로](../algorithms/index.md)
-
-13강 서로소 집합과 합치기부터는 집필 예정이다.
+[11강 트라이와 접두사](tries-and-prefixes.md) · [자료구조 학습 경로](index.md) · [13강 서로소 집합과 합치기](disjoint-set-union.md) · [알고리즘 학습 경로](../algorithms/index.md)
 
 ## 더 읽기
 

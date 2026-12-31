@@ -110,6 +110,9 @@ nav:
           - 10. 이진 탐색 트리와 균형: programming/data-structures/binary-search-trees-and-balance.md
           - 11. 트라이와 접두사: programming/data-structures/tries-and-prefixes.md
           - 12. 그래프의 인접 리스트와 행렬: programming/data-structures/graphs-adjacency-lists-and-matrices.md
+          - 13. 서로소 집합과 합치기: programming/data-structures/disjoint-set-union.md
+          - 14. 구간 질의와 세그먼트 트리: programming/data-structures/segment-tree-range-sums.md
+          - 15. 종합 실습 · LRU 캐시: programming/data-structures/lru-cache.md
       - 알고리즘: programming/algorithms/index.md
       - 데이터 사이언스:
           - 개요: programming/data-science/index.md
