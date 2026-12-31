@@ -1,0 +1,6 @@
+'' True
+'a([{}])' True
+'([)]' False
+')' False
+'((' False
+'x' True

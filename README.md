@@ -2,7 +2,7 @@
 
 한국어로 쓴 공개 프로그래밍 강의 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
 
-문서 버전은 v0.6.6이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
+문서 버전은 v0.7.0이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
 
 ## 강의 목차
 
@@ -11,6 +11,8 @@
 | [Python 입문](docs/programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
 | [Python 중급](docs/programming/python-intermediate/index.md) | 15강 공개 | 객체·함수 설계부터 문서 검사 CLI까지 |
 | [Python 심화](docs/programming/python-advanced/index.md) | 10강 공개 | 객체 모델·비동기·성능과 동시 문서 검사기 |
+| [자료구조](docs/programming/data-structures/index.md) | 15강 중 01~04강 공개 | 자료형 계약·비용·배열·연결 리스트·스택 |
+| [알고리즘](docs/programming/algorithms/index.md) | 20강 집필 예정 | 분석·탐색·정렬·설계 기법·그래프 |
 | [데이터 사이언스 입문](docs/programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](docs/programming/rust/index.md) | 10강 | 00~09강 |
 | [Rust 중급](docs/programming/rust-intermediate/index.md) | 15강 공개 | [준비 실습](docs/programming/rust-intermediate/preparation.md) → [01강 소유권·이동 심화](docs/programming/rust-intermediate/ownership-and-partial-moves.md) → [02강 참조·라이프타임](docs/programming/rust-intermediate/references-and-lifetimes.md) → [03강 제네릭](docs/programming/rust-intermediate/generics.md) → [04강 Trait·다형성](docs/programming/rust-intermediate/traits-and-polymorphism.md) → [05강 Trait Bound·where](docs/programming/rust-intermediate/trait-bounds-and-where.md) → [06강 패턴 매칭](docs/programming/rust-intermediate/pattern-matching.md) → [07강 클로저](docs/programming/rust-intermediate/closures.md) → [08강 Iterator](docs/programming/rust-intermediate/iterators.md) → [09강 컬렉션 성능](docs/programming/rust-intermediate/collection-performance.md) → [10강 문자열 UTF-8](docs/programming/rust-intermediate/strings-and-utf8.md) → [11강 사용자 정의 오류](docs/programming/rust-intermediate/custom-errors.md) → [12강 Box](docs/programming/rust-intermediate/box.md) → [13강 Rc·RefCell](docs/programming/rust-intermediate/rc-and-refcell.md) → [14강 테스트·문서화](docs/programming/rust-intermediate/testing-and-documentation.md) → [15강 CLI 종합 프로젝트](docs/programming/rust-intermediate/word-frequency-cli.md) |
@@ -20,7 +22,7 @@
 
 C·C++ 개요에서 강의별 난이도와 선수 지식, 과목 간 연결을 확인할 수 있다. Rust 입문 09강 다음에는 준비 실습에서 소유권·빌림, 오류 처리, 모듈·테스트를 복습한다.
 
-실습 형식은 트랙마다 다르다. Python·데이터 사이언스 강의의 직접 해 보기와 퀴즈 확인 코드는 `.py`, Rust 강의는 `.rs`, C 입문은 `.c`, C++ 입문은 `.cpp` 파일이다. C·C++의 2단계 이후 강의는 본문의 "실습 및 해설" 절에 문제와 해설을 둔다. 어느 트랙에서도 Jupyter 노트북(`.ipynb`)은 쓰지 않는다.
+실습 형식은 트랙마다 다르다. Python·자료구조·데이터 사이언스 강의의 직접 해 보기와 퀴즈 확인 코드는 `.py`, Rust 강의는 `.rs`, C 입문은 `.c`, C++ 입문은 `.cpp` 파일이다. C·C++의 2단계 이후 강의는 본문의 "실습 및 해설" 절에 문제와 해설을 둔다. 어느 트랙에서도 Jupyter 노트북(`.ipynb`)은 쓰지 않는다.
 
 ## 로컬 빌드와 검증
 
@@ -37,6 +39,8 @@ mkdocs serve
 ```
 
 Rust 예제를 검증하려면 `rustc` 1.85 이상(에디션 2024)이 필요하다. 없으면 `test_examples.py`가 실패하며, Rust 없이 나머지만 확인할 때는 `--track python`처럼 트랙을 지정한다(`--track`은 반복할 수 있다).
+
+자료구조 예제만 확인하려면 `python scripts/test_examples.py --track data-structures`를 실행한다.
 
 Rust 입문·중급·심화 예제만 확인하려면 `python scripts/test_examples.py --track rust --track rust-intermediate --track rust-advanced`를 실행한다. 중급 Cargo 프로젝트는 아래 명령으로 검증한다.
 

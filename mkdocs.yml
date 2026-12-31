@@ -1,6 +1,6 @@
 site_name: Karn Library
 site_url: https://gitkarn.github.io/Karn_library/
-site_description: 일반 교과서 수준의 공개 지식을 한국어로 정리한 프로그래밍 강의 저장소입니다. Python, 데이터 사이언스, Rust, C, C++ 강의와 CI가 실행해 검사하는 예제 코드를 제공합니다.
+site_description: 일반 교과서 수준의 공개 지식을 한국어로 정리한 프로그래밍 강의 저장소입니다. Python, Rust, C, C++, 자료구조, 알고리즘, 데이터 사이언스 학습 자료와 CI가 실행해 검사하는 예제 코드를 제공합니다.
 repo_url: https://github.com/Gitkarn/Karn_library
 theme:
   name: material
@@ -96,6 +96,13 @@ nav:
           - 08. 실행 시간 측정과 프로파일링: programming/python-advanced/timing-and-profiling.md
           - 09. 메모리 측정과 최적화: programming/python-advanced/memory-measurement.md
           - 10. 종합 프로젝트 · 동시 문서 검사기: programming/python-advanced/concurrent-document-checker.md
+      - 자료구조:
+          - 자료구조 학습 경로: programming/data-structures/index.md
+          - 01. 추상 자료형과 연산 비용·복잡도: programming/data-structures/abstract-data-types-and-complexity.md
+          - 02. 배열·동적 배열과 분할 상환: programming/data-structures/arrays-and-amortized-analysis.md
+          - 03. 연결 리스트와 경계: programming/data-structures/linked-lists-and-boundaries.md
+          - 04. 스택과 괄호 검사: programming/data-structures/stacks-and-bracket-matching.md
+      - 알고리즘: programming/algorithms/index.md
       - 데이터 사이언스:
           - 개요: programming/data-science/index.md
           - '01. 배열 만들기와 모양': programming/data-science/numpy-arrays-and-shape.md

@@ -109,7 +109,7 @@ def check_output(source, stdout):
 # Files that state what a <name>.<ext> example must do (exactly one per example; none for a *_starter).
 RUST_MARKERS = (".expected", ".compile_fail", ".panic", ".main_err")
 MARKERS = {"python": (".expected",), "python-intermediate": (".expected",), "python-advanced": (".expected",),
-           "data-science": (".expected",), "rust": RUST_MARKERS,
+           "data-structures": (".expected",), "data-science": (".expected",), "rust": RUST_MARKERS,
            "rust-intermediate": RUST_MARKERS, "rust-advanced": RUST_MARKERS,
            "c-basics": (".expected",), "cpp-basics": (".expected",)}
 COMPANIONS = {track: (".test",) for track in ("rust", "rust-intermediate", "rust-advanced")}
@@ -426,6 +426,7 @@ TRACKS = {
 TRACKS["python"] = (lambda: collect_lessons("python", "py"), run_python)
 TRACKS["python-intermediate"] = (lambda: collect_lessons("python-intermediate", "py"), run_python)
 TRACKS["python-advanced"] = (lambda: collect_lessons("python-advanced", "py"), run_python)
+TRACKS["data-structures"] = (lambda: collect_lessons("data-structures", "py"), run_python)
 TRACKS["data-science"] = (collect_data_science, run_python)
 TRACKS["rust"] = (lambda: collect_rust("rust"), run_rust)
 TRACKS["rust-intermediate"] = (

@@ -1,8 +1,8 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.6.6**
+**프로그래밍 강의 모음 · 문서 버전 v0.7.0**
 
-Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
+Python, Rust, C, C++와 자료구조, 알고리즘, 데이터 사이언스를 한국어로 다룬다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
 <div class="grid cards" markdown>
 
@@ -23,6 +23,18 @@ Python, 데이터 사이언스, Rust, C, C++를 한국어로 정리한 강의이
     객체 모델, 동시 검사 작업의 취소·종료, 시간·할당 측정을 익히고 동시 문서 검사기를 완성한다.
 
     [Python 심화 학습 경로](programming/python-advanced/index.md) · [01강 속성 탐색과 Descriptor](programming/python-advanced/attribute-lookup-and-descriptors.md) · [05강 TaskGroup·취소·시간 제한](programming/python-advanced/task-groups-and-cancellation.md) · [09강 메모리 측정](programming/python-advanced/memory-measurement.md) · [10강 동시 문서 검사기](programming/python-advanced/concurrent-document-checker.md)
+
+- **자료구조 · 15강 중 01~04강 공개**
+
+    연산 비용을 세고 배열·연결 리스트·스택의 경계를 Python으로 검증한다.
+
+    [자료구조 학습 경로](programming/data-structures/index.md) · [01강 추상 자료형과 연산 비용](programming/data-structures/abstract-data-types-and-complexity.md)
+
+- **알고리즘 · 20강 집필 예정**
+
+    탐색과 정렬, 설계 기법, 그래프의 학습 순서를 확인한다.
+
+    [알고리즘 학습 경로](programming/algorithms/index.md)
 
 - **데이터 사이언스 입문 · 25강**
 
