@@ -1,0 +1,4 @@
+preorder A B D E C F
+inorder D B E A C F
+postorder D E B F C A
+level_order A B C D E F

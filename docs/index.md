@@ -1,6 +1,6 @@
 # Karn Library
 
-**프로그래밍 강의 모음 · 문서 버전 v0.7.1**
+**프로그래밍 강의 모음 · 문서 버전 v0.7.2**
 
 Python, Rust, C, C++와 자료구조, 알고리즘, 데이터 사이언스를 한국어로 다룬다. 강의에 포함된 예제 파일은 CI가 컴파일하거나 실행하고, 출력이 정해진 예제는 출력까지 검사한다.
 
@@ -24,11 +24,11 @@ Python, Rust, C, C++와 자료구조, 알고리즘, 데이터 사이언스를 �
 
     [Python 심화 학습 경로](programming/python-advanced/index.md) · [01강 속성 탐색과 Descriptor](programming/python-advanced/attribute-lookup-and-descriptors.md) · [05강 TaskGroup·취소·시간 제한](programming/python-advanced/task-groups-and-cancellation.md) · [09강 메모리 측정](programming/python-advanced/memory-measurement.md) · [10강 동시 문서 검사기](programming/python-advanced/concurrent-document-checker.md)
 
-- **자료구조 · 15강 중 01~08강 공개**
+- **자료구조 · 15강 중 01~12강 공개**
 
-    연산 비용을 세고 선형 자료구조의 경계, 해시 충돌, 키 계약, 우선순위 큐의 동률 처리를 Python으로 검증한다.
+    선형 자료구조의 경계와 조회 비용을 익히고, 트리 순회·탐색과 문자열 접두사 검사를 Python으로 구현한다. 그래프를 인접 리스트와 행렬로 나타내고 비용을 비교한다.
 
-    [자료구조 학습 경로](programming/data-structures/index.md) · [01강 추상 자료형과 연산 비용](programming/data-structures/abstract-data-types-and-complexity.md) · [05강 큐·덱과 원형 버퍼](programming/data-structures/queues-deques-and-ring-buffers.md) · [08강 힙과 우선순위 큐](programming/data-structures/heaps-and-priority-queues.md)
+    [자료구조 학습 경로](programming/data-structures/index.md) · [01강 추상 자료형과 연산 비용](programming/data-structures/abstract-data-types-and-complexity.md) · [09강 트리와 순회](programming/data-structures/trees-and-traversals.md) · [12강 그래프의 인접 리스트와 행렬](programming/data-structures/graphs-adjacency-lists-and-matrices.md)
 
 - **알고리즘 · 20강 집필 예정**
 

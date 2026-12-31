@@ -2,7 +2,7 @@
 
 한국어로 쓴 공개 프로그래밍 강의 저장소. [사이트](https://gitkarn.github.io/Karn_library/)
 
-문서 버전은 v0.7.1이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
+문서 버전은 v0.7.2이다. 문서 버전은 이 저장소의 강의 편집본을 가리킨다. 사이트의 저장소 배지는 GitHub에서 확인한 최신 정식 릴리스 버전을 표시한다.
 
 ## 강의 목차
 
@@ -11,7 +11,7 @@
 | [Python 입문](docs/programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
 | [Python 중급](docs/programming/python-intermediate/index.md) | 15강 공개 | 객체·함수 설계부터 문서 검사 CLI까지 |
 | [Python 심화](docs/programming/python-advanced/index.md) | 10강 공개 | 객체 모델·비동기·성능과 동시 문서 검사기 |
-| [자료구조](docs/programming/data-structures/index.md) | 15강 중 01~08강 공개 | 자료형 계약·비용, 배열·연결 리스트·스택·큐, 해시·집합·맵·힙 |
+| [자료구조](docs/programming/data-structures/index.md) | 15강 중 01~12강 공개 | 선형 구조, 해시·집합·맵·힙, 트리 순회·이진 탐색 트리·트라이, 그래프 표현 |
 | [알고리즘](docs/programming/algorithms/index.md) | 20강 집필 예정 | 분석·탐색·정렬·설계 기법·그래프 |
 | [데이터 사이언스 입문](docs/programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](docs/programming/rust/index.md) | 10강 | 00~09강 |
