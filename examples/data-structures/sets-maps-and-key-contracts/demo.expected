@@ -1,0 +1,4 @@
+[('pear', 'green'), ('plum', None)]
+['pear']
+True False
+['pear', 'plum']

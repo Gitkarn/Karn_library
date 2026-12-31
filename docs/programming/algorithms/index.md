@@ -4,7 +4,7 @@
 
 ## 시작하기 전에
 
-[자료구조 01강](../data-structures/abstract-data-types-and-complexity.md)에서 연산 비용부터 익힌다. 정렬 전에 [배열](../data-structures/arrays-and-amortized-analysis.md), 괄호·그래프 문제 전에 [스택](../data-structures/stacks-and-bracket-matching.md)을 복습한다. 힙·그래프 표현·서로소 집합이 필요한 단계는 [자료구조 학습 경로](../data-structures/index.md)에서 선행 주제를 확인한다.
+[자료구조 01강](../data-structures/abstract-data-types-and-complexity.md)에서 연산 비용부터 익힌다. 정렬 전에 [배열](../data-structures/arrays-and-amortized-analysis.md)을, 그래프 순회 전에 [스택](../data-structures/stacks-and-bracket-matching.md)과 [큐](../data-structures/queues-deques-and-ring-buffers.md)를 복습한다. 최단 경로에서 우선순위가 필요한 경우 [힙과 우선순위 큐](../data-structures/heaps-and-priority-queues.md)를 먼저 본다. 그래프 표현과 서로소 집합은 [자료구조 학습 경로](../data-structures/index.md)에서 집필 예정으로 표시되어 있다.
 
 언어별 복습은 [Python 함수와 반환값](../python/functions.md), [C17 함수](../c/functions.md), [C++20 표준 알고리즘](../cpp/algorithms.md), [Rust 반복자](../rust-intermediate/iterators.md)에서 시작한다.
 

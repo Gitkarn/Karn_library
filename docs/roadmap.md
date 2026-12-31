@@ -33,7 +33,7 @@
 
 <span id="현재-구성-문서-버전-v066"></span>
 
-## 현재 구성 (문서 버전 v0.7.0)
+## 현재 구성 (문서 버전 v0.7.1)
 
 문서 버전은 강의 편집본의 버전이다. 사이트의 저장소 배지는 GitHub의 최신 정식 릴리스 버전을 표시한다.
 
@@ -42,7 +42,7 @@
 | [Python 입문](programming/python/index.md) | 8강 | 프로그래밍이 처음인 독자를 위한 과정 |
 | [Python 중급](programming/python-intermediate/index.md) | 15강 공개 | 객체·함수 설계부터 문서 검사 CLI까지 |
 | [Python 심화](programming/python-advanced/index.md) | 10강 공개 | 객체 모델·비동기·성능과 동시 문서 검사기 |
-| [자료구조](programming/data-structures/index.md) | 15강 중 01~04강 공개 | 자료형 계약·비용·배열·연결 리스트·스택 |
+| [자료구조](programming/data-structures/index.md) | 15강 중 01~08강 공개 | 자료형 계약·비용, 배열·연결 리스트·스택·큐, 해시·집합·맵·힙 |
 | [알고리즘](programming/algorithms/index.md) | 20강 집필 예정 | 분석·탐색·정렬·설계 기법·그래프 |
 | [데이터 사이언스 입문](programming/data-science/index.md) | 25강 | NumPy·pandas·통계·수학·머신러닝 입문 |
 | [Rust 입문](programming/rust/index.md) | 10강 | 00~09강 |

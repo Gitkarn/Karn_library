@@ -102,6 +102,10 @@ nav:
           - 02. 배열·동적 배열과 분할 상환: programming/data-structures/arrays-and-amortized-analysis.md
           - 03. 연결 리스트와 경계: programming/data-structures/linked-lists-and-boundaries.md
           - 04. 스택과 괄호 검사: programming/data-structures/stacks-and-bracket-matching.md
+          - 05. 큐·덱과 원형 버퍼: programming/data-structures/queues-deques-and-ring-buffers.md
+          - 06. 해시 테이블·충돌·부하율: programming/data-structures/hash-tables-and-load-factor.md
+          - 07. 집합·맵과 키 계약: programming/data-structures/sets-maps-and-key-contracts.md
+          - 08. 힙과 우선순위 큐: programming/data-structures/heaps-and-priority-queues.md
       - 알고리즘: programming/algorithms/index.md
       - 데이터 사이언스:
           - 개요: programming/data-science/index.md
